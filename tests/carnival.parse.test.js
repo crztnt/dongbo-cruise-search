@@ -59,6 +59,27 @@ test('unexpected fare code yields price null and a note, not another rate type',
   assert.equal(s.priceNote, '요금 확인 필요');
 });
 
+test('hal accepts the NH family (NHA, NH1, NH2) on BASEPRICE and rejects restricted codes', () => {
+  for (const code of ['NHA', 'NH1', 'NH2']) {
+    const docs = clone(hal.response.docs).slice(0, 1);
+    docs[0].fare_USD_BASEPRICE = code;
+    assert.equal(parseCarnivalDocs('hal', docs, noFilter, NOW, {})[0].departures[0].price, 2864, code);
+  }
+  for (const code of ['QAA', 'QA1', 'QJ1', 'N23']) {
+    const docs = clone(hal.response.docs).slice(0, 1);
+    docs[0].fare_USD_BASEPRICE = code;
+    assert.equal(parseCarnivalDocs('hal', docs, noFilter, NOW, {})[0].departures[0].price, null, code);
+  }
+});
+
+test('sbn rejects FLEXIBLE prices whose fare code is not NH1', () => {
+  const docs = clone(sbn.response.docs).slice(0, 1);
+  docs[0].fare_USD_FLEXIBLE = 'NN1';
+  const [r] = parseCarnivalDocs('sbn', docs, noFilter, NOW);
+  assert.equal(r.departures[0].price, null);
+  assert.equal(r.priceNote, '요금 확인 필요');
+});
+
 test('sold out sailings are excluded', () => {
   const docs = clone(hal.response.docs);
   docs[0].soldOut = true;
