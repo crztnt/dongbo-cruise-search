@@ -1,1 +1,51 @@
-<!doctype html><meta charset="utf-8"><title>크루즈 검색</title>
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>크루즈 일정 한눈에 검색</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <h1>크루즈 일정 한눈에 검색</h1>
+    <p class="sub">공식 사이트의 일정을 한글로 모아 보여 드립니다.</p>
+  </header>
+
+  <main>
+    <form id="search-form" class="panel" autocomplete="off">
+      <fieldset>
+        <legend>출발 월 <small>(여러 개 선택 가능, 선택하지 않으면 전체)</small></legend>
+        <div id="months" class="chips"></div>
+      </fieldset>
+
+      <div class="row">
+        <label>지역
+          <select id="region"><option value="">전체</option></select>
+        </label>
+        <label>박수
+          <select id="nights"><option value="">전체</option></select>
+        </label>
+        <label>선박
+          <select id="ship"><option value="">전체</option></select>
+        </label>
+      </div>
+
+      <fieldset>
+        <legend>선사</legend>
+        <div id="brands" class="chips"></div>
+      </fieldset>
+
+      <button type="submit" id="submit">검색</button>
+    </form>
+
+    <p id="message" class="message" role="status" hidden></p>
+    <div id="results"></div>
+  </main>
+
+  <footer>
+    <p>표시된 요금은 각 공식 사이트 기준이며 선사별 통화로 표시됩니다(환산하지 않음). 예약 전 공식 사이트에서 확인해 주세요.</p>
+  </footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
