@@ -1,0 +1,57 @@
+import { REGIONS } from './conditions.js';
+
+// 선박·항구·지역 한글 대응표. 없는 이름은 원문 그대로 보여 준다.
+const SHIPS = {
+  // 홀랜드아메리카라인
+  'Nieuw Amsterdam': '니우 암스테르담', Eurodam: '유로담', Oosterdam: '오스터담', Westerdam: '베스터담',
+  Koningsdam: '코닝스담', Zaandam: '잔담', 'Nieuw Statendam': '니우 스타텐담', Rotterdam: '로테르담',
+  Zuiderdam: '자위더담', Noordam: '노르담', Volendam: '볼렌담',
+  // 씨번
+  'Seabourn Ovation': '씨번 오베이션', 'Seabourn Venture': '씨번 벤처', 'Seabourn Quest': '씨번 퀘스트',
+  'Seabourn Encore': '씨번 앙코르', 'Seabourn Pursuit': '씨번 퍼슈트',
+  // 포낭·폴고갱
+  'Le Lapérouse': '르 라페루즈', 'Le Champlain': '르 샹플랭', "Le Dumont d'Urville": '르 뒤몽 뒤르빌',
+  'Le Boréal': '르 보레알', "L'Austral": '로스트랄', 'Le Bougainville': '르 부갱빌', 'Le Bellot': '르 벨로',
+  'Le Soléal': '르 솔레알', 'Le Lyrial': '르 리리알', 'Le Commandant Charcot': '르 코망당 샤르코',
+  'Le Jacques Cartier': '르 자크 카르티에', 'Le Ponant': '르 포낭', 'Le Paul Gauguin': '폴 고갱',
+};
+
+const PORTS = {
+  'Benoa, Bali (Indonesia)': '베노아, 발리(인도네시아)',
+  'Cairns (Australia)': '케언스(호주)',
+  'Colón (Panama)': '콜론(파나마)',
+  'Copenhagen, Denmark': '코펜하겐(덴마크)',
+  'Dakar (Senegal)': '다카르(세네갈)',
+  'Darwin (Australia)': '다윈(호주)',
+  'Dover (London), England, UK': '도버(런던), 영국',
+  'Dunedin (New Zealand)': '더니든(뉴질랜드)',
+  'Durban (South Africa)': '더반(남아프리카공화국)',
+  'Fairbanks, Alaska': '페어뱅크스, 알래스카',
+  'Fort-de-France (Martinique)': '포르드프랑스(마르티니크)',
+  'Helsinki (Finland)': '헬싱키(핀란드)',
+  'Kemi (Finland)': '케미(핀란드)',
+  'Lautoka, Viti Levu Island (Fiji)': '라우토카, 비티레부섬(피지)',
+  'Marigot (Saint Martin)': '마리고(생마르탱)',
+  'Miami, Florida, US': '마이애미, 플로리다',
+  'Montreal, Quebec, Canada': '몬트리올, 퀘벡(캐나다)',
+  'Nosy Be (Madagascar)': '노시베(마다가스카르)',
+  'Papeete, French Polynesia': '파페에테, 프랑스령 폴리네시아',
+  'Papeete, Tahiti Island (French Polynesia)': '파페에테, 타히티섬(프랑스령 폴리네시아)',
+  'Pointe-à-Pitre (Guadeloupe)': '푸앙타피트르(과들루프)',
+  'Puntarenas (Costa Rica)': '푼타레나스(코스타리카)',
+  'Singapore (Singapore)': '싱가포르',
+  'Sydney, Australia': '시드니(호주)',
+  'Tokyo, Japan': '도쿄(일본)',
+  'Ushuaia (Argentina)': '우수아이아(아르헨티나)',
+  'Vancouver, B.C., CA': '밴쿠버, 브리티시컬럼비아(캐나다)',
+};
+
+const TABLES = { ship: SHIPS, port: PORTS, region: Object.fromEntries(REGIONS.map((r) => [r.key, r.ko])) };
+
+/**
+ * @param {'ship'|'port'|'region'} kind
+ * @param {string} original
+ */
+export function toKo(kind, original) {
+  return TABLES[kind]?.[original] ?? original;
+}

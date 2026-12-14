@@ -5,11 +5,11 @@ import { getBrowser } from '../browser.js';
 const ORIGIN = 'https://au.ponant.com';
 const API_REGION = 'aud_au_en_au_AU';
 const PG_SHIP_CODE = 'PGC_PG';
-const PG_SHIP_NAME = 'Le Paul Gauguin';
+export const PG_SHIP_NAME = 'Le Paul Gauguin';
 const PRICE_NOTE = '요금 확인 필요';
 
 // 선박 표시명 -> cruise_name_ship 필터 값 (2026-12-14 수집한 facets 기준)
-const PONANT_SHIPS = {
+export const PONANT_SHIPS = {
   'Le Lapérouse': 'EXPLORER_ER', 'Le Champlain': 'EXPLORER_EC', "Le Dumont d'Urville": 'EXPLORER_EU',
   'Le Boréal': 'SISTERSHIP_BO', "L'Austral": 'SISTERSHIP_AU', 'Le Bougainville': 'EXPLORER_EG',
   'Le Bellot': 'EXPLORER_EE', 'Le Soléal': 'SISTERSHIP_SO', 'Le Lyrial': 'SISTERSHIP_LY',
