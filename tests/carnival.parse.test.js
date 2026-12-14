@@ -121,3 +121,14 @@ test('result carries an official url and fetchedAt', () => {
   assert.match(s.url, /^https:\/\/www\.seabourn\.com\//);
   assert.equal(h.fetchedAt, NOW);
 });
+
+test('zero or negative prices are placeholders, not prices', () => {
+  for (const bad of [0, -1]) {
+    const hdocs = clone(hal.response.docs).slice(0, 1);
+    hdocs[0].price_USD_BASEPRICE = bad;
+    assert.equal(parseCarnivalDocs('hal', hdocs, noFilter, NOW, {})[0].departures[0].price, null);
+    const sdocs = clone(sbn.response.docs).slice(0, 1);
+    sdocs[0].price_USD_FLEXIBLE = bad;
+    assert.equal(parseCarnivalDocs('sbn', sdocs, noFilter, NOW)[0].departures[0].price, null);
+  }
+});

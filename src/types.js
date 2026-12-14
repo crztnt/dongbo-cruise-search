@@ -10,7 +10,7 @@ export const LINKOUT_BRANDS = ['msc', 'disney', 'explora'];
  * @typedef {'hal'|'sbn'|'ponant'|'pg'} BrandId
  * @typedef {'N1_7'|'N8_10'|'N11_13'|'N14_PLUS'} NightsBucket
  * @typedef {{ months: string[], region: string|null, ship: string|null, brands: BrandId[], nights: NightsBucket|null }} SearchQuery
- * @typedef {{ date: string, price: number|null }} Departure
+ * @typedef {{ date: string, price: number|null, ship?: string }} Departure // ship: 카드의 선박과 다를 때만
  * @typedef {{
  *   brand: BrandId, id: string, name: string, ship: string,
  *   embark: string, disembark: string, nights: number,

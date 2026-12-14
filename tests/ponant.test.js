@@ -105,3 +105,48 @@ test('adapter parses what fetchHits returns', async () => {
   assert.equal(adapter.brand, 'pg');
   assert.ok(results.length > 0 && results.every((r) => r.brand === 'pg' && r.currency === 'AUD'));
 });
+
+// otherDates 는 같은 일정의 다른 출발일이며 선박이 다를 수 있다.
+const other = (date, ship, extra = {}) => ({ sku: 'X' + date, data: { departure_date: `${date} 00:00:00`, price: 1000, stock: 5, cruise_name_ship: ship, ...extra } });
+function austral(otherDates) {
+  const p = clone(ponant.response.products[0]);
+  Object.assign(p, { ship: "L'Austral", sku: 'AUSTRAL1', price: '900.00', duration: '10', dates: { start: '2027-01-05 00:00:00', end: '2027-01-15 00:00:00' }, hasOtherDates: true, otherDates });
+  return { products: [p] };
+}
+const dates = (r) => r.departures.map((d) => d.date);
+
+test('selecting a ship drops other-date departures that sail on a different ship', () => {
+  const body = austral([other('2027-02-01', "Sisterships_L'Austral"), other('2027-03-01', 'Sisterships_Le Boréal')]);
+  const [r] = parsePonantHits('ponant', body, { ...noFilter, ship: "L'Austral" }, NOW);
+  assert.deepEqual(dates(r), ['2027-01-05', '2027-02-01']);
+});
+
+test('without a ship filter a departure on another ship is labelled with that ship', () => {
+  const body = austral([other('2027-02-01', "Sisterships_L'Austral"), other('2027-03-01', 'Sisterships_Le Boréal')]);
+  const [r] = parsePonantHits('ponant', body, noFilter, NOW);
+  assert.deepEqual(dates(r), ['2027-01-05', '2027-02-01', '2027-03-01']);
+  assert.equal(r.departures[0].ship, undefined);
+  assert.equal(r.departures[1].ship, undefined);
+  assert.equal(r.departures[2].ship, 'Le Boréal');
+});
+
+test('paul gauguin other-dates never leak into ponant, and ponant other-dates never into pg', () => {
+  const body = austral([other('2027-02-01', 'Paul Gauguin Cruises_Le Paul Gauguin')]);
+  const [r] = parsePonantHits('ponant', body, noFilter, NOW);
+  assert.deepEqual(dates(r), ['2027-01-05']);
+  const pgBody = austral([other('2027-02-01', 'Paul Gauguin Cruises_Le Paul Gauguin')]);
+  pgBody.products[0].ship = 'Le Paul Gauguin';
+  const [g] = parsePonantHits('pg', pgBody, noFilter, NOW);
+  assert.deepEqual(dates(g), ['2027-01-05', '2027-02-01']);
+});
+
+test('other-dates with no stock are skipped', () => {
+  const body = austral([other('2027-02-01', "Sisterships_L'Austral", { stock: 0 }), other('2027-03-01', "Sisterships_L'Austral", { stock: 3 })]);
+  const [r] = parsePonantHits('ponant', body, noFilter, NOW);
+  assert.deepEqual(dates(r), ['2027-01-05', '2027-03-01']);
+});
+
+test('adapter flags truncated results', async () => {
+  const adapter = createPonantAdapter('pg', { fetchHits: async () => ({ ...pg.response, truncated: true }) });
+  assert.equal((await adapter.search(noFilter, { signal: new AbortController().signal })).truncated, true);
+});

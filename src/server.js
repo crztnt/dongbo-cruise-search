@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseQuery, REGIONS, NIGHTS_BUCKETS } from './conditions.js';
 import { createCache } from './cache.js';
-import { runSearch } from './orchestrator.js';
+import { runSearch, createRuntime } from './orchestrator.js';
 import { toKo } from './ko.js';
 import { linkFor, LINKOUT_BRANDS } from './adapters/linkout.js';
 import { CARNIVAL, createCarnivalAdapter } from './adapters/carnival.js';
@@ -40,7 +40,13 @@ function localize(event) {
   if (!event.results) return labeled;
   return {
     ...labeled,
-    results: event.results.map((r) => ({ ...r, ship: toKo('ship', r.ship), embark: toKo('port', r.embark), disembark: toKo('port', r.disembark) })),
+    results: event.results.map((r) => ({
+      ...r,
+      ship: toKo('ship', r.ship),
+      embark: toKo('port', r.embark),
+      disembark: toKo('port', r.disembark),
+      departures: r.departures.map((d) => (d.ship ? { ...d, ship: toKo('ship', d.ship) } : d)),
+    })),
   };
 }
 
@@ -51,6 +57,7 @@ export function createApp(deps = {}) {
   const adapters = deps.adapters ?? defaultAdapters();
   const cache = deps.cache ?? createCache(30 * 60 * 1000);
   const link = deps.linkFor ?? linkFor;
+  const runtime = createRuntime(); // 모든 요청이 공유: 선사별 동시 조회 제한, 같은 조건 조회 공유
   const app = express();
 
   app.get('/api/options', (_req, res) => res.json(options()));
@@ -72,7 +79,7 @@ export function createApp(deps = {}) {
       res.write(`data: ${JSON.stringify(localize(e))}\n\n`);
     };
     try {
-      await runSearch(query, adapters, { cache, linkFor: link, timeoutMs: deps.timeoutMs }, emit);
+      await runSearch(query, adapters, { cache, runtime, linkFor: link, timeoutMs: deps.timeoutMs }, emit);
     } finally {
       if (!closed) res.write('event: done\ndata: {}\n\n');
       res.end();

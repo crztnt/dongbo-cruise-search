@@ -119,8 +119,10 @@ export function startSearch(formData) {
     const body = bodies.get(ev.brand);
     if (!body) return;
     body.replaceChildren();
-    if (ev.status === 'ok') for (const r of ev.results) body.appendChild(renderCard(r));
-    else body.appendChild(renderStatus(ev));
+    if (ev.status === 'ok') {
+      for (const r of ev.results) body.appendChild(renderCard(r));
+      if (ev.truncated) body.appendChild(renderStatus({ brand: ev.brand, status: 'partial', link: ev.link }));
+    } else body.appendChild(renderStatus(ev));
   };
   es.addEventListener('done', () => { finished = true; es.close(); submit.disabled = false; });
   es.onerror = () => {

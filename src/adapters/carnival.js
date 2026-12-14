@@ -40,7 +40,7 @@ const clean = (s) => String(s ?? '').split('#@#')[0].trim();
 function priceOf(cfg, doc) {
   const price = doc[cfg.priceField];
   if (!cfg.fareCodes.includes(doc[cfg.fareField])) return null;
-  return typeof price === 'number' && Number.isFinite(price) ? price : null;
+  return typeof price === 'number' && Number.isFinite(price) && price > 0 ? price : null;
 }
 
 /**
@@ -123,7 +123,7 @@ export function buildCarnivalFq(brand, query) {
 /** 선사 사이트의 검색 주소 (페이지 안에서 같은 출처로 호출한다). */
 export function buildCarnivalUrl(brand, query, start, rows) {
   const cfg = CARNIVAL[brand];
-  const parts = [`start=${start}`, `rows=${rows}`, 'country=global', 'language=en'];
+  const parts = [`start=${start}`, `rows=${rows}`, 'country=global', 'language=en', 'sort=departDate%20asc'];
   for (const f of buildCarnivalFq(brand, query)) parts.push(`fq=${encodeURIComponent(f)}`);
   parts.push(...cfg.extra);
   parts.push(`fq=${encodeURIComponent(`{!tag=collapse}{!collapse field=${cfg.collapse}}`)}`);
@@ -152,6 +152,7 @@ export async function fetchCarnivalDocs(brand, query, signal) {
 
     const docs = [];
     const expanded = {};
+    let truncated = false;
     for (let i = 0; i < MAX_PAGES; i++) {
       const url = buildCarnivalUrl(brand, query, i * PAGE_ROWS, PAGE_ROWS);
       const body = await page.evaluate(async (u) => {
@@ -163,8 +164,9 @@ export async function fetchCarnivalDocs(brand, query, signal) {
       docs.push(...body.response.docs);
       Object.assign(expanded, body.expanded ?? {});
       if (docs.length >= body.response.numFound || body.response.docs.length === 0) break;
+      if (i === MAX_PAGES - 1) truncated = true;
     }
-    return { docs, expanded };
+    return { docs, expanded, truncated };
   } finally {
     signal?.removeEventListener('abort', onAbort);
     await ctx.close().catch(() => {});
@@ -188,8 +190,8 @@ export function createCarnivalAdapter(brand, deps = {}) {
       return missing;
     },
     async search(query, ctx) {
-      const { docs, expanded } = await fetchDocs(brand, query, ctx.signal);
-      return parseCarnivalDocs(brand, docs, query, new Date().toISOString(), expanded);
+      const { docs, expanded, truncated } = await fetchDocs(brand, query, ctx.signal);
+      return Object.assign(parseCarnivalDocs(brand, docs, query, new Date().toISOString(), expanded), { truncated: Boolean(truncated) });
     },
   };
 }

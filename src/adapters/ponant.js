@@ -51,7 +51,13 @@ export function parsePonantHits(brand, body, query, fetchedAt) {
     const all = [{ date: day(p.dates?.start), price: toPrice(p.price) }];
     for (const o of p.otherDates ?? []) {
       const d = o.data ?? {};
-      if (d.departure_date) all.push({ date: day(d.departure_date), price: toPrice(d.price) });
+      if (!d.departure_date) continue;
+      if (d.stock !== undefined && Number(d.stock) <= 0) continue; // 매진된 출발일
+      // 다른 출발일은 다른 선박일 수 있다: 폴고갱 구분·선박 필터를 출발일마다 적용한다.
+      const dShip = d.cruise_name_ship ? String(d.cruise_name_ship).split('_').pop() : p.ship;
+      if (brand === 'pg' ? !isPg(dShip) : isPg(dShip)) continue;
+      if (query.ship && dShip !== query.ship) continue;
+      all.push({ date: day(d.departure_date), price: toPrice(d.price), ...(dShip !== p.ship ? { ship: dShip } : {}) });
     }
     const byDate = new Map();
     for (const d of all) {
@@ -120,6 +126,7 @@ export async function fetchPonantHits(brand, query, signal) {
     await page.waitForLoadState('load', { timeout: 15000 }).catch(() => {});
 
     const products = [];
+    let truncated = false;
     for (let i = 1; i <= MAX_PAGES; i++) {
       const body = buildPonantRequest(brand, query, i);
       const json = await page.evaluate(async (b) => {
@@ -130,8 +137,9 @@ export async function fetchPonantHits(brand, query, signal) {
       if (json.error) throw new Error(`search-failed:${json.error}`);
       products.push(...(json.products ?? []));
       if (i >= (json.totalPages ?? 1)) break;
+      if (i === MAX_PAGES) truncated = true;
     }
-    return { products };
+    return { products, truncated };
   } finally {
     signal?.removeEventListener('abort', onAbort);
     await ctx.close().catch(() => {});
@@ -155,7 +163,7 @@ export function createPonantAdapter(brand, deps = {}) {
     },
     async search(query, ctx) {
       const body = await fetchHits(brand, query, ctx.signal);
-      return parsePonantHits(brand, body, query, new Date().toISOString());
+      return Object.assign(parsePonantHits(brand, body, query, new Date().toISOString()), { truncated: Boolean(body.truncated) });
     },
   };
 }

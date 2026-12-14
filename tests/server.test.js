@@ -84,3 +84,18 @@ test('static index page is served', async () => {
     assert.equal(res.status, 200);
   });
 });
+
+test('ships labelled on individual departures are translated too', async () => {
+  const r = result('hal', { departures: [{ date: '2027-03-01', price: 1, ship: 'Le Boréal' }] });
+  await withServer([fake('hal', async () => [r])], async (base) => {
+    const { events } = await sse(`${base}/api/search?brands=hal`);
+    assert.equal(events.find((e) => e.brand === 'hal').results[0].departures[0].ship, '르 보레알');
+  });
+});
+
+test('truncated flag reaches the client', async () => {
+  await withServer([fake('hal', async () => Object.assign([result('hal')], { truncated: true }))], async (base) => {
+    const { events } = await sse(`${base}/api/search?brands=hal`);
+    assert.equal(events.find((e) => e.brand === 'hal').truncated, true);
+  });
+});

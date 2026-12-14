@@ -69,3 +69,14 @@ test('renderStatus covers each state with the right message and link', () => {
 test('renderStatus never turns a bad link into a clickable anchor', () => {
   assert.equal(renderStatus({ brand: 'msc', status: 'linkout', link: 'javascript:alert(1)' }, doc).querySelector('a'), null);
 });
+
+test('renderStatus partial tells the user results are incomplete and links to the official site', () => {
+  const s = renderStatus({ brand: 'hal', status: 'partial', link: 'https://example.com/x' }, doc);
+  assert.match(s.textContent, /일부만 표시/);
+  assert.equal(s.querySelector('a').getAttribute('href'), 'https://example.com/x');
+});
+
+test('renderCard labels a departure that sails on another ship', () => {
+  const card = renderCard({ ...base, departures: [{ date: '2028-05-25', price: 100 }, { date: '2028-06-08', price: 200, ship: '르 보레알' }] }, doc);
+  assert.ok(card.textContent.includes('르 보레알'));
+});

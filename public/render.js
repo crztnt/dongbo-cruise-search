@@ -43,7 +43,7 @@ export function renderCard(r, doc = document) {
   const list = el(doc, 'ul', 'departures');
   for (const d of r.departures) {
     const li = el(doc, 'li', d.price === null ? 'departure no-price' : 'departure');
-    li.appendChild(el(doc, 'span', 'dep-date', formatDate(d.date)));
+    li.appendChild(el(doc, 'span', 'dep-date', d.ship ? `${formatDate(d.date)} · ${d.ship}` : formatDate(d.date)));
     li.appendChild(el(doc, 'span', 'dep-price', formatPrice(d.price, r.currency)));
     list.appendChild(li);
   }
@@ -60,6 +60,7 @@ export function renderCard(r, doc = document) {
 
 const MESSAGES = {
   loading: '조회 중…',
+  partial: '일부만 표시됩니다. 더 많은 일정은 공식 사이트에서 확인해 주세요.',
   empty: '조건에 맞는 크루즈가 없습니다.',
   error: '조회하지 못했습니다. 공식 사이트에서 직접 검색해 주세요.',
   timeout: '응답 시간이 오래 걸려 조회하지 못했습니다. 공식 사이트에서 직접 검색해 주세요.',

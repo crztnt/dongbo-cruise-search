@@ -60,8 +60,21 @@ test('adapter passes brand, query and signal to fetchDocs', async () => {
   const adapter = createCarnivalAdapter('sbn', { fetchDocs: async (brand, query, signal) => { seen = { brand, query, signal }; return { docs: [], expanded: {} }; } });
   const ac = new AbortController();
   const q = { ...base, months: ['2027-03'] };
-  assert.deepEqual(await adapter.search(q, { signal: ac.signal }), []);
+  assert.equal((await adapter.search(q, { signal: ac.signal })).length, 0);
   assert.equal(seen.brand, 'sbn');
   assert.deepEqual(seen.query, q);
   assert.equal(seen.signal, ac.signal);
+});
+
+test('requests are sorted by departure date so broad searches show the earliest sailings', () => {
+  assert.ok(buildCarnivalUrl('hal', base, 0, 20).includes('sort=departDate%20asc'));
+});
+
+test('adapter flags truncated results when fetchDocs says more exist', async () => {
+  const hal = load('hal');
+  const adapter = createCarnivalAdapter('hal', { fetchDocs: async () => ({ docs: hal.response.docs, expanded: hal.expanded, truncated: true }) });
+  const results = await adapter.search(base, { signal: new AbortController().signal });
+  assert.equal(results.truncated, true);
+  const whole = createCarnivalAdapter('hal', { fetchDocs: async () => ({ docs: hal.response.docs, expanded: hal.expanded, truncated: false }) });
+  assert.equal((await whole.search(base, { signal: new AbortController().signal })).truncated, false);
 });

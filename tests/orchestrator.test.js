@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createCache, queryKey, runSearch } from '../src/orchestrator.js';
+import { createCache, queryKey, runSearch, createRuntime } from '../src/orchestrator.js';
 
 const query = { months: ['2027-03'], region: null, ship: null, brands: ['hal', 'sbn'], nights: null };
 const linkFor = (brand) => `https://example.com/${brand}`;
@@ -93,4 +93,32 @@ test('queryKey ignores month order', () => {
   const q2 = { ...query, months: ['2027-04', '2027-03'] };
   const q3 = { ...query, months: ['2027-03', '2027-04'] };
   assert.equal(queryKey(q2), queryKey(q3));
+});
+
+test('truncated results are passed on with a link to the official site', async () => {
+  const a = adapter('hal', async () => Object.assign([result('hal')], { truncated: true }));
+  const events = await collect(query, [a], {});
+  const e = by(events, 'hal')[0];
+  assert.equal(e.status, 'ok');
+  assert.equal(e.truncated, true);
+  assert.equal(e.link, 'https://example.com/hal');
+});
+
+test('at most maxPerBrand searches run at once for one brand', async () => {
+  let active = 0, peak = 0;
+  const a = adapter('hal', async () => { active++; peak = Math.max(peak, active); await new Promise((r) => setTimeout(r, 30)); active--; return [result('hal')]; });
+  const runtime = createRuntime();
+  const qs = ['2027-01', '2027-02', '2027-03', '2027-04'].map((m) => ({ ...query, months: [m] }));
+  await Promise.all(qs.map((q) => collect(q, [a], { maxPerBrand: 2, runtime })));
+  assert.equal(peak, 2);
+  assert.equal(a.calls, 4);
+});
+
+test('identical in-flight searches share one upstream call', async () => {
+  const a = adapter('hal', async () => { await new Promise((r) => setTimeout(r, 40)); return [result('hal')]; });
+  const runtime = createRuntime();
+  const [e1, e2] = await Promise.all([collect(query, [a], { runtime }), collect(query, [a], { runtime })]);
+  assert.equal(a.calls, 1);
+  assert.equal(by(e1, 'hal')[0].status, 'ok');
+  assert.equal(by(e2, 'hal')[0].status, 'ok');
 });
