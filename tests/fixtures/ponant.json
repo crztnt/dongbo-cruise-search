@@ -1,0 +1,2066 @@
+{
+ "request": {
+  "page": 1,
+  "filters": {
+   "stock": [
+    "true"
+   ]
+  },
+  "prediggoApiRegion": "aud_au_en_au_AU",
+  "sortingCode": "MY_SELECTION",
+  "endpoint": "simplePageContent",
+  "resultsPerPage": 12,
+  "pageId": 3
+ },
+ "response": {
+  "products": [
+   {
+    "name": "Caribbean Flavours",
+    "discountPercentage": "-20%",
+    "standardPrice": "20440.00",
+    "offerTags": [
+     {
+      "code": "FESTIVE_OFFER",
+      "label": "Festive offer 10%",
+      "isHighlighted": "special"
+     },
+     {
+      "code": "OFFER_SO",
+      "label": "Special Offer",
+      "isHighlighted": true
+     },
+     {
+      "code": "SOLO_50",
+      "label": "Solo Supplement 50%",
+      "isHighlighted": false
+     },
+     {
+      "code": "OFFRES_ENCHAINEMENTS",
+      "label": "Back to back offer",
+      "isHighlighted": false
+     }
+    ],
+    "from": "Fort-de-France (Martinique)",
+    "to": "Fort-de-France (Martinique)",
+    "guestType": "",
+    "stock": 31,
+    "dates": {
+     "start": "2026-12-16 00:00:00",
+     "end": "2026-12-23 00:00:00"
+    },
+    "duration": "7",
+    "hasOtherDates": false,
+    "otherDates": [],
+    "ship": "Le Bougainville",
+    "price": "16740.00",
+    "partner": "Cuisine et Vins de France",
+    "offers": [
+     "Festive offer 10%",
+     "Special Offer",
+     "Solo Supplement 50%",
+     "Back to back offer"
+    ],
+    "ponantBonus": "20",
+    "labels": [],
+    "sku": "FDFFDF7CUISINE",
+    "itemUrl": "/caribbean-caribbean-flavours-eg161226-10"
+   },
+   {
+    "name": "Madagascar & South Africa",
+    "standardPrice": "31340.00",
+    "offerTags": [
+     {
+      "code": "FESTIVE_OFFER",
+      "label": "Festive offer 10%",
+      "isHighlighted": "special"
+     },
+     {
+      "code": "SUPP_SINGLE",
+      "label": "Solo Supplement 0%",
+      "isHighlighted": false
+     },
+     {
+      "code": "OFFRES_ENCHAINEMENTS",
+      "label": "Back to back offer",
+      "isHighlighted": false
+     }
+    ],
+    "from": "Durban (South Africa)",
+    "to": "Nosy Be (Madagascar)",
+    "guestType": "",
+    "stock": 21,
+    "dates": {
+     "start": "2026-12-17 00:00:00",
+     "end": "2026-12-28 00:00:00"
+    },
+    "duration": "11",
+    "hasOtherDates": false,
+    "otherDates": [],
+    "ship": "Le Dumont d'Urville",
+    "price": "31340.00",
+    "partner": "",
+    "offers": [
+     "Festive offer 10%",
+     "Solo Supplement 0%",
+     "Back to back offer"
+    ],
+    "ponantBonus": null,
+    "labels": [
+     "package_included"
+    ],
+    "sku": "DURNOS11",
+    "itemUrl": "/indian-ocean-madagascar-south-africa-eu171226-10"
+   },
+   {
+    "name": "Emblematic Antarctica",
+    "standardPrice": "43920.00",
+    "offerTags": [],
+    "from": "Ushuaia (Argentina)",
+    "to": "Ushuaia (Argentina)",
+    "guestType": "",
+    "stock": 10,
+    "dates": {
+     "start": "2026-12-17 00:00:00",
+     "end": "2026-12-28 00:00:00"
+    },
+    "duration": "10",
+    "hasOtherDates": true,
+    "otherDates": [
+     {
+      "sku": "AU281226",
+      "data": {
+       "sku": "AU281226",
+       "price": 52360,
+       "standardPrice": 52360,
+       "stock": 21,
+       "departure_date": "2026-12-27 00:00:00",
+       "arrival_date": "2027-01-07 00:00:00",
+       "cruise_name_ship": "Sisterships_L'Austral",
+       "itemUrl": "/antarctica-emblematic-antarctica-au281226-10",
+       "isNew": "false",
+       "pred-facet-offers": [
+        {
+         "value": "FESTIVE_OFFER",
+         "label": "Festive offer 10%"
+        },
+        {
+         "value": "SOLO_15",
+         "label": "Solo Supplement 15%"
+        }
+       ]
+      }
+     },
+     {
+      "sku": "BO160127",
+      "data": {
+       "sku": "BO160127",
+       "price": 47700,
+       "standardPrice": 47700,
+       "stock": 5,
+       "departure_date": "2027-01-15 00:00:00",
+       "arrival_date": "2027-01-26 00:00:00",
+       "cruise_name_ship": "Sisterships_Le Boréal",
+       "itemUrl": "/antarctica-emblematic-antarctica-bo160127-10",
+       "isNew": "false"
+      }
+     },
+     {
+      "sku": "BO260127",
+      "data": {
+       "sku": "BO260127",
+       "price": 47700,
+       "standardPrice": 47700,
+       "stock": 1,
+       "departure_date": "2027-01-25 00:00:00",
+       "arrival_date": "2027-02-05 00:00:00",
+       "cruise_name_ship": "Sisterships_Le Boréal",
+       "itemUrl": "/antarctica-emblematic-antarctica-bo260127-10",
+       "isNew": "false"
+      }
+     },
+     {
+      "sku": "BO050227",
+      "data": {
+       "sku": "BO050227",
+       "price": 47700,
+       "standardPrice": 47700,
+       "stock": 2,
+       "departure_date": "2027-02-04 00:00:00",
+       "arrival_date": "2027-02-15 00:00:00",
+       "cruise_name_ship": "Sisterships_Le Boréal",
+       "itemUrl": "/antarctica-emblematic-antarctica-bo050227-10",
+       "isNew": "false"
+      }
+     },
+     {
+      "sku": "AU160227",
+      "data": {
+       "sku": "AU160227",
+       "price": 45800,
+       "standardPrice": 45800,
+       "stock": 1,
+       "departure_date": "2027-02-15 00:00:00",
+       "arrival_date": "2027-02-26 00:00:00",
+       "cruise_name_ship": "Sisterships_L'Austral",
+       "itemUrl": "/antarctica-emblematic-antarctica-au160227-10",
+       "isNew": "false"
+      }
+     },
+     {
+      "sku": "LY180227",
+      "data": {
+       "sku": "LY180227",
+       "price": 45800,
+       "standardPrice": 45800,
+       "stock": 1,
+       "departure_date": "2027-02-17 00:00:00",
+       "arrival_date": "2027-02-28 00:00:00",
+       "cruise_name_ship": "Sisterships_Le Lyrial",
+       "itemUrl": "/antarctica-emblematic-antarctica-ly180227-10",
+       "isNew": "false",
+       "pred-facet-offers": [
+        {
+         "value": "SOLO_25",
+         "label": "Solo Supplement 25%"
+        }
+       ]
+      }
+     },
+     {
+      "sku": "LY280227",
+      "data": {
+       "sku": "LY280227",
+       "price": 43920,
+       "standardPrice": 43920,
+       "stock": 9,
+       "departure_date": "2027-02-27 00:00:00",
+       "arrival_date": "2027-03-10 00:00:00",
+       "cruise_name_ship": "Sisterships_Le Lyrial",
+       "itemUrl": "/antarctica-emblematic-antarctica-ly280227-10",
+       "isNew": "false",
+       "pred-facet-offers": [
+        {
+         "value": "OFFRES_ENCHAINEMENTS",
+         "label": "Back to back offer"
+        }
+       ]
+      }
+     },
+     {
+      "sku": "BO281127",
+      "data": {
+       "sku": "BO281127",
+       "price": 44400,
+       "standardPrice": 44400,
+       "stock": 45,
+       "departure_date": "2027-11-27 00:00:00",
+       "arrival_date": "2027-12-08 00:00:00",
+       "cruise_name_ship": "Sisterships_Le Boréal",
+       "itemUrl": "/antarctica-emblematic-antarctica-bo281127-10",
+       "isNew": "false",
+       "pred-facet-offers": [
+        {
+         "value": "OFFRES_ENCHAINEMENTS",
+         "label": "Back to back offer"
+        }
+       ]
+      }
+     },
+     {
+      "sku": "BO281227",
+      "data": {
+       "sku": "BO281227",
+       "price": 50560,
+       "standardPrice": 50560,
+       "stock": 62,
+       "departure_date": "2027-12-27 00:00:00",
+       "arrival_date": "2028-01-07 00:00:00",
+       "cruise_name_ship": "Sisterships_Le Boréal",
+       "itemUrl": "/antarctica-emblematic-antarctica-bo281227-10",
+       "isNew": "false",
+       "pred-facet-offers": [
+        {
+         "value": "SOLO_15",
+         "label": "Solo Supplement 15%"
+        },
+        {
+         "value": "OFFRES_ENCHAINEMENTS",
+         "label": "Back to back offer"
+        }
+       ]
+      }
+     },
+     {
+      "sku": "LY030128",
+      "data": {
+       "sku": "LY030128",
+       "price": 42420,
+       "standardPrice": 50340,
+       "stock": 30,
+       "percent_ponant_bonus": "20",
+       "departure_date": "2028-01-02 00:00:00",
+       "arrival_date": "2028-01-13 00:00:00",
+       "cruise_name_ship": "Sisterships_Le Lyrial",
+       "itemUrl": "/antarctica-emblematic-antarctica-ly030128-10",
+       "isNew": "false",
+       "pred-facet-offers": [
+        {
+         "value": "OFFER_EB",
+         "label": "Early Booking Bonus"
+        },
+        {
+         "value": "SOLO_50",
+         "label": "Solo Supplement 50%"
+        }
+       ]
+      }
+     },
+     {
+      "sku": "BO070128",
+      "data": {
+       "sku": "BO070128",
+       "price": 44400,
+       "standardPrice": 44400,
+       "stock": 30,
+       "departure_date": "2028-01-06 00:00:00",
+       "arrival_date": "2028-01-17 00:00:00",
+       "cruise_name_ship": "Sisterships_Le Boréal",
+       "itemUrl": "/antarctica-emblematic-antarctica-bo070128-10",
+       "isNew": "false",
+       "pred-facet-offers": [
+        {
+         "value": "SOLO_50",
+         "label": "Solo Supplement 50%"
+        }
+       ]
+      }
+     },
+     {
+      "sku": "LY130128",
+      "data": {
+       "sku": "LY130128",
+       "price": 44400,
+       "standardPrice": 44400,
+       "stock": 11,
+       "departure_date": "2028-01-12 00:00:00",
+       "arrival_date": "2028-01-23 00:00:00",
+       "cruise_name_ship": "Sisterships_Le Lyrial",
+       "itemUrl": "/antarctica-emblematic-antarctica-ly130128-10",
+       "isNew": "false"
+      }
+     },
+     {
+      "sku": "LY020228",
+      "data": {
+       "sku": "LY020228",
+       "price": 48360,
+       "standardPrice": 48360,
+       "stock": 7,
+       "departure_date": "2028-02-01 00:00:00",
+       "arrival_date": "2028-02-12 00:00:00",
+       "cruise_name_ship": "Sisterships_Le Lyrial",
+       "itemUrl": "/antarctica-emblematic-antarctica-ly020228-10",
+       "isNew": "false"
+      }
+     },
+     {
+      "sku": "LY120228",
+      "data": {
+       "sku": "LY120228",
+       "price": 44400,
+       "standardPrice": 44400,
+       "stock": 45,
+       "departure_date": "2028-02-11 00:00:00",
+       "arrival_date": "2028-02-22 00:00:00",
+       "cruise_name_ship": "Sisterships_Le Lyrial",
+       "itemUrl": "/antarctica-emblematic-antarctica-ly120228-10",
+       "isNew": "false",
+       "pred-facet-offers": [
+        {
+         "value": "SOLO_15",
+         "label": "Solo Supplement 15%"
+        }
+       ]
+      }
+     },
+     {
+      "sku": "LY220228",
+      "data": {
+       "sku": "LY220228",
+       "price": 42420,
+       "standardPrice": 50340,
+       "stock": 54,
+       "percent_ponant_bonus": "20",
+       "departure_date": "2028-02-21 00:00:00",
+       "arrival_date": "2028-03-03 00:00:00",
+       "cruise_name_ship": "Sisterships_Le Lyrial",
+       "itemUrl": "/antarctica-emblematic-antarctica-ly220228-10",
+       "isNew": "false",
+       "pred-facet-offers": [
+        {
+         "value": "OFFER_EB",
+         "label": "Early Booking Bonus"
+        }
+       ]
+      }
+     }
+    ],
+    "ship": "L'Austral",
+    "price": "43920.00",
+    "partner": "",
+    "offers": [],
+    "ponantBonus": null,
+    "labels": [
+     "last_cabin",
+     "package_included"
+    ],
+    "sku": "USHUSH10LBS",
+    "itemUrl": "/antarctica-emblematic-antarctica-au181226-10"
+   },
+   {
+    "name": "Secrets of Central America",
+    "standardPrice": "27300.00",
+    "offerTags": [
+     {
+      "code": "FESTIVE_OFFER",
+      "label": "Festive offer 10%",
+      "isHighlighted": "special"
+     },
+     {
+      "code": "SUPP_SINGLE",
+      "label": "Solo Supplement 0%",
+      "isHighlighted": false
+     },
+     {
+      "code": "OFFRES_ENCHAINEMENTS",
+      "label": "Back to back offer",
+      "isHighlighted": false
+     }
+    ],
+    "from": "Colón (Panama)",
+    "to": "Puntarenas (Costa Rica)",
+    "guestType": "",
+    "stock": 27,
+    "dates": {
+     "start": "2026-12-18 00:00:00",
+     "end": "2026-12-28 00:00:00"
+    },
+    "duration": "10",
+    "hasOtherDates": true,
+    "otherDates": [
+     {
+      "sku": "ER191226",
+      "data": {
+       "sku": "ER191226",
+       "price": 26000,
+       "standardPrice": 26000,
+       "stock": 7,
+       "departure_date": "2026-12-19 00:00:00",
+       "arrival_date": "2026-12-29 00:00:00",
+       "cruise_name_ship": "Ponant Explorers_Le Lapérouse",
+       "itemUrl": "/central-america-secrets-of-central-america-er191226-10",
+       "isNew": "false",
+       "pred-facet-offers": [
+        {
+         "value": "FESTIVE_OFFER",
+         "label": "Festive offer 10%"
+        },
+        {
+         "value": "SOLO_15",
+         "label": "Solo Supplement 15%"
+        },
+        {
+         "value": "OFFRES_ENCHAINEMENTS",
+         "label": "Back to back offer"
+        }
+       ]
+      }
+     },
+     {
+      "sku": "EE140127",
+      "data": {
+       "sku": "EE140127",
+       "price": 31180,
+       "standardPrice": 31180,
+       "stock": 2,
+       "departure_date": "2027-01-14 00:00:00",
+       "arrival_date": "2027-01-24 00:00:00",
+       "cruise_name_ship": "Ponant Explorers_Le Bellot",
+       "itemUrl": "/central-america-secrets-of-central-america-ee140127-10",
+       "isNew": "false",
+       "pred-facet-offers": [
+        {
+         "value": "SOLO_50",
+         "label": "Solo Supplement 50%"
+        }
+       ]
+      }
+     },
+     {
+      "sku": "EE281127",
+      "data": {
+       "sku": "EE281127",
+       "price": 26760,
+       "standardPrice": 26760,
+       "stock": 34,
+       "departure_date": "2027-11-28 00:00:00",
+       "arrival_date": "2027-12-08 00:00:00",
+       "cruise_name_ship": "Ponant Explorers_Le Bellot",
+       "itemUrl": "/central-america-secrets-of-central-america-ee281127-10",
+       "isNew": "false",
+       "pred-facet-offers": [
+        {
+         "value": "FESTIVE_OFFER",
+         "label": "Festive offer 10%"
+        },
+        {
+         "value": "SOLO_50",
+         "label": "Solo Supplement 50%"
+        }
+       ]
+      }
+     },
+     {
+      "sku": "EG021227",
+      "data": {
+       "sku": "EG021227",
+       "price": 24100,
+       "standardPrice": 29440,
+       "stock": 56,
+       "percent_ponant_bonus": "20",
+       "departure_date": "2027-12-02 00:00:00",
+       "arrival_date": "2027-12-12 00:00:00",
+       "cruise_name_ship": "Ponant Explorers_Le Bougainville",
+       "itemUrl": "/central-america-secrets-of-central-america-eg021227-10",
+       "isNew": "false",
+       "pred-facet-offers": [
+        {
+         "value": "FESTIVE_OFFER",
+         "label": "Festive offer 10%"
+        },
+        {
+         "value": "OFFER_SO",
+         "label": "Special Offer"
+        },
+        {
+         "value": "OFFRES_ENCHAINEMENTS",
+         "label": "Back to back offer"
+        }
+       ]
+      }
+     },
+     {
+      "sku": "EE251227",
+      "data": {
+       "sku": "EE251227",
+       "price": 24100,
+       "standardPrice": 29440,
+       "stock": 56,
+       "percent_ponant_bonus": "20",
+       "departure_date": "2027-12-25 00:00:00",
+       "arrival_date": "2028-01-04 00:00:00",
+       "cruise_name_ship": "Ponant Explorers_Le Bellot",
+       "itemUrl": "/central-america-secrets-of-central-america-ee251227-10",
+       "isNew": "false",
+       "pred-facet-offers": [
+        {
+         "value": "FESTIVE_OFFER",
+         "label": "Festive offer 10%"
+        },
+        {
+         "value": "OFFER_EB",
+         "label": "Early Booking Bonus"
+        },
+        {
+         "value": "SOLO_15",
+         "label": "Solo Supplement 15%"
+        },
+        {
+         "value": "OFFRES_ENCHAINEMENTS",
+         "label": "Back to back offer"
+        }
+       ]
+      }
+     },
+     {
+      "sku": "EE201128",
+      "data": {
+       "sku": "EE201128",
+       "price": 23360,
+       "standardPrice": 30240,
+       "stock": 78,
+       "percent_ponant_bonus": "25",
+       "departure_date": "2028-11-20 00:00:00",
+       "arrival_date": "2028-11-30 00:00:00",
+       "cruise_name_ship": "Ponant Explorers_Le Bellot",
+       "itemUrl": "/central-america-secrets-of-central-america-ee201128-10",
+       "isNew": "false",
+       "pred-facet-offers": [
+        {
+         "value": "OFFER_EB",
+         "label": "Early Booking Bonus"
+        },
+        {
+         "value": "SOLO_15",
+         "label": "Solo Supplement 15%"
+        },
+        {
+         "value": "OFFRES_ENCHAINEMENTS",
+         "label": "Back to back offer"
+        }
+       ]
+      }
+     },
+     {
+      "sku": "ER021228",
+      "data": {
+       "sku": "ER021228",
+       "price": 22000,
+       "standardPrice": 30240,
+       "stock": 81,
+       "percent_ponant_bonus": "30",
+       "departure_date": "2028-12-02 00:00:00",
+       "arrival_date": "2028-12-12 00:00:00",
+       "cruise_name_ship": "Ponant Explorers_Le Lapérouse",
+       "itemUrl": "/central-america-secrets-of-central-america-er021228-10",
+       "isNew": "false",
+       "pred-facet-offers": [
+        {
+         "value": "OFFER_EB",
+         "label": "Early Booking Bonus"
+        },
+        {
+         "value": "SOLO_15",
+         "label": "Solo Supplement 15%"
+        },
+        {
+         "value": "OFFRES_ENCHAINEMENTS",
+         "label": "Back to back offer"
+        }
+       ]
+      }
+     },
+     {
+      "sku": "ER291228",
+      "data": {
+       "sku": "ER291228",
+       "price": 21960,
+       "standardPrice": 30200,
+       "stock": 94,
+       "percent_ponant_bonus": "30",
+       "departure_date": "2028-12-29 00:00:00",
+       "arrival_date": "2029-01-08 00:00:00",
+       "cruise_name_ship": "Ponant Explorers_Le Lapérouse",
+       "itemUrl": "/central-america-secrets-of-central-america-er291228-10",
+       "isNew": "false",
+       "pred-facet-offers": [
+        {
+         "value": "OFFER_EB",
+         "label": "Early Booking Bonus"
+        },
+        {
+         "value": "OFFRES_ENCHAINEMENTS",
+         "label": "Back to back offer"
+        }
+       ]
+      }
+     },
+     {
+      "sku": "EE060129",
+      "data": {
+       "sku": "EE060129",
+       "price": 23340,
+       "standardPrice": 30200,
+       "stock": 92,
+       "percent_ponant_bonus": "25",
+       "departure_date": "2029-01-06 00:00:00",
+       "arrival_date": "2029-01-16 00:00:00",
+       "cruise_name_ship": "Ponant Explorers_Le Bellot",
+       "itemUrl": "/central-america-secrets-of-central-america-ee060129-10",
+       "isNew": "false",
+       "pred-facet-offers": [
+        {
+         "value": "OFFER_EB",
+         "label": "Early Booking Bonus"
+        },
+        {
+         "value": "OFFRES_ENCHAINEMENTS",
+         "label": "Back to back offer"
+        }
+       ]
+      }
+     }
+    ],
+    "ship": "Le Bellot",
+    "price": "27300.00",
+    "partner": "",
+    "offers": [
+     "Festive offer 10%",
+     "Solo Supplement 0%",
+     "Back to back offer"
+    ],
+    "ponantBonus": null,
+    "labels": [],
+    "sku": "ONXPAS10",
+    "itemUrl": "/central-america-secrets-of-central-america-ee181226-10"
+   },
+   {
+    "name": "Marquesas, The Tuamotus & Society Islands",
+    "standardPrice": "28500.00",
+    "offerTags": [
+     {
+      "code": "OFFRES_ENCHAINEMENTS",
+      "label": "Back to back offer",
+      "isHighlighted": false
+     }
+    ],
+    "from": "Papeete, Tahiti Island (French Polynesia)",
+    "to": "Papeete, Tahiti Island (French Polynesia)",
+    "guestType": "",
+    "stock": 40,
+    "dates": {
+     "start": "2026-12-19 00:00:00",
+     "end": "2027-01-02 00:00:00"
+    },
+    "duration": "14",
+    "hasOtherDates": false,
+    "otherDates": [],
+    "ship": "Le Paul Gauguin",
+    "price": "28500.00",
+    "partner": "",
+    "offers": [
+     "Back to back offer"
+    ],
+    "ponantBonus": null,
+    "labels": [],
+    "sku": "PFPPTPFPPT14",
+    "itemUrl": "/pacific-islands-marquesas-the-tuamotus-society-islands-pg191226-10"
+   },
+   {
+    "name": "Ocean Voyage: Cairns - Dunedin",
+    "standardPrice": "9920.00",
+    "offerTags": [
+     {
+      "code": "SUPP_SINGLE",
+      "label": "Solo Supplement 0%",
+      "isHighlighted": false
+     },
+     {
+      "code": "OFFRES_ENCHAINEMENTS",
+      "label": "Back to back offer",
+      "isHighlighted": false
+     }
+    ],
+    "from": "Cairns (Australia)",
+    "to": "Dunedin (New Zealand)",
+    "guestType": "",
+    "stock": 3,
+    "dates": {
+     "start": "2026-12-19 00:00:00",
+     "end": "2026-12-28 00:00:00"
+    },
+    "duration": "9",
+    "hasOtherDates": false,
+    "otherDates": [],
+    "ship": "Le Soléal",
+    "price": "9920.00",
+    "partner": "",
+    "offers": [
+     "Solo Supplement 0%",
+     "Back to back offer"
+    ],
+    "ponantBonus": null,
+    "labels": [
+     "last_cabin"
+    ],
+    "sku": "CNSDUD9POS",
+    "itemUrl": "/ocean-voyages-ocean-voyage-cairns-dunedin-so191226-10"
+   },
+   {
+    "name": "The Great Austral Loop",
+    "standardPrice": "70060.00",
+    "offerTags": [],
+    "from": "Ushuaia (Argentina)",
+    "to": "Ushuaia (Argentina)",
+    "guestType": "",
+    "stock": 17,
+    "dates": {
+     "start": "2026-12-19 00:00:00",
+     "end": "2027-01-06 00:00:00"
+    },
+    "duration": "17",
+    "hasOtherDates": true,
+    "otherDates": [
+     {
+      "sku": "BO240228",
+      "data": {
+       "sku": "BO240228",
+       "price": 71740,
+       "standardPrice": 71740,
+       "stock": 14,
+       "departure_date": "2028-02-23 00:00:00",
+       "arrival_date": "2028-03-12 00:00:00",
+       "cruise_name_ship": "Sisterships_Le Boréal",
+       "itemUrl": "/antarctica-the-great-austral-loop-bo240228-10",
+       "isNew": "false"
+      }
+     },
+     {
+      "sku": "BO021128",
+      "data": {
+       "sku": "BO021128",
+       "price": 60500,
+       "standardPrice": 76660,
+       "stock": 101,
+       "percent_ponant_bonus": "25",
+       "departure_date": "2028-11-01 00:00:00",
+       "arrival_date": "2028-11-19 00:00:00",
+       "cruise_name_ship": "Sisterships_Le Boréal",
+       "itemUrl": "/antarctica-the-great-austral-loop-bo021128-10",
+       "isNew": "false",
+       "pred-facet-offers": [
+        {
+         "value": "OFFER_EB",
+         "label": "Early Booking Bonus"
+        }
+       ]
+      }
+     },
+     {
+      "sku": "LY151128",
+      "data": {
+       "sku": "LY151128",
+       "price": 66960,
+       "standardPrice": 66960,
+       "stock": 84,
+       "departure_date": "2028-11-14 00:00:00",
+       "arrival_date": "2028-12-02 00:00:00",
+       "cruise_name_ship": "Sisterships_Le Lyrial",
+       "itemUrl": "/antarctica-the-great-austral-loop-ly151128-10",
+       "isNew": "false"
+      }
+     },
+     {
+      "sku": "LY221228",
+      "data": {
+       "sku": "LY221228",
+       "price": 66960,
+       "standardPrice": 66960,
+       "stock": 17,
+       "departure_date": "2028-12-21 00:00:00",
+       "arrival_date": "2029-01-08 00:00:00",
+       "cruise_name_ship": "Sisterships_Le Lyrial",
+       "itemUrl": "/antarctica-the-great-austral-loop-ly221228-10",
+       "isNew": "false"
+      }
+     },
+     {
+      "sku": "LY170229",
+      "data": {
+       "sku": "LY170229",
+       "price": 66960,
+       "standardPrice": 66960,
+       "stock": 58,
+       "departure_date": "2029-02-16 00:00:00",
+       "arrival_date": "2029-03-06 00:00:00",
+       "cruise_name_ship": "Sisterships_Le Lyrial",
+       "itemUrl": "/antarctica-the-great-austral-loop-ly170229-10",
+       "isNew": "false"
+      }
+     }
+    ],
+    "ship": "Le Boréal",
+    "price": "70060.00",
+    "partner": "",
+    "offers": [],
+    "ponantBonus": null,
+    "labels": [
+     "last_cabin",
+     "package_included"
+    ],
+    "sku": "USHUSH17LBS",
+    "itemUrl": "/antarctica-the-great-austral-loop-bo201226-10"
+   },
+   {
+    "name": "Reverie under sail in the heart of the Lesser Antilles",
+    "standardPrice": "29700.00",
+    "offerTags": [],
+    "from": "Marigot (Saint Martin)",
+    "to": "Marigot (Saint Martin)",
+    "guestType": "",
+    "stock": 14,
+    "dates": {
+     "start": "2026-12-19 00:00:00",
+     "end": "2026-12-26 00:00:00"
+    },
+    "duration": "7",
+    "hasOtherDates": true,
+    "otherDates": [
+     {
+      "sku": "PO160127",
+      "data": {
+       "sku": "PO160127",
+       "price": 28240,
+       "standardPrice": 28240,
+       "stock": 14,
+       "departure_date": "2027-01-16 00:00:00",
+       "arrival_date": "2027-01-23 00:00:00",
+       "cruise_name_ship": "Sailing ships_Le Ponant",
+       "itemUrl": "/caribbean-reverie-under-sail-in-the-heart-of-the-lesser-antilles-po160127-10",
+       "isNew": "false"
+      }
+     },
+     {
+      "sku": "PO130227",
+      "data": {
+       "sku": "PO130227",
+       "price": 29700,
+       "standardPrice": 29700,
+       "stock": 14,
+       "departure_date": "2027-02-13 00:00:00",
+       "arrival_date": "2027-02-20 00:00:00",
+       "cruise_name_ship": "Sailing ships_Le Ponant",
+       "itemUrl": "/caribbean-reverie-under-sail-in-the-heart-of-the-lesser-antilles-po130227-10",
+       "isNew": "false"
+      }
+     },
+     {
+      "sku": "PO130327",
+      "data": {
+       "sku": "PO130327",
+       "price": 25320,
+       "standardPrice": 25320,
+       "stock": 15,
+       "departure_date": "2027-03-13 00:00:00",
+       "arrival_date": "2027-03-20 00:00:00",
+       "cruise_name_ship": "Sailing ships_Le Ponant",
+       "itemUrl": "/caribbean-reverie-under-sail-in-the-heart-of-the-lesser-antilles-po130327-10",
+       "isNew": "false"
+      }
+     },
+     {
+      "sku": "PO131227",
+      "data": {
+       "sku": "PO131227",
+       "price": 24540,
+       "standardPrice": 24540,
+       "stock": 11,
+       "departure_date": "2027-12-13 00:00:00",
+       "arrival_date": "2027-12-20 00:00:00",
+       "cruise_name_ship": "Sailing ships_Le Ponant",
+       "itemUrl": "/caribbean-reverie-under-sail-in-the-heart-of-the-lesser-antilles-po131227-10",
+       "isNew": "false",
+       "pred-facet-offers": [
+        {
+         "value": "SOLO_50",
+         "label": "Solo Supplement 50%"
+        },
+        {
+         "value": "OFFRES_ENCHAINEMENTS",
+         "label": "Back to back offer"
+        }
+       ]
+      }
+     },
+     {
+      "sku": "PO310128",
+      "data": {
+       "sku": "PO310128",
+       "price": 24540,
+       "standardPrice": 24540,
+       "stock": 11,
+       "departure_date": "2028-01-31 00:00:00",
+       "arrival_date": "2028-02-07 00:00:00",
+       "cruise_name_ship": "Sailing ships_Le Ponant",
+       "itemUrl": "/caribbean-reverie-under-sail-in-the-heart-of-the-lesser-antilles-po310128-10",
+       "isNew": "false",
+       "pred-facet-offers": [
+        {
+         "value": "SOLO_50",
+         "label": "Solo Supplement 50%"
+        },
+        {
+         "value": "OFFRES_ENCHAINEMENTS",
+         "label": "Back to back offer"
+        }
+       ]
+      }
+     },
+     {
+      "sku": "PO280228",
+      "data": {
+       "sku": "PO280228",
+       "price": 24540,
+       "standardPrice": 24540,
+       "stock": 14,
+       "departure_date": "2028-02-28 00:00:00",
+       "arrival_date": "2028-03-06 00:00:00",
+       "cruise_name_ship": "Sailing ships_Le Ponant",
+       "itemUrl": "/caribbean-reverie-under-sail-in-the-heart-of-the-lesser-antilles-po280228-10",
+       "isNew": "false",
+       "pred-facet-offers": [
+        {
+         "value": "SOLO_50",
+         "label": "Solo Supplement 50%"
+        },
+        {
+         "value": "OFFRES_ENCHAINEMENTS",
+         "label": "Back to back offer"
+        }
+       ]
+      }
+     },
+     {
+      "sku": "PO270328",
+      "data": {
+       "sku": "PO270328",
+       "price": 23020,
+       "standardPrice": 23020,
+       "stock": 16,
+       "departure_date": "2028-03-27 00:00:00",
+       "arrival_date": "2028-04-03 00:00:00",
+       "cruise_name_ship": "Sailing ships_Le Ponant",
+       "itemUrl": "/caribbean-reverie-under-sail-in-the-heart-of-the-lesser-antilles-po270328-10",
+       "isNew": "false",
+       "pred-facet-offers": [
+        {
+         "value": "SOLO_50",
+         "label": "Solo Supplement 50%"
+        },
+        {
+         "value": "OFFRES_ENCHAINEMENTS",
+         "label": "Back to back offer"
+        }
+       ]
+      }
+     }
+    ],
+    "ship": "Le Ponant",
+    "price": "29700.00",
+    "partner": "",
+    "offers": [],
+    "ponantBonus": null,
+    "labels": [],
+    "sku": "MARMAR7",
+    "itemUrl": "/caribbean-reverie-under-sail-in-the-heart-of-the-lesser-antilles-po191226-10"
+   },
+   {
+    "name": "Adventure in the Bissagos Islands",
+    "discountPercentage": "-25%",
+    "standardPrice": "20780.00",
+    "offerTags": [
+     {
+      "code": "FESTIVE_OFFER",
+      "label": "Festive offer 10%",
+      "isHighlighted": "special"
+     },
+     {
+      "code": "OFFER_SO",
+      "label": "Special Offer",
+      "isHighlighted": true
+     },
+     {
+      "code": "SUPP_SINGLE",
+      "label": "Solo Supplement 0%",
+      "isHighlighted": false
+     },
+     {
+      "code": "OFFRES_ENCHAINEMENTS",
+      "label": "Back to back offer",
+      "isHighlighted": false
+     }
+    ],
+    "from": "Dakar (Senegal)",
+    "to": "Dakar (Senegal)",
+    "guestType": "",
+    "stock": 16,
+    "dates": {
+     "start": "2026-12-21 00:00:00",
+     "end": "2026-12-29 00:00:00"
+    },
+    "duration": "8",
+    "hasOtherDates": true,
+    "otherDates": [
+     {
+      "sku": "EC291226",
+      "data": {
+       "sku": "EC291226",
+       "price": 21700,
+       "standardPrice": 21700,
+       "stock": 9,
+       "departure_date": "2026-12-29 00:00:00",
+       "arrival_date": "2027-01-06 00:00:00",
+       "cruise_name_ship": "Ponant Explorers_Le Champlain",
+       "itemUrl": "/atlantic-islands-adventure-in-the-bissagos-islands-ec291226-10",
+       "isNew": "false",
+       "pred-facet-offers": [
+        {
+         "value": "FESTIVE_OFFER",
+         "label": "Festive offer 10%"
+        },
+        {
+         "value": "SOLO_15",
+         "label": "Solo Supplement 15%"
+        },
+        {
+         "value": "OFFRES_ENCHAINEMENTS",
+         "label": "Back to back offer"
+        }
+       ]
+      }
+     }
+    ],
+    "ship": "Le Champlain",
+    "price": "16140.00",
+    "partner": "",
+    "offers": [
+     "Festive offer 10%",
+     "Special Offer",
+     "Solo Supplement 0%",
+     "Back to back offer"
+    ],
+    "ponantBonus": "25",
+    "labels": [
+     "last_cabin"
+    ],
+    "sku": "DKRDKR8",
+    "itemUrl": "/atlantic-islands-adventure-in-the-bissagos-islands-ec211226-10"
+   },
+   {
+    "name": "The Gulf of Bothnia, at the Gateway to the Arctic",
+    "standardPrice": "35620.00",
+    "offerTags": [
+     {
+      "code": "SUPP_SINGLE",
+      "label": "Solo Supplement 0%",
+      "isHighlighted": false
+     },
+     {
+      "code": "CREDIT_BORD",
+      "label": "Onboard credit",
+      "isHighlighted": false
+     },
+     {
+      "code": "OFFRES_ENCHAINEMENTS",
+      "label": "Back to back offer",
+      "isHighlighted": false
+     }
+    ],
+    "from": "Helsinki (Finland)",
+    "to": "Kemi (Finland)",
+    "guestType": "",
+    "stock": 49,
+    "dates": {
+     "start": "2026-12-22 00:00:00",
+     "end": "2026-12-30 00:00:00"
+    },
+    "duration": "8",
+    "hasOtherDates": true,
+    "otherDates": [
+     {
+      "sku": "CC070127",
+      "data": {
+       "sku": "CC070127",
+       "price": 34200,
+       "standardPrice": 34200,
+       "stock": 45,
+       "departure_date": "2027-01-07 00:00:00",
+       "arrival_date": "2027-01-15 00:00:00",
+       "cruise_name_ship": "ICEBREAKER_Le Commandant Charcot",
+       "itemUrl": "/northern-europe-scandinavia-the-gulf-of-bothnia-at-the-gateway-to-the-arctic-cc070127-10",
+       "isNew": "false",
+       "pred-facet-offers": [
+        {
+         "value": "SUPP_SINGLE",
+         "label": "Solo Supplement 0%"
+        },
+        {
+         "value": "CREDIT_BORD",
+         "label": "Onboard credit"
+        },
+        {
+         "value": "OFFRES_ENCHAINEMENTS",
+         "label": "Back to back offer"
+        }
+       ]
+      }
+     }
+    ],
+    "ship": "Le Commandant Charcot",
+    "price": "35620.00",
+    "partner": "",
+    "offers": [
+     "Solo Supplement 0%",
+     "Onboard credit",
+     "Back to back offer"
+    ],
+    "ponantBonus": null,
+    "labels": [
+     "package_included"
+    ],
+    "sku": "HELKEM8CC",
+    "itemUrl": "/northern-europe-scandinavia-the-gulf-of-bothnia-at-the-gateway-to-the-arctic-cc221226-10"
+   },
+   {
+    "name": "Renaud Capuçon’s Caribbean Celebration: 50 Years in Paradise",
+    "standardPrice": "22100.00",
+    "offerTags": [
+     {
+      "code": "SOLO_50",
+      "label": "Solo Supplement 50%",
+      "isHighlighted": false
+     }
+    ],
+    "from": "Fort-de-France (Martinique)",
+    "to": "Fort-de-France (Martinique)",
+    "guestType": "",
+    "stock": 4,
+    "dates": {
+     "start": "2026-12-23 00:00:00",
+     "end": "2026-12-30 00:00:00"
+    },
+    "duration": "7",
+    "hasOtherDates": false,
+    "otherDates": [],
+    "ship": "Le Bougainville",
+    "price": "22100.00",
+    "partner": "Radio Classique",
+    "offers": [
+     "Solo Supplement 50%"
+    ],
+    "ponantBonus": null,
+    "labels": [
+     "last_cabin"
+    ],
+    "sku": "FDFFDF8RC",
+    "itemUrl": "/caribbean-renaud-capucon-s-caribbean-celebration-50-years-in-paradise-eg231226-10"
+   },
+   {
+    "name": "History and culture visiting Caribbean jewels",
+    "standardPrice": "35820.00",
+    "offerTags": [],
+    "from": "Marigot (Saint Martin)",
+    "to": "Pointe-à-Pitre (Guadeloupe)",
+    "guestType": "",
+    "stock": 4,
+    "dates": {
+     "start": "2026-12-26 00:00:00",
+     "end": "2027-01-02 00:00:00"
+    },
+    "duration": "7",
+    "hasOtherDates": true,
+    "otherDates": [
+     {
+      "sku": "PO230127",
+      "data": {
+       "sku": "PO230127",
+       "price": 25320,
+       "standardPrice": 25320,
+       "stock": 7,
+       "departure_date": "2027-01-23 00:00:00",
+       "arrival_date": "2027-01-30 00:00:00",
+       "cruise_name_ship": "Sailing ships_Le Ponant",
+       "itemUrl": "/caribbean-history-and-culture-visiting-caribbean-jewels-po230127-10",
+       "isNew": "false",
+       "pred-facet-offers": [
+        {
+         "value": "SOLO_50",
+         "label": "Solo Supplement 50%"
+        },
+        {
+         "value": "OFFRES_ENCHAINEMENTS",
+         "label": "Back to back offer"
+        }
+       ]
+      }
+     },
+     {
+      "sku": "PO200227",
+      "data": {
+       "sku": "PO200227",
+       "price": 25320,
+       "standardPrice": 25320,
+       "stock": 8,
+       "departure_date": "2027-02-20 00:00:00",
+       "arrival_date": "2027-02-27 00:00:00",
+       "cruise_name_ship": "Sailing ships_Le Ponant",
+       "itemUrl": "/caribbean-history-and-culture-visiting-caribbean-jewels-po200227-10",
+       "isNew": "false",
+       "pred-facet-offers": [
+        {
+         "value": "SOLO_50",
+         "label": "Solo Supplement 50%"
+        },
+        {
+         "value": "OFFRES_ENCHAINEMENTS",
+         "label": "Back to back offer"
+        }
+       ]
+      }
+     },
+     {
+      "sku": "PO200327",
+      "data": {
+       "sku": "PO200327",
+       "price": 25320,
+       "standardPrice": 25320,
+       "stock": 8,
+       "departure_date": "2027-03-20 00:00:00",
+       "arrival_date": "2027-03-27 00:00:00",
+       "cruise_name_ship": "Sailing ships_Le Ponant",
+       "itemUrl": "/caribbean-history-and-culture-visiting-caribbean-jewels-po200327-10",
+       "isNew": "false",
+       "pred-facet-offers": [
+        {
+         "value": "SOLO_50",
+         "label": "Solo Supplement 50%"
+        },
+        {
+         "value": "OFFRES_ENCHAINEMENTS",
+         "label": "Back to back offer"
+        }
+       ]
+      }
+     }
+    ],
+    "ship": "Le Ponant",
+    "price": "35820.00",
+    "partner": "",
+    "offers": [],
+    "ponantBonus": null,
+    "labels": [],
+    "sku": "MARPTP7",
+    "itemUrl": "/caribbean-history-and-culture-visiting-caribbean-jewels-po261226-10"
+   }
+  ],
+  "totalResults": 399,
+  "totalPages": 34,
+  "currentPage": 1,
+  "facets": [
+   {
+    "attributeName": "pred-facet-destination",
+    "attributeLabel": "pred-facet-destination",
+    "attributeType": "ID",
+    "attributeUnit": "",
+    "multiSelect": true,
+    "position": 0,
+    "options": [
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_pred-facet-destination:ANTARCTI",
+      "noFollow": false,
+      "nbResults": 19,
+      "selected": false,
+      "debugText": "ANTARCTI",
+      "value": "ANTARCTI",
+      "label": "Antarctica"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_pred-facet-destination:ASIE",
+      "noFollow": false,
+      "nbResults": 30,
+      "selected": false,
+      "debugText": "ASIE",
+      "value": "ASIE",
+      "label": "Asia"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_pred-facet-destination:RIVAGES_ATLANTIQUES",
+      "noFollow": false,
+      "nbResults": 28,
+      "selected": false,
+      "debugText": "RIVAGES_ATLANTIQUES",
+      "value": "RIVAGES_ATLANTIQUES",
+      "label": "Atlantic Coast"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_pred-facet-destination:ILES_ATLANTIQUE",
+      "noFollow": false,
+      "nbResults": 17,
+      "selected": false,
+      "debugText": "ILES_ATLANTIQUE",
+      "value": "ILES_ATLANTIQUE",
+      "label": "Atlantic Islands"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_pred-facet-destination:CARAIBES",
+      "noFollow": false,
+      "nbResults": 24,
+      "selected": false,
+      "debugText": "CARAIBES",
+      "value": "CARAIBES",
+      "label": "Caribbean"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_pred-facet-destination:AMERIQUE_CENTRALE",
+      "noFollow": false,
+      "nbResults": 11,
+      "selected": false,
+      "debugText": "AMERIQUE_CENTRALE",
+      "value": "AMERIQUE_CENTRALE",
+      "label": "Central America"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_pred-facet-destination:OCEAN_INDIEN",
+      "noFollow": false,
+      "nbResults": 10,
+      "selected": false,
+      "debugText": "OCEAN_INDIEN",
+      "value": "OCEAN_INDIEN",
+      "label": "Indian Ocean"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_pred-facet-destination:MAGHREB_MO",
+      "noFollow": false,
+      "nbResults": 12,
+      "selected": false,
+      "debugText": "MAGHREB_MO",
+      "value": "MAGHREB_MO",
+      "label": "Maghreb and the Middle East"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_pred-facet-destination:AMERNORD",
+      "noFollow": false,
+      "nbResults": 21,
+      "selected": false,
+      "debugText": "AMERNORD",
+      "value": "AMERNORD",
+      "label": "North America"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_pred-facet-destination:EUNORBAL",
+      "noFollow": false,
+      "nbResults": 59,
+      "selected": false,
+      "debugText": "EUNORBAL",
+      "value": "EUNORBAL",
+      "label": "Northern Europe & Scandinavia"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_pred-facet-destination:VGEMER",
+      "noFollow": false,
+      "nbResults": 28,
+      "selected": false,
+      "debugText": "VGEMER",
+      "value": "VGEMER",
+      "label": "Ocean Voyages"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_pred-facet-destination:OCEANIE",
+      "noFollow": false,
+      "nbResults": 10,
+      "selected": false,
+      "debugText": "OCEANIE",
+      "value": "OCEANIE",
+      "label": "Oceania"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_pred-facet-destination:ILES_PACIFIQUE",
+      "noFollow": false,
+      "nbResults": 32,
+      "selected": false,
+      "debugText": "ILES_PACIFIQUE",
+      "value": "ILES_PACIFIQUE",
+      "label": "Pacific Islands"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_pred-facet-destination:AMERIQUE_SUD",
+      "noFollow": false,
+      "nbResults": 4,
+      "selected": false,
+      "debugText": "AMERIQUE_SUD",
+      "value": "AMERIQUE_SUD",
+      "label": "South America"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_pred-facet-destination:AFRIQUE_AUSTRALE",
+      "noFollow": false,
+      "nbResults": 5,
+      "selected": false,
+      "debugText": "AFRIQUE_AUSTRALE",
+      "value": "AFRIQUE_AUSTRALE",
+      "label": "Southern Africa"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_pred-facet-destination:ARCTIQUE",
+      "noFollow": false,
+      "nbResults": 45,
+      "selected": false,
+      "debugText": "ARCTIQUE",
+      "value": "ARCTIQUE",
+      "label": "The Arctic"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_pred-facet-destination:EUSUDMED",
+      "noFollow": false,
+      "nbResults": 97,
+      "selected": false,
+      "debugText": "EUSUDMED",
+      "value": "EUSUDMED",
+      "label": "The Mediterranean"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_pred-facet-destination:TRANSAT",
+      "noFollow": false,
+      "nbResults": 7,
+      "selected": false,
+      "debugText": "TRANSAT",
+      "value": "TRANSAT",
+      "label": "Transatlantic Voyages"
+     }
+    ]
+   },
+   {
+    "attributeName": "periode",
+    "attributeLabel": "periode",
+    "attributeType": "ID",
+    "attributeUnit": "",
+    "multiSelect": true,
+    "position": 2,
+    "options": [
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_periode:2026_12",
+      "noFollow": false,
+      "nbResults": 17,
+      "selected": false,
+      "debugText": "2026_12",
+      "value": "2026_12",
+      "label": "December"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_periode:2027_01",
+      "noFollow": false,
+      "nbResults": 24,
+      "selected": false,
+      "debugText": "2027_01",
+      "value": "2027_01",
+      "label": "January"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_periode:2027_02",
+      "noFollow": false,
+      "nbResults": 22,
+      "selected": false,
+      "debugText": "2027_02",
+      "value": "2027_02",
+      "label": "February"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_periode:2027_03",
+      "noFollow": false,
+      "nbResults": 22,
+      "selected": false,
+      "debugText": "2027_03",
+      "value": "2027_03",
+      "label": "March"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_periode:2027_04",
+      "noFollow": false,
+      "nbResults": 25,
+      "selected": false,
+      "debugText": "2027_04",
+      "value": "2027_04",
+      "label": "April"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_periode:2027_05",
+      "noFollow": false,
+      "nbResults": 33,
+      "selected": false,
+      "debugText": "2027_05",
+      "value": "2027_05",
+      "label": "May"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_periode:2027_06",
+      "noFollow": false,
+      "nbResults": 29,
+      "selected": false,
+      "debugText": "2027_06",
+      "value": "2027_06",
+      "label": "June"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_periode:2027_07",
+      "noFollow": false,
+      "nbResults": 25,
+      "selected": false,
+      "debugText": "2027_07",
+      "value": "2027_07",
+      "label": "July"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_periode:2027_08",
+      "noFollow": false,
+      "nbResults": 32,
+      "selected": false,
+      "debugText": "2027_08",
+      "value": "2027_08",
+      "label": "August"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_periode:2027_09",
+      "noFollow": false,
+      "nbResults": 24,
+      "selected": false,
+      "debugText": "2027_09",
+      "value": "2027_09",
+      "label": "September"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_periode:2027_10",
+      "noFollow": false,
+      "nbResults": 25,
+      "selected": false,
+      "debugText": "2027_10",
+      "value": "2027_10",
+      "label": "October"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_periode:2027_11",
+      "noFollow": false,
+      "nbResults": 20,
+      "selected": false,
+      "debugText": "2027_11",
+      "value": "2027_11",
+      "label": "November"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_periode:2027_12",
+      "noFollow": false,
+      "nbResults": 27,
+      "selected": false,
+      "debugText": "2027_12",
+      "value": "2027_12",
+      "label": "December"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_periode:2028_01",
+      "noFollow": false,
+      "nbResults": 20,
+      "selected": false,
+      "debugText": "2028_01",
+      "value": "2028_01",
+      "label": "January"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_periode:2028_02",
+      "noFollow": false,
+      "nbResults": 26,
+      "selected": false,
+      "debugText": "2028_02",
+      "value": "2028_02",
+      "label": "February"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_periode:2028_03",
+      "noFollow": false,
+      "nbResults": 21,
+      "selected": false,
+      "debugText": "2028_03",
+      "value": "2028_03",
+      "label": "March"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_periode:2028_04",
+      "noFollow": false,
+      "nbResults": 24,
+      "selected": false,
+      "debugText": "2028_04",
+      "value": "2028_04",
+      "label": "April"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_periode:2028_05",
+      "noFollow": false,
+      "nbResults": 29,
+      "selected": false,
+      "debugText": "2028_05",
+      "value": "2028_05",
+      "label": "May"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_periode:2028_06",
+      "noFollow": false,
+      "nbResults": 22,
+      "selected": false,
+      "debugText": "2028_06",
+      "value": "2028_06",
+      "label": "June"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_periode:2028_07",
+      "noFollow": false,
+      "nbResults": 20,
+      "selected": false,
+      "debugText": "2028_07",
+      "value": "2028_07",
+      "label": "July"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_periode:2028_08",
+      "noFollow": false,
+      "nbResults": 29,
+      "selected": false,
+      "debugText": "2028_08",
+      "value": "2028_08",
+      "label": "August"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_periode:2028_09",
+      "noFollow": false,
+      "nbResults": 15,
+      "selected": false,
+      "debugText": "2028_09",
+      "value": "2028_09",
+      "label": "September"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_periode:2028_10",
+      "noFollow": false,
+      "nbResults": 15,
+      "selected": false,
+      "debugText": "2028_10",
+      "value": "2028_10",
+      "label": "October"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_periode:2028_11",
+      "noFollow": false,
+      "nbResults": 11,
+      "selected": false,
+      "debugText": "2028_11",
+      "value": "2028_11",
+      "label": "November"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_periode:2028_12",
+      "noFollow": false,
+      "nbResults": 15,
+      "selected": false,
+      "debugText": "2028_12",
+      "value": "2028_12",
+      "label": "December"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_periode:2029_01",
+      "noFollow": false,
+      "nbResults": 15,
+      "selected": false,
+      "debugText": "2029_01",
+      "value": "2029_01",
+      "label": "January"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_periode:2029_02",
+      "noFollow": false,
+      "nbResults": 10,
+      "selected": false,
+      "debugText": "2029_02",
+      "value": "2029_02",
+      "label": "February"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_periode:2029_03",
+      "noFollow": false,
+      "nbResults": 12,
+      "selected": false,
+      "debugText": "2029_03",
+      "value": "2029_03",
+      "label": "March"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_periode:2029_04",
+      "noFollow": false,
+      "nbResults": 12,
+      "selected": false,
+      "debugText": "2029_04",
+      "value": "2029_04",
+      "label": "April"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_periode:2029_05",
+      "noFollow": false,
+      "nbResults": 14,
+      "selected": false,
+      "debugText": "2029_05",
+      "value": "2029_05",
+      "label": "May"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_periode:2029_06",
+      "noFollow": false,
+      "nbResults": 9,
+      "selected": false,
+      "debugText": "2029_06",
+      "value": "2029_06",
+      "label": "June"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_periode:2029_07",
+      "noFollow": false,
+      "nbResults": 15,
+      "selected": false,
+      "debugText": "2029_07",
+      "value": "2029_07",
+      "label": "July"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_periode:2029_08",
+      "noFollow": false,
+      "nbResults": 14,
+      "selected": false,
+      "debugText": "2029_08",
+      "value": "2029_08",
+      "label": "August"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_periode:2029_09",
+      "noFollow": false,
+      "nbResults": 7,
+      "selected": false,
+      "debugText": "2029_09",
+      "value": "2029_09",
+      "label": "September"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_periode:2029_10",
+      "noFollow": false,
+      "nbResults": 3,
+      "selected": false,
+      "debugText": "2029_10",
+      "value": "2029_10",
+      "label": "October"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_periode:2029_11",
+      "noFollow": false,
+      "nbResults": 3,
+      "selected": false,
+      "debugText": "2029_11",
+      "value": "2029_11",
+      "label": "November"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_periode:2029_12",
+      "noFollow": false,
+      "nbResults": 4,
+      "selected": false,
+      "debugText": "2029_12",
+      "value": "2029_12",
+      "label": "December"
+     }
+    ]
+   },
+   {
+    "attributeName": "pred-facet-length",
+    "attributeLabel": "pred-facet-length",
+    "attributeType": "ID",
+    "attributeUnit": "",
+    "multiSelect": true,
+    "position": 3,
+    "options": [
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_pred-facet-length:less_7_nights",
+      "noFollow": false,
+      "nbResults": 127,
+      "selected": false,
+      "debugText": "less_7_nights",
+      "value": "less_7_nights",
+      "label": "7 Nights or fewer"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_pred-facet-length:8_to_10_nights",
+      "noFollow": false,
+      "nbResults": 142,
+      "selected": false,
+      "debugText": "8_to_10_nights",
+      "value": "8_to_10_nights",
+      "label": "8–10 Nights"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_pred-facet-length:11_to_13_nights",
+      "noFollow": false,
+      "nbResults": 72,
+      "selected": false,
+      "debugText": "11_to_13_nights",
+      "value": "11_to_13_nights",
+      "label": "11–13 Nights"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_pred-facet-length:more_14_nights",
+      "noFollow": false,
+      "nbResults": 60,
+      "selected": false,
+      "debugText": "more_14_nights",
+      "value": "more_14_nights",
+      "label": "14 Nights or more"
+     }
+    ]
+   },
+   {
+    "attributeName": "cruise_name_ship",
+    "attributeLabel": "cruise_name_ship",
+    "attributeType": "ID",
+    "attributeUnit": "",
+    "multiSelect": true,
+    "position": 4,
+    "options": [
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_cruise_name_ship:EXPLORER_ER",
+      "noFollow": false,
+      "nbResults": 60,
+      "selected": false,
+      "debugText": "EXPLORER_ER",
+      "value": "EXPLORER_ER",
+      "label": "Ponant Explorers_Le Lapérouse"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_cruise_name_ship:EXPLORER_EC",
+      "noFollow": false,
+      "nbResults": 55,
+      "selected": false,
+      "debugText": "EXPLORER_EC",
+      "value": "EXPLORER_EC",
+      "label": "Ponant Explorers_Le Champlain"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_cruise_name_ship:EXPLORER_EU",
+      "noFollow": false,
+      "nbResults": 45,
+      "selected": false,
+      "debugText": "EXPLORER_EU",
+      "value": "EXPLORER_EU",
+      "label": "Ponant Explorers_Le Dumont d'Urville"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_cruise_name_ship:SISTERSHIP_BO",
+      "noFollow": false,
+      "nbResults": 45,
+      "selected": false,
+      "debugText": "SISTERSHIP_BO",
+      "value": "SISTERSHIP_BO",
+      "label": "Sisterships_Le Boréal"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_cruise_name_ship:SISTERSHIP_AU",
+      "noFollow": false,
+      "nbResults": 42,
+      "selected": false,
+      "debugText": "SISTERSHIP_AU",
+      "value": "SISTERSHIP_AU",
+      "label": "Sisterships_L'Austral"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_cruise_name_ship:EXPLORER_EG",
+      "noFollow": false,
+      "nbResults": 38,
+      "selected": false,
+      "debugText": "EXPLORER_EG",
+      "value": "EXPLORER_EG",
+      "label": "Ponant Explorers_Le Bougainville"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_cruise_name_ship:EXPLORER_EE",
+      "noFollow": false,
+      "nbResults": 38,
+      "selected": false,
+      "debugText": "EXPLORER_EE",
+      "value": "EXPLORER_EE",
+      "label": "Ponant Explorers_Le Bellot"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_cruise_name_ship:SISTERSHIP_SO",
+      "noFollow": false,
+      "nbResults": 37,
+      "selected": false,
+      "debugText": "SISTERSHIP_SO",
+      "value": "SISTERSHIP_SO",
+      "label": "Sisterships_Le Soléal"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_cruise_name_ship:SISTERSHIP_LY",
+      "noFollow": false,
+      "nbResults": 36,
+      "selected": false,
+      "debugText": "SISTERSHIP_LY",
+      "value": "SISTERSHIP_LY",
+      "label": "Sisterships_Le Lyrial"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_cruise_name_ship:POLAR_EXPLORER_CC",
+      "noFollow": false,
+      "nbResults": 31,
+      "selected": false,
+      "debugText": "POLAR_EXPLORER_CC",
+      "value": "POLAR_EXPLORER_CC",
+      "label": "ICEBREAKER_Le Commandant Charcot"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_cruise_name_ship:PGC_PG",
+      "noFollow": false,
+      "nbResults": 21,
+      "selected": false,
+      "debugText": "PGC_PG",
+      "value": "PGC_PG",
+      "label": "Paul Gauguin Cruises_Le Paul Gauguin"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_cruise_name_ship:EXPLORER_EX",
+      "noFollow": false,
+      "nbResults": 21,
+      "selected": false,
+      "debugText": "EXPLORER_EX",
+      "value": "EXPLORER_EX",
+      "label": "Ponant Explorers_Le Jacques Cartier"
+     },
+     {
+      "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false_/_cruise_name_ship:SAILING_SHIP_PO",
+      "noFollow": false,
+      "nbResults": 13,
+      "selected": false,
+      "debugText": "SAILING_SHIP_PO",
+      "value": "SAILING_SHIP_PO",
+      "label": "Sailing ships_Le Ponant"
+     }
+    ]
+   }
+  ],
+  "sortingRules": [
+   {
+    "refiningId": "page=1&nbResultsPerPage=12&sorting=MY_SELECTION&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false",
+    "noFollow": true,
+    "sortingCode": "MY_SELECTION",
+    "selected": true,
+    "label": "Our selection"
+   },
+   {
+    "refiningId": "page=1&nbResultsPerPage=12&sorting=Prix Croissant&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false",
+    "noFollow": true,
+    "sortingCode": "Prix Croissant",
+    "selected": false,
+    "label": "Ascending price"
+   },
+   {
+    "refiningId": "page=1&nbResultsPerPage=12&sorting=Date de départ&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false",
+    "noFollow": true,
+    "sortingCode": "Date de départ",
+    "selected": false,
+    "label": "Departure date"
+   },
+   {
+    "refiningId": "page=1&nbResultsPerPage=12&sorting=Le plus de stock&constraints=itemType:PRODUCT_/_stock:[1.0,1.0E8]_/_is_private_sales:false",
+    "noFollow": true,
+    "sortingCode": "Le plus de stock",
+    "selected": false,
+    "label": "By stateroom availability"
+   }
+  ],
+  "filters": {
+   "stock": [
+    "true"
+   ]
+  },
+  "cruiseCodes": []
+ }
+}
