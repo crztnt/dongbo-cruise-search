@@ -42,8 +42,7 @@ function monthDay(ymd, n) {
 
 /**
  * 일정표·지도 영역. 기항지는 한글과 영어를 함께 적고, 외부 글은 textContent 로만 넣는다.
- * opts.departures: 출발일 목록. 2개 이상이면 고르는 목록을 보여 주고 고른 날 기준으로 날짜를 계산한다.
- * opts.startDate: 날짜 계산 기준 출발일('YYYY-MM-DD', 없으면 departures[0]). 둘 다 없으면 일차만 보여 준다.
+ * opts.startDate: 날짜 계산 기준 출발일('YYYY-MM-DD'). 없으면 날짜 없이 일차와 입출항 시각만 보여 준다.
  */
 export function renderItinerary(it, doc = document, opts = {}) {
   const box = el(doc, 'div', 'itin');
@@ -51,22 +50,8 @@ export function renderItinerary(it, doc = document, opts = {}) {
     box.appendChild(el(doc, 'p', 'itin-empty', '일정 정보를 가져오지 못했습니다. 공식 사이트에서 확인해 주세요.'));
     return box;
   }
-  const deps = (opts.departures ?? []).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d));
-  let start = opts.startDate ?? deps[0] ?? null;
+  const start = opts.startDate ?? null;
 
-  if (deps.length > 1) {
-    const label = el(doc, 'label', 'itin-pick', '출발일 선택 ');
-    const sel = el(doc, 'select', 'itin-dep');
-    for (const d of deps) {
-      const o = el(doc, 'option', '', formatDate(d));
-      o.setAttribute('value', d);
-      sel.appendChild(o);
-    }
-    sel.value = start;
-    sel.addEventListener('change', () => { start = sel.value; draw(); });
-    label.appendChild(sel);
-    box.appendChild(label);
-  }
   if (isHttps(it.mapUrl)) {
     const img = el(doc, 'img', 'itin-map');
     img.setAttribute('src', it.mapUrl);
@@ -102,8 +87,8 @@ export function renderItinerary(it, doc = document, opts = {}) {
   }
   draw();
   const note = start
-    ? '날짜는 선택한 출발일 기준이며, 입출항 시각은 현지 시간입니다. 일정은 공식 사이트 기준이며 변경될 수 있습니다.'
-    : '일정은 공식 사이트 기준이며 변경될 수 있습니다.';
+    ? '날짜는 이 출발일 기준이며, 입출항 시각은 현지 시간입니다. 일정은 공식 사이트 기준이며 변경될 수 있습니다.'
+    : '일차는 각 출발일 기준이며, 입출항 시각은 현지 시간입니다. 일정은 공식 사이트 기준이며 변경될 수 있습니다.';
   box.appendChild(el(doc, 'p', 'card-note', note + (it.stops.some((x) => x.text) ? ' 설명은 영어 원문입니다.' : '')));
   return box;
 }
@@ -140,7 +125,7 @@ export function renderCard(r, doc = document, opts = {}) {
         .catch(() => null)
         .then((it) => {
           loaded = Boolean(it);
-          panel.replaceChildren(renderItinerary(it, doc, { departures: r.departures.map((d) => d.date) }));
+          panel.replaceChildren(renderItinerary(it, doc, { startDate: r.departures.length === 1 ? r.departures[0].date : null }));
         });
     });
     box.append(toggle, panel);

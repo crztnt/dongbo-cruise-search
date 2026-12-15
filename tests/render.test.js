@@ -129,16 +129,9 @@ test('renderItinerary: 출발일을 주면 기항지마다 날짜와 입출항 �
   assert.ok(items[2].textContent.includes('도착 08:00'));
 });
 
-test('renderItinerary: 출발일이 여러 개면 고르는 목록을 보여 주고 바꾸면 날짜가 바뀐다', () => {
-  const box = renderItinerary({ mapUrl: null, stops: [{ offset: 0, port: 'A' }, { offset: 2, port: 'B' }] }, doc,
-    { departures: ['2027-01-02', '2027-02-27'] });
-  const sel = box.querySelector('select.itin-dep');
-  assert.ok(sel);
-  assert.equal(sel.options.length, 2);
-  assert.ok(box.querySelectorAll('li')[1].textContent.includes('1월 4일'));
-  sel.value = '2027-02-27';
-  sel.dispatchEvent(new doc.defaultView.Event('change'));
-  assert.ok(box.querySelectorAll('li')[1].textContent.includes('3월 1일'));
+test('renderItinerary: 출발일 선택 목록은 없다', () => {
+  const box = renderItinerary({ mapUrl: null, stops: [{ offset: 0, port: 'A' }] }, doc, { startDate: '2027-01-02' });
+  assert.equal(box.querySelector('select'), null);
 });
 
 test('renderCard: 제목 바로 아래에 일정·지도 박스가 있고, 그 아래에 전체 출발일과 요금이 이어진다', () => {
@@ -164,8 +157,9 @@ test('renderCard: 박스를 누르면 일정·지도가 펼쳐지고 다시 누�
   await new Promise((r) => setTimeout(r, 10));
   assert.equal(btn.getAttribute('aria-expanded'), 'true');
   assert.equal(panel.hidden, false);
-  assert.ok(panel.textContent.includes('5월 25일'), '첫 출발일 기준 날짜');
-  assert.equal(panel.querySelector('select.itin-dep').options.length, 2);
+  assert.equal(panel.querySelector('select'), null, '출발일 선택 목록 없음');
+  assert.ok(panel.textContent.includes('3일차'));
+  assert.equal(panel.querySelector('.itin-date'), null, '출발일이 여러 개면 날짜 대신 일차만');
 
   btn.click();
   assert.equal(btn.getAttribute('aria-expanded'), 'false');
@@ -175,6 +169,15 @@ test('renderCard: 박스를 누르면 일정·지도가 펼쳐지고 다시 누�
   await new Promise((r) => setTimeout(r, 10));
   assert.equal(panel.hidden, false);
   assert.equal(calls, 1);
+});
+
+test('renderCard: 출발일이 하나뿐인 카드는 그 출발일 기준 날짜를 보여 준다', async () => {
+  const card = renderCard({ ...base, departures: [{ date: '2028-05-25', price: 2864 }] }, doc,
+    { loadItinerary: async () => ({ mapUrl: null, stops: [{ offset: 0, port: 'A' }, { offset: 2, port: 'B' }] }) });
+  card.querySelector('button.itin-toggle').click();
+  await new Promise((r) => setTimeout(r, 10));
+  const dates = [...card.querySelectorAll('.itin-date')].map((e) => e.textContent);
+  assert.deepEqual(dates, ['5월 25일', '5월 27일']);
 });
 
 test('renderCard: 일정을 못 불러오면 안내하고 다시 열면 재시도한다', async () => {
