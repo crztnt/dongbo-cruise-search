@@ -1,6 +1,7 @@
 import { renderCard, renderStatus } from './render.js';
 import { mergeResults, filterResults } from './src/snapshot.js';
 import { linkFor } from './src/adapters/linkout.js';
+import { monthWindow, groupByYear, monthSummary } from './months.js';
 
 const $ = (sel) => document.querySelector(sel);
 let options = null;
@@ -39,16 +40,53 @@ function chip(name, value, labelText, checked) {
   return label;
 }
 
+let years = [];
+let shownYear = 0;
+
 function buildMonths() {
-  const now = new Date();
-  let y = now.getFullYear();
-  let m = now.getMonth() + 1;
   const box = $('#months');
-  for (let i = 0; i < 24; i++) {
-    const value = `${y}-${String(m).padStart(2, '0')}`;
-    box.appendChild(chip('months', value, `${y}년 ${m}월`, false));
-    m += 1;
-    if (m > 12) { m = 1; y += 1; }
+  years = groupByYear(monthWindow(new Date()));
+  for (const y of years) {
+    const group = document.createElement('div');
+    group.className = 'month-year';
+    const title = document.createElement('div');
+    title.className = 'month-year-title';
+    title.textContent = `${y.year}년`;
+    const grid = document.createElement('div');
+    grid.className = 'month-grid';
+    for (const [i, m] of y.slots.entries()) {
+      if (m) { grid.appendChild(chip('months', m.value, `${m.month}월`, false)); continue; }
+      const empty = document.createElement('span');
+      empty.className = 'chip-empty';
+      empty.setAttribute('aria-hidden', 'true');
+      grid.appendChild(empty);
+    }
+    group.append(title, grid);
+    box.appendChild(group);
+  }
+  showYear(startYearIndex());
+}
+
+// 첫 해에 남은 달이 3개 이하면 처음에는 다음 해부터 보여 준다(◀ 로 돌아갈 수 있다).
+const startYearIndex = () => (years.length > 1 && years[0].slots.filter(Boolean).length <= 3 ? 1 : 0);
+
+// 좁은 화면에서는 한 해씩 보여 준다(넓은 화면에서는 CSS 가 모두 펼친다).
+function showYear(i) {
+  shownYear = Math.max(0, Math.min(years.length - 1, i));
+  [...$('#months').children].forEach((g, k) => g.classList.toggle('current', k === shownYear));
+  $('#year-label').textContent = `${years[shownYear].year}년`;
+  $('#year-prev').disabled = shownYear === 0;
+  $('#year-next').disabled = shownYear === years.length - 1;
+}
+
+const refreshMonthSummary = () => { $('#month-summary').textContent = monthSummary(checked('months')); };
+
+function setMonthPanel(open) {
+  $('#month-panel').classList.toggle('open', open);
+  $('#month-trigger').setAttribute('aria-expanded', String(open));
+  if (open) {
+    const first = checked('months').sort()[0];
+    if (first) showYear(years.findIndex((y) => String(y.year) === first.slice(0, 4)));
   }
 }
 
@@ -107,6 +145,11 @@ async function init() {
   fillSelect($('#nights'), options.nights, 'key', 'ko');
   for (const b of options.brands) $('#brands').appendChild(chip('brands', b.id, b.label, true));
   $('#brands').addEventListener('change', () => { refreshShips(); refreshEmbarks(); });
+  $('#months').addEventListener('change', refreshMonthSummary);
+  $('#month-trigger').addEventListener('click', () => setMonthPanel($('#month-trigger').getAttribute('aria-expanded') !== 'true'));
+  $('#month-done').addEventListener('click', () => setMonthPanel(false));
+  $('#year-prev').addEventListener('click', () => showYear(shownYear - 1));
+  $('#year-next').addEventListener('click', () => showYear(shownYear + 1));
   refreshShips();
   refreshEmbarks();
   const form = $('#search-form');
@@ -126,6 +169,9 @@ function resetAll() {
   for (const c of document.querySelectorAll('input[name="brands"]')) c.checked = true;
   refreshShips();
   refreshEmbarks();
+  refreshMonthSummary();
+  showYear(startYearIndex());
+  setMonthPanel(false);
   $('#results').replaceChildren();
   const bar = $('#result-bar'); if (bar) bar.hidden = true;
   $('#submit').disabled = false;

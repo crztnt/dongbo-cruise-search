@@ -42,3 +42,22 @@ test('결과 영역(.content) 안에 초기화 버튼이 있고 처음에는 숨
   assert.equal(btn.type, 'button');
   assert.match(btn.textContent, /초기화/);
 });
+
+test('출발 월: 선택창(트리거)과 달력 패널(연도 이동·완료)이 있고, 월 체크박스 컨테이너는 패널 안에 있다', () => {
+  const trigger = doc.querySelector('#month-trigger');
+  assert.ok(trigger);
+  assert.equal(trigger.getAttribute('aria-expanded'), 'false');
+  assert.equal(trigger.getAttribute('aria-controls'), 'month-panel');
+  const panel = doc.querySelector('#month-panel');
+  assert.ok(panel.querySelector('#months'));
+  assert.ok(panel.querySelector('#year-prev') && panel.querySelector('#year-next') && panel.querySelector('#year-label'));
+  assert.ok(panel.querySelector('#month-done'));
+  for (const id of ['month-trigger', 'year-prev', 'year-next', 'month-done']) assert.equal(doc.querySelector('#' + id).type, 'button');
+});
+
+test('좁은 화면(900px 미만)에서만 월 패널을 접고 한 해씩 보여 준다', () => {
+  assert.match(css, /@media \(max-width:899px\)[\s\S]*?\.month-panel\s*\{[^}]*display:none/);
+  assert.match(css, /@media \(max-width:899px\)[\s\S]*?\.month-year\s*\{[^}]*display:none/);
+  const base = css.slice(0, css.indexOf('@media'));
+  assert.match(base, /\.month-trigger[^{]*\{[^}]*display:none/, '넓은 화면에서는 트리거를 숨긴다');
+});

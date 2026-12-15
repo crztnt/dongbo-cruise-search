@@ -18,7 +18,18 @@
     <form id="search-form" class="panel" autocomplete="off">
       <fieldset>
         <legend>출발 월 <small>(여러 개 선택 가능, 선택하지 않으면 전체)</small></legend>
-        <div id="months" class="chips"></div>
+        <button type="button" id="month-trigger" class="month-trigger" aria-expanded="false" aria-controls="month-panel">
+          <span id="month-summary">전체</span><span class="month-caret" aria-hidden="true">▾</span>
+        </button>
+        <div id="month-panel" class="month-panel">
+          <div class="month-nav">
+            <button type="button" id="year-prev" class="year-btn" aria-label="이전 해">◀</button>
+            <strong id="year-label"></strong>
+            <button type="button" id="year-next" class="year-btn" aria-label="다음 해">▶</button>
+          </div>
+          <div id="months" class="month-years"></div>
+          <button type="button" id="month-done" class="month-done">완료</button>
+        </div>
       </fieldset>
 
       <div class="row">

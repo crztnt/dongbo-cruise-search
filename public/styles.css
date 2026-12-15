@@ -18,6 +18,14 @@ legend small { font-weight:400; color:var(--muted); }
 .chip span { display:inline-block; padding:6px 10px; border:1px solid var(--line); border-radius:999px; font-size:.88rem; background:#fff; cursor:pointer; }
 .chip input:checked + span { background:var(--accent); border-color:var(--accent); color:#fff; }
 .chip input:focus-visible + span { outline:2px solid var(--accent); outline-offset:2px; }
+/* 출발 월: 연도별 달력 격자. 넓은 화면에서는 모두 펼쳐 보이고, 좁은 화면에서는 접이식(아래 미디어 쿼리) */
+.month-trigger, .month-nav, .month-done { display:none; }
+.month-panel { display:block; }
+.month-year { display:block; margin-bottom:8px; }
+.month-year-title { margin:4px 0; font-size:.85rem; font-weight:600; color:var(--muted); }
+.month-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; }
+.month-grid .chip span { display:block; padding:7px 2px; text-align:center; font-size:.85rem; }
+.chip-empty { display:none; }
 .row { display:grid; grid-template-columns:1fr; gap:10px; margin-bottom:14px; }
 .row label { display:flex; flex-direction:column; font-weight:600; font-size:.9rem; gap:4px; }
 select { padding:10px; border:1px solid var(--line); border-radius:8px; font-size:1rem; background:#fff; color:var(--ink); }
@@ -45,6 +53,21 @@ button:disabled { opacity:.6; cursor:progress; }
 .status-loading { animation:pulse 1.2s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity:.5; } }
 footer { max-width:1240px; margin:24px auto; padding:0 16px; color:var(--muted); font-size:.8rem; }
+@media (max-width:899px) {
+  .month-trigger { display:flex; align-items:center; justify-content:space-between; width:100%; padding:10px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); font:inherit; font-size:1rem; font-weight:400; text-align:left; }
+  .month-panel { display:none; margin-top:8px; padding:10px; border:1px solid var(--line); border-radius:10px; background:#fff; }
+  .month-panel.open { display:block; }
+  .month-nav { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  .month-nav .year-btn { width:44px; padding:6px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--accent); font-size:1rem; }
+  .month-nav .year-btn:disabled { opacity:.3; cursor:default; }
+  .month-year { display:none; margin-bottom:0; }
+  .month-year.current { display:block; }
+  .month-year-title { display:none; }
+  .month-grid { grid-template-columns:repeat(4,1fr); gap:6px; }
+  .month-grid .chip span { padding:12px 2px; font-size:.95rem; }
+  .chip-empty { display:block; }
+  .month-done { display:block; width:100%; margin-top:10px; padding:10px; font-size:.95rem; }
+}
 @media (min-width:700px) {
   .row { grid-template-columns:repeat(2,1fr); }
   .brand-body { grid-template-columns:repeat(2,1fr); }
@@ -57,8 +80,6 @@ footer { max-width:1240px; margin:24px auto; padding:0 16px; color:var(--muted);
   #search-form button { width:100%; }
   body:not(.embed) #search-form button { position:sticky; bottom:0; box-shadow:0 -8px 8px -4px #fff; }
   body:not(.embed) .sidebar { position:sticky; top:12px; max-height:calc(100vh - 24px); overflow-y:auto; }
-  .sidebar #months { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; }
-  .sidebar #months .chip span { display:block; padding:6px 2px; text-align:center; font-size:.8rem; }
   .brand:first-child { margin-top:0; }
   .brand-body { grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); }
 }
