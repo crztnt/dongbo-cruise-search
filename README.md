@@ -1,41 +1,42 @@
 # 크루즈 일정 한눈에 검색
 
-일반 소비자가 출발 월·지역·박수·선박·선사로 검색하면, 4개 선사(홀랜드아메리카라인, 씨번, 포낭, 폴고갱크루즈) 공식 사이트의 일정을 실시간으로 조회해 한글로 보여 주는 웹페이지입니다. MSC, 디즈니크루즈라인, 익스플로라저니스는 "공식 사이트에서 직접 검색" 링크로 안내합니다.
+홀랜드아메리카라인·씨번·포낭·폴고갱크루즈 공식 사이트의 일정을 **매일 자동 수집**해 두고, 소비자가 출발 월·지역·박수·선박·선사로 걸러 보는 정적 웹페이지입니다. MSC·디즈니·익스플로라는 공식 사이트 검색 링크로 안내합니다. 서버 없이 GitHub Actions + GitHub Pages 로만 운영합니다.
 
-설계: `docs/superpowers/specs/2026-12-14-cruise-search-design.md`
+## 구조
 
-## 설치와 실행
+- `scripts/collect.mjs`: Playwright 로 선사별·월별(기본 18개월)·지역별 조회 → `public/data/*.json`
+- GitHub Actions(`.github/workflows/site.yml`): 매일 05:00 KST 수집 → 데이터 커밋 → Pages 배포. 코드를 push 하면 수집 없이 배포만 합니다.
+- `public/`: 화면. 브라우저에서 데이터 파일을 읽어 조건에 맞게 거릅니다.
+- 어떤 월 수집이 실패하면 이전 수집분을 유지하고 "일부만 표시" 안내가 뜹니다. 한 번도 성공하지 못한 선사·월은 공식 사이트 링크 카드로 대체됩니다.
+- 접근 제한·봇 탐지를 우회하는 기능은 없습니다.
+
+## 배포(처음 한 번)
+
+1. GitHub 저장소를 만들어 이 코드를 `main` 에 올립니다.
+2. 저장소 Settings → Pages → Source 를 **GitHub Actions** 로 설정합니다.
+3. Actions 탭 → `collect-and-deploy` → **Run workflow** 로 첫 수집·배포를 실행합니다(선사당 5~10분, 전체 20~40분).
+4. 공개 주소(`https://<계정>.github.io/<저장소>/`)가 나오면 Imweb 코드 위젯에 `docs/imweb-embed.html` 의 iframe 을 그 주소로 바꿔 붙입니다(`?embed=1` 유지).
+
+## 로컬에서 확인
 
 ```powershell
 npm install
 npx playwright install chromium
-npm start
+npm run collect -- --months=2 --brands=hal,pg
+npm run preview
 ```
 
-브라우저에서 http://localhost:3000 을 엽니다. 포트는 환경 변수 `PORT` 로 바꿉니다.
-
-```powershell
-npm test
-```
-
-## 동작 방식
-
-- 서버가 `/api/search` 로 선사별 조회를 동시에 실행하고, 끝나는 선사부터 화면에 보냅니다(SSE).
-- 홀랜드아메리카·씨번·포낭(폴고갱 포함)은 Playwright(Chromium)로 공식 페이지를 열고 그 페이지 안에서 검색 요청을 보냅니다. 포낭과 폴고갱은 `au.ponant.com`(호주 사이트, AUD)을 사용하고 폴고갱은 선박으로 구분합니다.
-- 선사별 20초 안에 응답이 없거나 실패하면 그 선사만 "공식 사이트에서 직접 검색" 링크로 바뀌고 나머지는 정상 표시됩니다.
-- 같은 조건의 결과는 약 30분간 서버 메모리에 보관합니다.
-- 접근 제한·봇 탐지를 우회하는 기능은 없습니다. 차단되면 링크 안내로 대체합니다.
+`npm test` 로 테스트를 실행합니다.
 
 ## 요금 표시 규칙
 
-- 홀랜드아메리카: BASEPRICE 유형, 요금 코드 NHA/NH1/NH2 (환불 불가 QA 계열은 사용하지 않음). 통화 USD.
-- 씨번: FLEXIBLE 유형, 요금 코드 NH1·NN1. 그 외 코드면 "요금 확인 필요"로 표시. 통화 USD.
-- 포낭·폴고갱: 사이트 판매가, 통화 AUD.
+- 홀랜드아메리카: BASEPRICE, 요금 코드 NHA/NH1/NH2 (환불 불가 QA 계열 사용 안 함). USD.
+- 씨번: FLEXIBLE, 요금 코드 NH1·NN1. 그 외 코드면 "요금 확인 필요". USD.
+- 포낭·폴고갱: 사이트 판매가, AUD(au.ponant.com).
 - 통화 환산, 가격 정렬·비교는 하지 않습니다.
 
-## 운영 시 알아둘 점
+## 알아둘 점
 
-- 호스팅 서버에 Playwright용 Chromium 이 필요합니다(`npx playwright install --with-deps chromium`).
-- 선사 사이트가 개편되면 해당 선사 조회가 깨질 수 있습니다. 이때 그 선사는 링크 안내로 표시됩니다.
-- `scripts/capture-fixtures.mjs` 로 실제 응답을 다시 수집해 테스트 자료를 갱신할 수 있고, `scripts/live-check.mjs <선사> [YYYY-MM] [박수구간]` 로 실제 조회를 확인할 수 있습니다.
-- 선박·항구 한글명은 `src/ko.js` 대응표에 없으면 영문 그대로 표시됩니다. 표에 추가하면 됩니다.
+- GitHub 서버 IP 를 선사 사이트가 막으면 그 선사 수집이 실패합니다. 첫 실행 후 `public/data/manifest.json` 의 `failedMonths` 로 확인하세요.
+- 표시 데이터는 마지막 수집 시점 기준이며 화면 하단에 갱신 시각이 표시됩니다.
+- `src/server.js` 는 이전 실시간 조회 방식의 코드로, 화면은 더 이상 사용하지 않습니다.

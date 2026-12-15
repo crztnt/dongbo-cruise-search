@@ -1,0 +1,65 @@
+// 4개 선사의 일정을 수집해 public/data/*.json 으로 저장한다. (GitHub Actions 에서 매일 실행)
+//   node scripts/collect.mjs [--months=18] [--brands=hal,sbn]
+import fs from 'node:fs';
+import path from 'node:path';
+import { collectBrand } from '../src/collect.js';
+import { REGIONS, NIGHTS_BUCKETS } from '../src/conditions.js';
+import { LINKOUT_BRANDS } from '../src/adapters/linkout.js';
+import { CARNIVAL, createCarnivalAdapter } from '../src/adapters/carnival.js';
+import { PONANT_SHIPS, PG_SHIP_NAME, createPonantAdapter } from '../src/adapters/ponant.js';
+import { toKo } from '../src/ko.js';
+import { closeBrowser } from '../src/browser.js';
+
+const arg = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) ?? `--${k}=${d}`).split('=')[1];
+const MONTHS = Number(arg('months', 18));
+const BRAND_IDS = arg('brands', 'hal,sbn,ponant,pg').split(',');
+const DIR = path.join(import.meta.dirname, '..', 'public', 'data');
+fs.mkdirSync(DIR, { recursive: true });
+
+const LABELS = { hal: '홀랜드아메리카라인', sbn: '씨번', ponant: '포낭', pg: '폴고갱크루즈', msc: 'MSC', disney: '디즈니크루즈라인', explora: '익스플로라저니스' };
+const ADAPTERS = {
+  hal: () => createCarnivalAdapter('hal'), sbn: () => createCarnivalAdapter('sbn'),
+  ponant: () => createPonantAdapter('ponant'), pg: () => createPonantAdapter('pg'),
+};
+const shipList = (names) => names.map((name) => ({ name, ko: toKo('ship', name) }));
+
+function monthList() {
+  const now = new Date();
+  let y = now.getUTCFullYear(), m = now.getUTCMonth() + 1;
+  return Array.from({ length: MONTHS }, () => {
+    const v = `${y}-${String(m).padStart(2, '0')}`;
+    if (++m > 12) { m = 1; y++; }
+    return v;
+  });
+}
+
+const readJson = (f) => { try { return JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')); } catch { return null; } };
+const months = monthList();
+const now = new Date().toISOString();
+
+const manifest = readJson('manifest.json') ?? { brands: {} };
+await Promise.all(BRAND_IDS.map(async (id) => {
+  const data = await collectBrand({
+    adapter: ADAPTERS[id](), months, regionKeys: REGIONS.map((r) => r.key), prev: readJson(`${id}.json`), now, pauseMs: 300,
+  });
+  fs.writeFileSync(path.join(DIR, `${id}.json`), JSON.stringify(data));
+  const list = Object.values(data.months);
+  const ok = list.filter((m) => m.ok).length;
+  manifest.brands[id] = { generatedAt: now, okMonths: ok, failedMonths: list.length - ok, results: list.reduce((n, m) => n + m.results.length, 0) };
+  console.log(`${id}: ${ok}/${list.length} months ok, ${manifest.brands[id].results} results`);
+}));
+manifest.generatedAt = now;
+manifest.months = months;
+fs.writeFileSync(path.join(DIR, 'manifest.json'), JSON.stringify(manifest, null, 1));
+
+fs.writeFileSync(path.join(DIR, 'options.json'), JSON.stringify({
+  regions: REGIONS, nights: NIGHTS_BUCKETS,
+  brands: [
+    { id: 'hal', label: LABELS.hal, ships: shipList(Object.keys(CARNIVAL.hal.ships)) },
+    { id: 'sbn', label: LABELS.sbn, ships: shipList(Object.keys(CARNIVAL.sbn.ships)) },
+    { id: 'ponant', label: LABELS.ponant, ships: shipList(Object.keys(PONANT_SHIPS)) },
+    { id: 'pg', label: LABELS.pg, ships: shipList([PG_SHIP_NAME]) },
+  ],
+  linkout: LINKOUT_BRANDS.map((id) => ({ id, label: LABELS[id] })),
+}));
+await closeBrowser();

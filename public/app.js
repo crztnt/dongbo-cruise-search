@@ -1,8 +1,16 @@
 import { renderCard, renderStatus } from './render.js';
+import { mergeResults, filterResults } from './src/snapshot.js';
+import { linkFor } from './src/adapters/linkout.js';
 
 const $ = (sel) => document.querySelector(sel);
 let options = null;
-let source = null;
+const cache = new Map();
+let manifest = null;
+
+const getJson = async (name) => {
+  if (!cache.has(name)) cache.set(name, fetch(`data/${name}.json`).then((r) => { if (!r.ok) throw new Error(name); return r.json(); }));
+  return cache.get(name);
+};
 
 function chip(name, value, labelText, checked) {
   const label = document.createElement('label');
@@ -62,14 +70,16 @@ function refreshShips() {
 }
 
 async function init() {
-  options = await (await fetch('/api/options')).json();
+  [options, manifest] = await Promise.all([getJson('options'), getJson('manifest')]);
   buildMonths();
+  const stamp = $('#updated');
+  if (stamp && manifest.generatedAt) stamp.textContent = `일정 데이터 갱신: ${manifest.generatedAt.replace('T', ' ').slice(0, 16)} (UTC) · 매일 자동 갱신`;
   fillSelect($('#region'), options.regions, 'key', 'ko');
   fillSelect($('#nights'), options.nights, 'key', 'ko');
   for (const b of options.brands) $('#brands').appendChild(chip('brands', b.id, b.label, true));
   $('#brands').addEventListener('change', refreshShips);
   refreshShips();
-  $('#search-form').addEventListener('submit', (e) => { e.preventDefault(); startSearch(new FormData(e.target)); });
+  $('#search-form').addEventListener('submit', (e) => { e.preventDefault(); startSearch(new FormData(e.target)).catch(() => showMessage('검색 중 문제가 생겼습니다. 새로고침 후 다시 시도해 주세요.')); });
 }
 
 function showMessage(text) {
@@ -78,58 +88,57 @@ function showMessage(text) {
   m.hidden = !text;
 }
 
-/** 선사별 영역을 미리 만들고, 서버가 보내는 이벤트로 채운다. */
-export function startSearch(formData) {
+/** 수집된 데이터에서 조건에 맞는 일정을 걸러 선사별로 보여 준다. */
+export async function startSearch(formData) {
   const brands = checked('brands');
   if (!brands.length) { showMessage('선사를 하나 이상 선택해 주세요.'); return; }
   showMessage('');
-  if (source) source.close();
 
-  const params = new URLSearchParams();
   const months = checked('months');
-  if (months.length) params.set('months', months.join(','));
-  for (const k of ['region', 'nights', 'ship']) if (formData.get(k)) params.set(k, formData.get(k));
-  params.set('brands', brands.join(','));
-
+  const query = { months, region: formData.get('region') || null, nights: formData.get('nights') || null, ship: formData.get('ship') || null, brands };
   const results = $('#results');
   results.replaceChildren();
-  const bodies = new Map();
-  const order = [...options.brands.filter((b) => brands.includes(b.id)), ...options.linkout];
-  for (const b of order) {
+  const submit = $('#submit');
+  submit.disabled = true;
+
+  const live = options.brands.filter((b) => brands.includes(b.id));
+  for (const b of [...live, ...options.linkout]) {
     const section = document.createElement('section');
     section.className = 'brand';
     const h = document.createElement('h2');
     h.textContent = b.label;
     const body = document.createElement('div');
     body.className = 'brand-body';
-    if (!options.linkout.some((l) => l.id === b.id)) body.appendChild(renderStatus({ brand: b.id, status: 'loading' }));
     section.append(h, body);
     results.appendChild(section);
-    bodies.set(b.id, body);
+
+    const isLink = options.linkout.some((l) => l.id === b.id);
+    if (isLink) { body.appendChild(renderStatus({ brand: b.id, status: 'linkout', link: linkFor(b.id, query) })); continue; }
+    try {
+      body.appendChild(renderBrand(b, await getJson(b.id), query));
+    } catch {
+      body.appendChild(renderStatus({ brand: b.id, status: 'error', link: linkFor(b.id, query) }));
+    }
   }
+  submit.disabled = false;
+}
 
-  const submit = $('#submit');
-  submit.disabled = true;
-  let finished = false;
-  const es = new EventSource(`/api/search?${params}`);
-  source = es;
+function renderBrand(brand, data, query) {
+  const frag = document.createDocumentFragment();
+  const wanted = query.months.length ? query.months : Object.keys(data.months);
+  const entries = wanted.map((m) => data.months[m]).filter(Boolean);
+  const usable = entries.filter((e) => e.results.length || e.ok);
+  const link = linkFor(brand.id, query);
+  if (!usable.length) { frag.appendChild(renderStatus({ brand: brand.id, status: 'error', link })); return frag; }
 
-  es.onmessage = (msg) => {
-    const ev = JSON.parse(msg.data);
-    const body = bodies.get(ev.brand);
-    if (!body) return;
-    body.replaceChildren();
-    if (ev.status === 'ok') {
-      for (const r of ev.results) body.appendChild(renderCard(r));
-      if (ev.truncated) body.appendChild(renderStatus({ brand: ev.brand, status: 'partial', link: ev.link }));
-    } else body.appendChild(renderStatus(ev));
-  };
-  es.addEventListener('done', () => { finished = true; es.close(); submit.disabled = false; });
-  es.onerror = () => {
-    es.close();
-    submit.disabled = false;
-    if (!finished) showMessage('검색 중 연결이 끊어졌습니다. 잠시 후 다시 시도해 주세요.');
-  };
+  const list = filterResults(mergeResults(usable.flatMap((e) => e.results)), query);
+  if (!list.length) frag.appendChild(renderStatus({ brand: brand.id, status: 'empty' }));
+  for (const r of list) frag.appendChild(renderCard(r));
+
+  const stale = entries.some((e) => !e.ok);
+  const truncated = entries.some((e) => e.truncated);
+  if (stale || truncated) frag.appendChild(renderStatus({ brand: brand.id, status: 'partial', link }));
+  return frag;
 }
 
 init().catch(() => showMessage('페이지를 불러오지 못했습니다. 새로고침해 주세요.'));

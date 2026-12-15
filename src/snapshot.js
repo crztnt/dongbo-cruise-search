@@ -1,0 +1,42 @@
+import { nightsInBucket } from './conditions.js';
+
+/** 같은 일정(brand+id)이 월별 조회에서 여러 번 나오면 출발일을 합친다. 브라우저에서도 쓰므로 DOM·Node 전용 API 없음. */
+export function mergeResults(list) {
+  const map = new Map();
+  for (const r of list) {
+    const key = `${r.brand}:${r.id}`;
+    const prev = map.get(key);
+    if (!prev) { map.set(key, { ...r, departures: [...r.departures] }); continue; }
+    const seen = new Set(prev.departures.map((d) => `${d.date}|${d.shipKey ?? ''}`));
+    for (const d of r.departures) if (!seen.has(`${d.date}|${d.shipKey ?? ''}`)) prev.departures.push(d);
+    prev.regions = [...new Set([...(prev.regions ?? []), ...(r.regions ?? [])])];
+  }
+  for (const r of map.values()) r.departures.sort((a, b) => a.date.localeCompare(b.date));
+  return [...map.values()];
+}
+
+/**
+ * 수집된 결과를 화면 조건으로 거른다.
+ * @param {any[]} results
+ * @param {{ months: string[], region: string|null, nights: string|null, ship: string|null }} query
+ */
+export function filterResults(results, query) {
+  const out = [];
+  for (const r of results) {
+    if (query.region && !(r.regions ?? []).includes(query.region)) continue;
+    if (!nightsInBucket(r.nights, query.nights)) continue;
+    const departures = r.departures.filter((d) => {
+      if (query.months.length && !query.months.some((m) => d.date.startsWith(m))) return false;
+      if (query.ship && (d.shipKey ?? r.shipKey) !== query.ship) return false;
+      return true;
+    });
+    if (departures.length) out.push({ ...r, departures });
+  }
+  return out;
+}
+
+/** 전체 조회 결과에 "어느 지역 조회에서 나왔는지"를 붙인다. */
+export function tagRegions(full, byRegion) {
+  const ids = Object.fromEntries(Object.entries(byRegion).map(([k, list]) => [k, new Set(list.map((x) => x.id))]));
+  return full.map((r) => ({ ...r, regions: Object.keys(ids).filter((k) => ids[k].has(r.id)) }));
+}
