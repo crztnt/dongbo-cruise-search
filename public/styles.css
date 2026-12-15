@@ -5,7 +5,9 @@ body { margin:0; font-family:-apple-system,'Segoe UI','Pretendard','Malgun Gothi
 .top { text-align:center; padding:28px 16px; }
 .top h1 { margin:0; font-size:1.5rem; font-family:Georgia,'Times New Roman',serif; font-weight:400; letter-spacing:.02em; }
 .sub { margin:4px 0 0; opacity:.85; font-size:.9rem; }
-main { max-width:960px; margin:0 auto; padding:16px; }
+main { max-width:1240px; margin:0 auto; padding:16px; }
+.layout { display:block; }
+.content { min-width:0; }
 .panel { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
 fieldset { border:0; padding:0; margin:0 0 14px; }
 legend { font-weight:600; margin-bottom:6px; padding:0; }
@@ -38,14 +40,23 @@ button:disabled { opacity:.6; cursor:progress; }
 .status p { margin:0 0 6px; }
 .status-loading { animation:pulse 1.2s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity:.5; } }
-footer { max-width:960px; margin:24px auto; padding:0 16px; color:var(--muted); font-size:.8rem; }
-@media (min-width:900px) {
-  .row { grid-template-columns:repeat(4,1fr); }
-}
+footer { max-width:1240px; margin:24px auto; padding:0 16px; color:var(--muted); font-size:.8rem; }
 @media (min-width:700px) {
   .row { grid-template-columns:repeat(2,1fr); }
   .brand-body { grid-template-columns:repeat(2,1fr); }
   button { width:auto; padding:12px 36px; }
+}
+/* 넓은 화면: 조회 조건은 왼쪽 패널, 결과는 가운데 영역 */
+@media (min-width:900px) {
+  .layout { display:grid; grid-template-columns:300px minmax(0,1fr); gap:20px; align-items:start; }
+  .row { grid-template-columns:1fr; }
+  #search-form button { width:100%; }
+  body:not(.embed) #search-form button { position:sticky; bottom:0; box-shadow:0 -8px 8px -4px #fff; }
+  body:not(.embed) .sidebar { position:sticky; top:12px; max-height:calc(100vh - 24px); overflow-y:auto; }
+  .sidebar #months { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; }
+  .sidebar #months .chip span { display:block; padding:6px 2px; text-align:center; font-size:.8rem; }
+  .brand:first-child { margin-top:0; }
+  .brand-body { grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); }
 }
 
 /* 임베드 모드(?embed=1): 사이트 자체 헤더를 쓰므로 상단 제목을 숨기고 배경을 투명하게 */

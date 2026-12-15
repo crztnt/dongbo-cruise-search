@@ -13,6 +13,8 @@
   </header>
 
   <main>
+   <div class="layout">
+    <aside class="sidebar">
     <form id="search-form" class="panel" autocomplete="off">
       <fieldset>
         <legend>출발 월 <small>(여러 개 선택 가능, 선택하지 않으면 전체)</small></legend>
@@ -41,9 +43,13 @@
 
       <button type="submit" id="submit">검색</button>
     </form>
+    </aside>
 
-    <p id="message" class="message" role="status" hidden></p>
-    <div id="results"></div>
+    <section class="content">
+      <p id="message" class="message" role="status" hidden></p>
+      <div id="results"></div>
+    </section>
+   </div>
   </main>
 
   <footer>
