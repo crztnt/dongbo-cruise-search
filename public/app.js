@@ -3,6 +3,7 @@ import { mergeResults, filterResults } from './src/snapshot.js';
 import { linkFor } from './src/adapters/linkout.js';
 import { monthWindow, groupByYear, monthSummary } from './months.js';
 import { groupEmbarks } from './src/embark-regions.js';
+import { embarkCitiesInRegion } from './src/snapshot.js';
 import { groupBrandsByTier } from './brand-tiers.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -123,12 +124,24 @@ function refreshShips() {
 }
 
 // 출발지 목록: 선택한 선사들의 출발지를 합쳐 대륙·구역별로 묶어 보여 준다.
-function refreshEmbarks() {
+// 출발지 목록: 선택한 선사의 출발지 중, 지역을 골랐다면 그 지역에 운항하는 항차의 출발지만 보여 준다.
+let embarkSeq = 0;
+let embarkReady = Promise.resolve();
+async function refreshEmbarks() {
+  const seq = ++embarkSeq;
   const select = $('#embark');
+  const ids = checked('brands');
+  let ports = new Set(options.brands.filter((b) => ids.includes(b.id)).flatMap((b) => b.embarks ?? []));
+  const region = $('#region').value;
+  if (region) {
+    try {
+      const lists = await Promise.all(ids.map((id) => getJson(id)));
+      ports = new Set(embarkCitiesInRegion(lists, region));
+    } catch { /* 데이터를 못 받으면 지역 제한 없이 전체 목록을 보여 준다 */ }
+  }
+  if (seq !== embarkSeq) return; // 그 사이 조건이 또 바뀌었으면 최신 요청만 반영한다
   const prev = select.value;
   select.replaceChildren(select.options[0]); // 전체만 남기고 option·optgroup 모두 비운다
-  const ids = checked('brands');
-  const ports = new Set(options.brands.filter((b) => ids.includes(b.id)).flatMap((b) => b.embarks ?? []));
   for (const g of groupEmbarks([...ports])) {
     const group = document.createElement('optgroup');
     group.label = g.label;
@@ -163,19 +176,20 @@ async function init() {
     row.append(title, chips);
     $('#brands').appendChild(row);
   }
-  $('#brands').addEventListener('change', () => { refreshShips(); refreshEmbarks(); });
+  $('#brands').addEventListener('change', () => { refreshShips(); embarkReady = refreshEmbarks(); });
+  $('#region').addEventListener('change', () => { embarkReady = refreshEmbarks(); });
   $('#months').addEventListener('change', refreshMonthSummary);
   $('#month-trigger').addEventListener('click', () => setMonthPanel($('#month-trigger').getAttribute('aria-expanded') !== 'true'));
   $('#month-done').addEventListener('click', () => setMonthPanel(false));
   $('#year-prev').addEventListener('click', () => showYear(shownYear - 1));
   $('#year-next').addEventListener('click', () => showYear(shownYear + 1));
   refreshShips();
-  refreshEmbarks();
+  embarkReady = refreshEmbarks();
   const form = $('#search-form');
   const run = () => startSearch(new FormData(form)).catch(() => showMessage('검색 중 문제가 생겼습니다. 새로고침 후 다시 시도해 주세요.'));
   form.addEventListener('submit', (e) => { e.preventDefault(); run(); });
   // 검색 결과가 한 번 표시된 뒤에는 조건을 바꾸는 즉시 결과를 다시 보여 준다(검색 버튼 불필요).
-  form.addEventListener('change', () => { if (searched) run(); });
+  form.addEventListener('change', () => { if (searched) embarkReady.then(run); }); // 출발지 목록이 갱신된 뒤에 검색한다
   $('#reset')?.addEventListener('click', resetAll);
 }
 
@@ -187,7 +201,7 @@ function resetAll() {
   for (const c of document.querySelectorAll('input[name="months"]')) c.checked = false;
   for (const c of document.querySelectorAll('input[name="brands"]')) c.checked = true;
   refreshShips();
-  refreshEmbarks();
+  embarkReady = refreshEmbarks();
   refreshMonthSummary();
   showYear(startYearIndex());
   setMonthPanel(false);

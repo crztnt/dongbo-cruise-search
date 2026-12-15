@@ -54,3 +54,27 @@ test('filterResults applies the embark city, whatever the spelling variant', () 
   assert.equal(filterResults(list, q({ embark: null })).length, 3);
   assert.equal(filterResults(list, q({ embark: '없는 항구' })).length, 0);
 });
+
+import { embarkCitiesInRegion } from '../src/snapshot.js';
+
+const prod = (embark, regions) => ({ id: embark + regions.join(), embark, regions });
+const brandData = (...results) => ({ months: { '2027-01': { ok: true, results: results.slice(0, 2) }, '2027-02': { ok: true, results: results.slice(2) } } });
+
+test('지역별 출발지: 그 지역에 속한 상품의 출발 도시만 모아 가나다순으로 준다(월·선사가 달라도 합친다)', () => {
+  const hal = brandData(prod('마이애미(미국)', ['caribbean']), prod('시애틀(미국)', ['alaska']), prod('포트로더데일, 플로리다(미국)', ['caribbean', 'panama-canal']));
+  const sbn = brandData(prod('나소(바하마)', ['caribbean']), prod('바르셀로나(스페인)', ['mediterranean']));
+  assert.deepEqual(embarkCitiesInRegion([hal, sbn], 'caribbean'), ['나소', '마이애미', '포트로더데일']);
+  assert.deepEqual(embarkCitiesInRegion([hal, sbn], 'alaska'), ['시애틀']);
+});
+
+test('지역별 출발지: 지역이 비어 있으면 null(제한 없음), 해당 상품이 없으면 빈 목록', () => {
+  const hal = brandData(prod('마이애미(미국)', ['caribbean']));
+  assert.equal(embarkCitiesInRegion([hal], ''), null);
+  assert.equal(embarkCitiesInRegion([hal], null), null);
+  assert.deepEqual(embarkCitiesInRegion([hal], 'arctic'), []);
+});
+
+test('지역별 출발지: 지역 정보가 없는 상품이나 비어 있는 데이터는 건너뛴다', () => {
+  const data = brandData({ id: 'x', embark: '도쿄(일본)' }, prod('고베(일본)', ['asia']));
+  assert.deepEqual(embarkCitiesInRegion([data, null, {}], 'asia'), ['고베']);
+});

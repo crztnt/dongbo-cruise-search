@@ -46,3 +46,23 @@ export function tagRegions(full, byRegion) {
   const ids = Object.fromEntries(Object.entries(byRegion).map(([k, list]) => [k, new Set(list.map((x) => x.id))]));
   return full.map((r) => ({ ...r, regions: Object.keys(ids).filter((k) => ids[k].has(r.id)) }));
 }
+
+/**
+ * 선택한 지역에 속한 상품의 출발 도시만 모은다(가나다순). 지역이 비어 있으면 null = 제한 없음.
+ * @param {object[]} dataList 선사별 수집 데이터(public/data/{brand}.json)
+ * @param {string|null} region
+ */
+export function embarkCitiesInRegion(dataList, region) {
+  if (!region) return null;
+  const set = new Set();
+  for (const data of dataList) {
+    for (const m of Object.values(data?.months ?? {})) {
+      for (const r of m.results ?? []) {
+        if (!(r.regions ?? []).includes(region) || typeof r.embark !== 'string') continue;
+        const c = embarkCity(r.embark);
+        if (c) set.add(c);
+      }
+    }
+  }
+  return [...set].sort((a, b) => a.localeCompare(b, 'ko'));
+}
