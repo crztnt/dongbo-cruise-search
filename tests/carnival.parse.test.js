@@ -72,9 +72,16 @@ test('hal accepts the NH family (NHA, NH1, NH2) on BASEPRICE and rejects restric
   }
 });
 
-test('sbn rejects FLEXIBLE prices whose fare code is not NH1', () => {
+test('sbn accepts FLEXIBLE prices with fare code NN1 (user ruling)', () => {
   const docs = clone(sbn.response.docs).slice(0, 1);
   docs[0].fare_USD_FLEXIBLE = 'NN1';
+  const [r] = parseCarnivalDocs('sbn', docs, noFilter, NOW);
+  assert.equal(r.departures[0].price, docs[0].price_USD_FLEXIBLE);
+});
+
+test('sbn rejects FLEXIBLE prices whose fare code is neither NH1 nor NN1', () => {
+  const docs = clone(sbn.response.docs).slice(0, 1);
+  docs[0].fare_USD_FLEXIBLE = 'QA1';
   const [r] = parseCarnivalDocs('sbn', docs, noFilter, NOW);
   assert.equal(r.departures[0].price, null);
   assert.equal(r.priceNote, '요금 확인 필요');

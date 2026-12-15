@@ -3,7 +3,7 @@ import { getBrowser } from '../browser.js';
 
 // 선사별 사이트와 가격 규칙 (설계 문서 "요금 유형 선택")
 //  - 홀랜드아메리카: BASEPRICE 유형. 실제 전체 집계(2026-12-14)에서 요금 코드가 NH1 1,001건 / NHA 990건 / NH2 9건이라 NH 계열 3개를 허용
-//  - 씨번: FLEXIBLE 유형, 요금 코드 NH1 만 허용(NN1 등은 "요금 확인 필요")
+//  - 씨번: FLEXIBLE 유형, 요금 코드 NH1·NN1 허용(그 외는 "요금 확인 필요")
 //  환불 불가 RESTRICTED(QA/QJ 계열)는 사용하지 않는다.
 const FL = 'cruiseId,itineraryId,embarkPortCode,disembarkPortCode,shipId,shipVersion,shipName,tourId,name,entityId,embarkPortName,disembarkPortName,contentPath,soldOut,meta,arrivalDate,cruiseType,departDate,duration,destinationIds,excursionParentIds,price_USD_*,launch_price_USD_*,fare_USD_*,roomCategoryId_USD_*,taxesAndFeesCombined_USD_*,taxExpenses_USD_*';
 
@@ -21,7 +21,7 @@ export const CARNIVAL = {
   },
   sbn: {
     origin: 'https://www.seabourn.com', endpoint: '/search/sbncruisesearch', collapse: 'entityId', extra: ['soldOut=false'],
-    priceField: 'price_USD_FLEXIBLE', fareField: 'fare_USD_FLEXIBLE', fareCodes: ['NH1'],
+    priceField: 'price_USD_FLEXIBLE', fareField: 'fare_USD_FLEXIBLE', fareCodes: ['NH1', 'NN1'],
     ships: { 'Seabourn Ovation': 'SV', 'Seabourn Venture': 'VN', 'Seabourn Quest': 'SQ', 'Seabourn Encore': 'SE', 'Seabourn Pursuit': 'PS' },
     regions: {
       alaska: ['A'], caribbean: ['C'], mediterranean: ['EM'], 'northern-europe': ['EN'], 'south-pacific': ['P'],
