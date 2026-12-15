@@ -67,3 +67,8 @@ test('선사 영역의 제목은 "선사 카테고리"', () => {
   assert.ok(legends.includes('선사 카테고리'), legends.join(','));
   assert.ok(!legends.includes('선사'));
 });
+
+test('검색 결과에는 MSC·익스플로라저니스·디즈니 링크 카드를 보여 주지 않는다', () => {
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.ok(!/options\.linkout/.test(app), 'app.js 가 options.linkout 을 결과에 쓰면 안 된다');
+});

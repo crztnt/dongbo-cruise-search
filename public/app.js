@@ -220,7 +220,7 @@ export async function startSearch(formData) {
   submit.disabled = true;
 
   const live = options.brands.filter((b) => brands.includes(b.id));
-  for (const b of [...live, ...options.linkout]) {
+  for (const b of live) {
     const section = document.createElement('section');
     section.className = 'brand';
     const h = document.createElement('h2');
@@ -231,8 +231,6 @@ export async function startSearch(formData) {
     if (myRun !== runId) return;
     results.appendChild(section);
 
-    const isLink = options.linkout.some((l) => l.id === b.id);
-    if (isLink) { body.appendChild(renderStatus({ brand: b.id, status: 'linkout', link: linkFor(b.id, query) })); continue; }
     try {
       const frag = renderBrand(b, await getJson(b.id), query);
       if (myRun !== runId) return;
