@@ -78,3 +78,18 @@ test('지역별 출발지: 지역 정보가 없는 상품이나 비어 있는 �
   const data = brandData({ id: 'x', embark: '도쿄(일본)' }, prod('고베(일본)', ['asia']));
   assert.deepEqual(embarkCitiesInRegion([data, null, {}], 'asia'), ['고베']);
 });
+
+test('출발지 여러 곳: 고른 도시 중 하나라도 맞으면 보여 주고, 빈 목록은 전체, 문자열 하나도 그대로 동작한다', () => {
+  const dep = [{ date: '2027-01-05', price: 1 }];
+  const list = [
+    { id: 'a', embark: '마이애미(미국)', nights: 7, departures: dep },
+    { id: 'b', embark: '나소, 바하마', nights: 7, departures: dep },
+    { id: 'c', embark: '시애틀(미국)', nights: 7, departures: dep },
+  ];
+  const q = (embark) => ({ months: [], region: null, nights: null, ship: null, embark });
+  assert.deepEqual(filterResults(list, q(['마이애미', '나소'])).map((r) => r.id), ['a', 'b']);
+  assert.deepEqual(filterResults(list, q(['시애틀'])).map((r) => r.id), ['c']);
+  assert.deepEqual(filterResults(list, q([])).map((r) => r.id), ['a', 'b', 'c']);
+  assert.deepEqual(filterResults(list, q(null)).map((r) => r.id), ['a', 'b', 'c']);
+  assert.deepEqual(filterResults(list, q('나소')).map((r) => r.id), ['b']);
+});

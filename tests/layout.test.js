@@ -72,3 +72,17 @@ test('검색 결과에는 MSC·익스플로라저니스·디즈니 링크 카드
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.ok(!/options\.linkout/.test(app), 'app.js 가 options.linkout 을 결과에 쓰면 안 된다');
 });
+
+test('출발지는 여러 곳 선택: 단일 선택창 대신 버튼·펼침 패널·도시 칩 영역이 있다', () => {
+  assert.equal(doc.querySelector('select#embark'), null);
+  const trigger = doc.querySelector('button#embark-trigger');
+  assert.ok(trigger, '출발지 버튼');
+  assert.equal(trigger.getAttribute('aria-controls'), 'embark-panel');
+  const panel = doc.querySelector('#embark-panel');
+  assert.ok(panel && panel.hasAttribute('hidden'), '처음에는 접혀 있다');
+  assert.ok(panel.querySelector('#embarks'), '도시 칩이 들어갈 자리');
+  assert.ok(doc.querySelector('#embark-summary'));
+  assert.ok(panel.querySelector('#embark-clear'));
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /getAll\('embark'\)/, '검색 조건에 여러 출발지를 담는다');
+});

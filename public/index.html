@@ -37,9 +37,19 @@
         <label>지역
           <select id="region" name="region"><option value="">전체</option></select>
         </label>
-        <label>출발지
-          <select id="embark" name="embark"><option value="">전체</option></select>
-        </label>
+        <div class="field">
+          <span class="field-label">출발지 <small>(여러 곳 선택 가능)</small></span>
+          <button type="button" id="embark-trigger" class="select-trigger" aria-expanded="false" aria-controls="embark-panel">
+            <span id="embark-summary">전체</span><span aria-hidden="true">▾</span>
+          </button>
+          <div id="embark-panel" class="embark-panel" hidden>
+            <div id="embarks"></div>
+            <div class="embark-actions">
+              <button type="button" id="embark-clear" class="ghost">선택 해제</button>
+              <button type="button" id="embark-done" class="ghost">닫기</button>
+            </div>
+          </div>
+        </div>
         <label>박수
           <select id="nights" name="nights"><option value="">전체</option></select>
         </label>

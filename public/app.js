@@ -5,6 +5,7 @@ import { monthWindow, groupByYear, monthSummary } from './months.js';
 import { groupEmbarks } from './src/embark-regions.js';
 import { embarkCitiesInRegion } from './src/snapshot.js';
 import { groupBrandsByTier } from './brand-tiers.js';
+import { selectionSummary } from './summary.js';
 
 const $ = (sel) => document.querySelector(sel);
 let options = null;
@@ -129,7 +130,6 @@ let embarkSeq = 0;
 let embarkReady = Promise.resolve();
 async function refreshEmbarks() {
   const seq = ++embarkSeq;
-  const select = $('#embark');
   const ids = checked('brands');
   let ports = new Set(options.brands.filter((b) => ids.includes(b.id)).flatMap((b) => b.embarks ?? []));
   const region = $('#region').value;
@@ -140,20 +140,28 @@ async function refreshEmbarks() {
     } catch { /* 데이터를 못 받으면 지역 제한 없이 전체 목록을 보여 준다 */ }
   }
   if (seq !== embarkSeq) return; // 그 사이 조건이 또 바뀌었으면 최신 요청만 반영한다
-  const prev = select.value;
-  select.replaceChildren(select.options[0]); // 전체만 남기고 option·optgroup 모두 비운다
+  const keep = new Set(checked('embark')); // 아직 목록에 있는 선택은 유지, 없어진 도시는 해제
+  const box = $('#embarks');
+  box.replaceChildren();
   for (const g of groupEmbarks([...ports])) {
-    const group = document.createElement('optgroup');
-    group.label = g.label;
-    for (const p of g.cities) {
-      const o = document.createElement('option');
-      o.value = p;
-      o.textContent = p;
-      group.appendChild(o);
-    }
-    select.appendChild(group);
+    const title = document.createElement('div');
+    title.className = 'embark-group-title';
+    title.textContent = g.label;
+    const chips = document.createElement('div');
+    chips.className = 'chips';
+    for (const p of g.cities) chips.appendChild(chip('embark', p, p, keep.has(p)));
+    box.append(title, chips);
   }
-  select.value = [...select.options].some((o) => o.value === prev) ? prev : '';
+  refreshEmbarkSummary();
+}
+
+function refreshEmbarkSummary() {
+  $('#embark-summary').textContent = selectionSummary(checked('embark'));
+}
+
+function setEmbarkPanel(open) {
+  $('#embark-panel').hidden = !open;
+  $('#embark-trigger').setAttribute('aria-expanded', String(open));
 }
 
 async function init() {
@@ -178,6 +186,14 @@ async function init() {
   }
   $('#brands').addEventListener('change', () => { refreshShips(); embarkReady = refreshEmbarks(); });
   $('#region').addEventListener('change', () => { embarkReady = refreshEmbarks(); });
+  $('#embarks').addEventListener('change', refreshEmbarkSummary);
+  $('#embark-trigger').addEventListener('click', () => setEmbarkPanel($('#embark-panel').hidden));
+  $('#embark-done').addEventListener('click', () => setEmbarkPanel(false));
+  $('#embark-clear').addEventListener('click', () => {
+    for (const c of document.querySelectorAll('input[name="embark"]')) c.checked = false;
+    refreshEmbarkSummary();
+    $('#search-form').dispatchEvent(new Event('change')); // 검색 결과가 있으면 바로 다시 보여 준다
+  });
   $('#months').addEventListener('change', refreshMonthSummary);
   $('#month-trigger').addEventListener('click', () => setMonthPanel($('#month-trigger').getAttribute('aria-expanded') !== 'true'));
   $('#month-done').addEventListener('click', () => setMonthPanel(false));
@@ -201,6 +217,7 @@ function resetAll() {
   for (const c of document.querySelectorAll('input[name="months"]')) c.checked = false;
   for (const c of document.querySelectorAll('input[name="brands"]')) c.checked = true;
   refreshShips();
+  setEmbarkPanel(false);
   embarkReady = refreshEmbarks();
   refreshMonthSummary();
   showYear(startYearIndex());
@@ -228,7 +245,7 @@ export async function startSearch(formData) {
   const myRun = ++runId;
 
   const months = checked('months');
-  const query = { months, region: formData.get('region') || null, nights: formData.get('nights') || null, ship: formData.get('ship') || null, embark: formData.get('embark') || null, brands };
+  const query = { months, region: formData.get('region') || null, nights: formData.get('nights') || null, ship: formData.get('ship') || null, embark: formData.getAll('embark'), brands };
   const results = $('#results');
   results.replaceChildren();
   const submit = $('#submit');

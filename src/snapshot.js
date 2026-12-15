@@ -30,7 +30,8 @@ export function filterResults(results, query) {
   for (const r of results) {
     if (query.region && !(r.regions ?? []).includes(query.region)) continue;
     if (!nightsInBucket(r.nights, query.nights)) continue;
-    if (query.embark && embarkCity(r.embark) !== query.embark) continue;
+    const want = [query.embark].flat().filter(Boolean); // 문자열 하나도, 여러 곳(배열)도 받는다. 비어 있으면 전체
+    if (want.length && !want.includes(embarkCity(r.embark))) continue;
     const departures = r.departures.filter((d) => {
       if (query.months.length && !query.months.some((m) => d.date.startsWith(m))) return false;
       if (query.ship && (d.shipKey ?? r.shipKey) !== query.ship) return false;
