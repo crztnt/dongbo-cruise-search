@@ -2,6 +2,7 @@ import { renderCard, renderStatus } from './render.js';
 import { mergeResults, filterResults } from './src/snapshot.js';
 import { linkFor } from './src/adapters/linkout.js';
 import { monthWindow, groupByYear, monthSummary } from './months.js';
+import { groupEmbarks } from './src/embark-regions.js';
 
 const $ = (sel) => document.querySelector(sel);
 let options = null;
@@ -104,7 +105,7 @@ const checked = (name) => [...document.querySelectorAll(`input[name="${name}"]:c
 function refreshShips() {
   const select = $('#ship');
   const prev = select.value;
-  select.length = 1;
+  select.replaceChildren(select.options[0]); // 전체만 남기고 option·optgroup 모두 비운다
   const ids = checked('brands');
   for (const b of options.brands.filter((x) => ids.includes(x.id))) {
     const group = document.createElement('optgroup');
@@ -120,18 +121,23 @@ function refreshShips() {
   select.value = [...select.options].some((o) => o.value === prev) ? prev : '';
 }
 
-// 출발지 목록: 선택한 선사들의 출발지를 합쳐 한글 먼저, 영어 나중 순으로 보여 준다.
+// 출발지 목록: 선택한 선사들의 출발지를 합쳐 대륙·구역별로 묶어 보여 준다.
 function refreshEmbarks() {
   const select = $('#embark');
   const prev = select.value;
-  select.length = 1;
+  select.replaceChildren(select.options[0]); // 전체만 남기고 option·optgroup 모두 비운다
   const ids = checked('brands');
   const ports = new Set(options.brands.filter((b) => ids.includes(b.id)).flatMap((b) => b.embarks ?? []));
-  for (const p of [...ports].sort((x, y) => x.localeCompare(y, 'ko'))) {
-    const o = document.createElement('option');
-    o.value = p;
-    o.textContent = p;
-    select.appendChild(o);
+  for (const g of groupEmbarks([...ports])) {
+    const group = document.createElement('optgroup');
+    group.label = g.label;
+    for (const p of g.cities) {
+      const o = document.createElement('option');
+      o.value = p;
+      o.textContent = p;
+      group.appendChild(o);
+    }
+    select.appendChild(group);
   }
   select.value = [...select.options].some((o) => o.value === prev) ? prev : '';
 }
