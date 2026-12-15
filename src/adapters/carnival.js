@@ -15,8 +15,9 @@ export const CARNIVAL = {
     priceField: 'price_USD_BASEPRICE', fareField: 'fare_USD_BASEPRICE', fareCodes: ['NHA', 'NH1', 'NH2'],
     ships: { 'Nieuw Amsterdam': 'NA', Eurodam: 'ED', Oosterdam: 'OS', Westerdam: 'WE', Koningsdam: 'KO', Zaandam: 'AA', 'Nieuw Statendam': 'NS', Rotterdam: 'RN', Zuiderdam: 'UU', Noordam: 'NO', Volendam: 'VO' },
     regions: {
-      alaska: ['A'], caribbean: ['C'], mediterranean: ['E'], 'northern-europe': ['E'], 'south-pacific': ['H', 'P'],
-      antarctica: ['S'], asia: ['O'], 'australia-nz': ['P'], 'latin-america': ['S', 'M', 'T'], other: ['N', 'L', 'W'],
+      alaska: ['A'], 'canada-new-england': ['N'], caribbean: ['C'], 'panama-canal': ['T'], mediterranean: ['E'], 'northern-europe': ['E'],
+      'south-pacific': ['H', 'P'], antarctica: ['S'], asia: ['O'], 'australia-nz': ['P'], 'latin-america': ['S', 'M', 'T'],
+      'world-special': ['W'], other: ['L'],
     },
   },
   sbn: {
@@ -24,9 +25,9 @@ export const CARNIVAL = {
     priceField: 'price_USD_FLEXIBLE', fareField: 'fare_USD_FLEXIBLE', fareCodes: ['NH1', 'NN1'],
     ships: { 'Seabourn Ovation': 'SV', 'Seabourn Venture': 'VN', 'Seabourn Quest': 'SQ', 'Seabourn Encore': 'SE', 'Seabourn Pursuit': 'PS' },
     regions: {
-      alaska: ['A'], caribbean: ['C'], mediterranean: ['EM'], 'northern-europe': ['EN'], 'south-pacific': ['P'],
-      antarctica: ['S'], asia: ['O'], 'australia-nz': ['P'], 'latin-america': ['S', 'Z'],
-      other: ['D', 'ER', 'J', 'W', 'X', 'ET', 'Y', 'N', 'I', 'T'],
+      alaska: ['A'], 'canada-new-england': ['N'], caribbean: ['C'], 'panama-canal': ['T'], mediterranean: ['EM'], 'northern-europe': ['EN'],
+      atlantic: ['ET'], arctic: ['ER', 'Y'], 'africa-mideast': ['I'], 'south-pacific': ['P'], antarctica: ['S'], asia: ['O'],
+      'australia-nz': ['P'], 'latin-america': ['S', 'Z'], 'world-special': ['W', 'J', 'X'], other: ['D'],
     },
   },
 };

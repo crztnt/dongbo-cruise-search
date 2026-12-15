@@ -17,12 +17,15 @@ export const PONANT_SHIPS = {
 };
 
 // 지역 키 -> pred-facet-destination 값. 알래스카는 사이트에 별도 항목이 없어 북미(AMERNORD)로 넓게 조회한다.
-const REGION_CODES = {
+export const PONANT_REGION_CODES = {
   alaska: ['AMERNORD'], caribbean: ['CARAIBES'], mediterranean: ['EUSUDMED'], 'northern-europe': ['EUNORBAL'],
+  atlantic: ['RIVAGES_ATLANTIQUES', 'ILES_ATLANTIQUE', 'TRANSAT'], arctic: ['ARCTIQUE'],
+  'africa-mideast': ['OCEAN_INDIEN', 'MAGHREB_MO', 'AFRIQUE_AUSTRALE'],
   'south-pacific': ['ILES_PACIFIQUE'], antarctica: ['ANTARCTI'], asia: ['ASIE'], 'australia-nz': ['OCEANIE'],
   'latin-america': ['AMERIQUE_CENTRALE', 'AMERIQUE_SUD'],
-  other: ['RIVAGES_ATLANTIQUES', 'ILES_ATLANTIQUE', 'OCEAN_INDIEN', 'MAGHREB_MO', 'VGEMER', 'AFRIQUE_AUSTRALE', 'ARCTIQUE', 'TRANSAT'],
+  other: ['VGEMER'],
 };
+const REGION_CODES = PONANT_REGION_CODES;
 const LENGTH_CODES = { N1_7: 'less_7_nights', N8_10: '8_to_10_nights', N11_13: '11_to_13_nights', N14_PLUS: 'more_14_nights' };
 
 const isPg = (ship) => String(ship).includes('Paul Gauguin');

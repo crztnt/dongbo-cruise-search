@@ -14,16 +14,23 @@ export const NIGHTS_BUCKETS = [
   { key: 'N14_PLUS', ko: '14박 이상' },
 ];
 
+// 홀랜드·씨번·포낭·폴고갱이 각자 쓰는 지역 구분을 합친 목록(겹치는 지역은 하나).
 export const REGIONS = [
   { key: 'alaska', ko: '알래스카' },
+  { key: 'canada-new-england', ko: '캐나다·뉴잉글랜드' },
   { key: 'caribbean', ko: '카리브해' },
+  { key: 'panama-canal', ko: '파나마 운하' },
   { key: 'mediterranean', ko: '지중해' },
   { key: 'northern-europe', ko: '북유럽' },
-  { key: 'south-pacific', ko: '남태평양·타히티' },
-  { key: 'antarctica', ko: '남극' },
+  { key: 'atlantic', ko: '대서양·횡단' },
+  { key: 'arctic', ko: '북극' },
+  { key: 'africa-mideast', ko: '아프리카·중동·인도양' },
   { key: 'asia', ko: '아시아' },
+  { key: 'south-pacific', ko: '남태평양·타히티' },
   { key: 'australia-nz', ko: '호주·뉴질랜드' },
   { key: 'latin-america', ko: '중남미' },
+  { key: 'antarctica', ko: '남극' },
+  { key: 'world-special', ko: '세계일주·특별 항해' },
   { key: 'other', ko: '기타' },
 ];
 

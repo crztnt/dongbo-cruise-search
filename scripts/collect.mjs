@@ -7,6 +7,7 @@ import { REGIONS, NIGHTS_BUCKETS } from '../src/conditions.js';
 import { LINKOUT_BRANDS } from '../src/adapters/linkout.js';
 import { CARNIVAL, createCarnivalAdapter } from '../src/adapters/carnival.js';
 import { PONANT_SHIPS, PG_SHIP_NAME, createPonantAdapter } from '../src/adapters/ponant.js';
+import { supportedRegionKeys } from '../src/region-support.js';
 import { toKo } from '../src/ko.js';
 import { embarkPorts } from '../src/options.js';
 import { closeBrowser } from '../src/browser.js';
@@ -42,7 +43,7 @@ const manifest = readJson('manifest.json') ?? { brands: {} };
 const embarks = {};
 await Promise.all(BRAND_IDS.map(async (id) => {
   const data = await collectBrand({
-    adapter: ADAPTERS[id](), months, regionKeys: REGIONS.map((r) => r.key), prev: readJson(`${id}.json`), now, pauseMs: 300,
+    adapter: ADAPTERS[id](), months, regionKeys: REGIONS.map((r) => r.key).filter((k) => supportedRegionKeys(id).includes(k)), prev: readJson(`${id}.json`), now, pauseMs: 300,
   });
   fs.writeFileSync(path.join(DIR, `${id}.json`), JSON.stringify(data));
   embarks[id] = embarkPorts(data);
