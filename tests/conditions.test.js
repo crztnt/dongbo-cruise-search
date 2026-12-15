@@ -23,7 +23,7 @@ test('isValidMonth accepts YYYY-MM only', () => {
 
 test('parseQuery converts params into a SearchQuery', () => {
   const q = parseQuery(new URLSearchParams('months=2027-01,2027-02&nights=N8_10&brands=hal,pg'));
-  assert.deepEqual(q, { months: ['2027-01', '2027-02'], region: null, ship: null, brands: ['hal', 'pg'], nights: 'N8_10' });
+  assert.deepEqual(q, { months: ['2027-01', '2027-02'], region: null, ship: null, embark: null, brands: ['hal', 'pg'], nights: 'N8_10' });
 });
 
 test('parseQuery defaults brands to all four', () => {
@@ -43,4 +43,9 @@ test('parseQuery rejects invalid values', () => {
 test('REGIONS have slug keys and Korean labels', () => {
   assert.ok(REGIONS.length >= 5);
   for (const r of REGIONS) { assert.match(r.key, /^[a-z-]+$/); assert.match(r.ko, /[가-힣]/); }
+});
+
+test('parseQuery reads an optional embark port', () => {
+  assert.equal(parseQuery(new URLSearchParams('embark=시드니(호주)')).embark, '시드니(호주)');
+  assert.equal(parseQuery(new URLSearchParams('')).embark, null);
 });

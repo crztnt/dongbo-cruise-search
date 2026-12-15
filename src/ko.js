@@ -1,4 +1,5 @@
 import { REGIONS } from './conditions.js';
+import { embarkCity } from './snapshot.js';
 import EXTRA_PORTS from './ports-ko.json' with { type: 'json' };
 
 // 선박·항구·지역 한글 대응표. 없는 이름은 원문 그대로 보여 준다.
@@ -59,4 +60,27 @@ const TABLES = { ship: SHIPS, port: PORTS, region: Object.fromEntries(REGIONS.ma
  */
 export function toKo(kind, original) {
   return TABLES[kind]?.[original] ?? original;
+}
+
+// 영어 도시명 -> 한글 도시명. 사전의 '도시, 국가' 항목에서 뽑고, 같은 영어 도시가 서로 다른 한글로 연결되면(모호) 쓰지 않는다.
+const CITY_KO = (() => {
+  const map = new Map();
+  const hasLatin = (s) => /[A-Za-z]/.test(s);
+  for (const [en, ko] of Object.entries(PORTS)) {
+    const ec = embarkCity(en);
+    const kc = embarkCity(ko);
+    if (!ec || !kc || !hasLatin(ec) || hasLatin(kc)) continue;
+    map.set(ec, map.has(ec) && map.get(ec) !== kc ? null : kc);
+  }
+  return map;
+})();
+
+/**
+ * 항구명을 한글로. 정확히 일치하는 항목이 없으면 도시 이름만 사전에서 찾아 한글 도시명으로 바꾼다
+ * (예: 'Barcelona (Spain)' -> '바르셀로나'). 찾지 못하면 원문 그대로.
+ */
+export function toKoPortLoose(name) {
+  const exact = toKo('port', name);
+  if (exact !== name) return exact;
+  return CITY_KO.get(embarkCity(name)) ?? name;
 }

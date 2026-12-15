@@ -80,6 +80,22 @@ function refreshShips() {
   select.value = [...select.options].some((o) => o.value === prev) ? prev : '';
 }
 
+// 출발지 목록: 선택한 선사들의 출발지를 합쳐 한글 먼저, 영어 나중 순으로 보여 준다.
+function refreshEmbarks() {
+  const select = $('#embark');
+  const prev = select.value;
+  select.length = 1;
+  const ids = checked('brands');
+  const ports = new Set(options.brands.filter((b) => ids.includes(b.id)).flatMap((b) => b.embarks ?? []));
+  for (const p of [...ports].sort((x, y) => x.localeCompare(y, 'ko'))) {
+    const o = document.createElement('option');
+    o.value = p;
+    o.textContent = p;
+    select.appendChild(o);
+  }
+  select.value = [...select.options].some((o) => o.value === prev) ? prev : '';
+}
+
 async function init() {
   [options, manifest] = await Promise.all([getJson('options'), getJson('manifest')]);
   buildMonths();
@@ -88,8 +104,9 @@ async function init() {
   fillSelect($('#region'), options.regions, 'key', 'ko');
   fillSelect($('#nights'), options.nights, 'key', 'ko');
   for (const b of options.brands) $('#brands').appendChild(chip('brands', b.id, b.label, true));
-  $('#brands').addEventListener('change', refreshShips);
+  $('#brands').addEventListener('change', () => { refreshShips(); refreshEmbarks(); });
   refreshShips();
+  refreshEmbarks();
   $('#search-form').addEventListener('submit', (e) => { e.preventDefault(); startSearch(new FormData(e.target)).catch(() => showMessage('검색 중 문제가 생겼습니다. 새로고침 후 다시 시도해 주세요.')); });
 }
 
@@ -106,7 +123,7 @@ export async function startSearch(formData) {
   showMessage('');
 
   const months = checked('months');
-  const query = { months, region: formData.get('region') || null, nights: formData.get('nights') || null, ship: formData.get('ship') || null, brands };
+  const query = { months, region: formData.get('region') || null, nights: formData.get('nights') || null, ship: formData.get('ship') || null, embark: formData.get('embark') || null, brands };
   const results = $('#results');
   results.replaceChildren();
   const submit = $('#submit');

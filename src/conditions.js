@@ -60,6 +60,7 @@ export function parseQuery(params) {
     months,
     region,
     ship: params.get('ship') || null,
+    embark: params.get('embark') || null,
     brands: brandList.length ? brandList : [...BRANDS],
     nights,
   };

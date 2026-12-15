@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { toKo } from '../src/ko.js';
+import { toKo, toKoPortLoose } from '../src/ko.js';
 import { CARNIVAL } from '../src/adapters/carnival.js';
 import { PONANT_SHIPS, PG_SHIP_NAME } from '../src/adapters/ponant.js';
 
@@ -42,4 +42,15 @@ test('every ship and port in the captured fixtures has a Korean name', () => {
   }
   for (const s of ships) assert.ok(hasHangul(toKo('ship', s)), `ship missing: ${s}`);
   for (const p of ports) assert.ok(hasHangul(toKo('port', p)), `port missing: ${p}`);
+});
+
+test('toKoPortLoose: 사전에 없는 표기여도 같은 도시가 사전에 있으면 한글 도시명으로 바꾼다', () => {
+  assert.equal(toKoPortLoose('Barcelona (Spain)'), '바르셀로나');
+  assert.equal(toKoPortLoose('Dubrovnik (Croatia)'), '두브로브니크');
+});
+
+test('toKoPortLoose: 정확히 일치하는 항목이 있으면 그걸 쓰고, 모르는 이름·이미 한글인 값은 그대로 둔다', () => {
+  assert.equal(toKoPortLoose('Miami, Florida, US'), '마이애미, 플로리다');
+  assert.equal(toKoPortLoose('Nowhereville (Nowhere)'), 'Nowhereville (Nowhere)');
+  assert.equal(toKoPortLoose('시드니(호주)'), '시드니(호주)');
 });

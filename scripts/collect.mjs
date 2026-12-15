@@ -8,6 +8,7 @@ import { LINKOUT_BRANDS } from '../src/adapters/linkout.js';
 import { CARNIVAL, createCarnivalAdapter } from '../src/adapters/carnival.js';
 import { PONANT_SHIPS, PG_SHIP_NAME, createPonantAdapter } from '../src/adapters/ponant.js';
 import { toKo } from '../src/ko.js';
+import { embarkPorts } from '../src/options.js';
 import { closeBrowser } from '../src/browser.js';
 
 const arg = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) ?? `--${k}=${d}`).split('=')[1];
@@ -38,11 +39,13 @@ const months = monthList();
 const now = new Date().toISOString();
 
 const manifest = readJson('manifest.json') ?? { brands: {} };
+const embarks = {};
 await Promise.all(BRAND_IDS.map(async (id) => {
   const data = await collectBrand({
     adapter: ADAPTERS[id](), months, regionKeys: REGIONS.map((r) => r.key), prev: readJson(`${id}.json`), now, pauseMs: 300,
   });
   fs.writeFileSync(path.join(DIR, `${id}.json`), JSON.stringify(data));
+  embarks[id] = embarkPorts(data);
   const list = Object.values(data.months);
   const ok = list.filter((m) => m.ok).length;
   manifest.brands[id] = { generatedAt: now, okMonths: ok, failedMonths: list.length - ok, results: list.reduce((n, m) => n + m.results.length, 0) };
@@ -55,10 +58,10 @@ fs.writeFileSync(path.join(DIR, 'manifest.json'), JSON.stringify(manifest, null,
 fs.writeFileSync(path.join(DIR, 'options.json'), JSON.stringify({
   regions: REGIONS, nights: NIGHTS_BUCKETS,
   brands: [
-    { id: 'hal', label: LABELS.hal, ships: shipList(Object.keys(CARNIVAL.hal.ships)) },
-    { id: 'sbn', label: LABELS.sbn, ships: shipList(Object.keys(CARNIVAL.sbn.ships)) },
-    { id: 'ponant', label: LABELS.ponant, ships: shipList(Object.keys(PONANT_SHIPS)) },
-    { id: 'pg', label: LABELS.pg, ships: shipList([PG_SHIP_NAME]) },
+    { id: 'hal', label: LABELS.hal, ships: shipList(Object.keys(CARNIVAL.hal.ships)), embarks: embarks.hal },
+    { id: 'sbn', label: LABELS.sbn, ships: shipList(Object.keys(CARNIVAL.sbn.ships)), embarks: embarks.sbn },
+    { id: 'ponant', label: LABELS.ponant, ships: shipList(Object.keys(PONANT_SHIPS)), embarks: embarks.ponant },
+    { id: 'pg', label: LABELS.pg, ships: shipList([PG_SHIP_NAME]), embarks: embarks.pg },
   ],
   linkout: LINKOUT_BRANDS.map((id) => ({ id, label: LABELS[id] })),
 }));

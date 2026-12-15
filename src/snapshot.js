@@ -20,11 +20,17 @@ export function mergeResults(list) {
  * @param {any[]} results
  * @param {{ months: string[], region: string|null, nights: string|null, ship: string|null }} query
  */
+/** 출발지 이름에서 도시만 뽑는다('다윈, 호주'·'다윈(호주)' -> '다윈'). 같은 도시의 표기 차이를 하나로 묶는 데 쓴다. */
+export function embarkCity(name) {
+  return String(name ?? '').split(/[,(]/)[0].trim();
+}
+
 export function filterResults(results, query) {
   const out = [];
   for (const r of results) {
     if (query.region && !(r.regions ?? []).includes(query.region)) continue;
     if (!nightsInBucket(r.nights, query.nights)) continue;
+    if (query.embark && embarkCity(r.embark) !== query.embark) continue;
     const departures = r.departures.filter((d) => {
       if (query.months.length && !query.months.some((m) => d.date.startsWith(m))) return false;
       if (query.ship && (d.shipKey ?? r.shipKey) !== query.ship) return false;
