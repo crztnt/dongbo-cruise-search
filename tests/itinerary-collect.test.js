@@ -56,3 +56,23 @@ test('시간 예산이 끝나면 멈추고 남은 개수를 알려 준다', asyn
   assert.equal(out.fetched, 2);
   assert.equal(out.remaining, 1);
 });
+
+test('isFresh 가 false 인 오래된 형식의 캐시는 다시 받는다', async () => {
+  const calls = [];
+  const out = await collectItineraries({
+    brand: 'hal', products: [product('A'), product('B')],
+    cache: { A: { v: 1, stops: [] }, B: { v: 2, stops: [] } },
+    isFresh: (it) => it.v === 2,
+    fetchHtml: async (u) => { calls.push(u); return 'x'; }, parse: () => ({ v: 2, stops: [{}] }),
+  });
+  assert.deepEqual(calls, ['https://example.com/A']);
+  assert.equal(out.cache.A.v, 2);
+});
+
+test('fetchUrl 이 null 이면 받지 않고 실패로 센다', async () => {
+  const out = await collectItineraries({
+    brand: 'hal', products: [product('A')], cache: {}, fetchUrl: () => null,
+    fetchHtml: async () => { throw new Error('should not fetch'); }, parse: () => ok,
+  });
+  assert.equal(out.failed, 1);
+});

@@ -10,10 +10,11 @@ import { parseItinerary } from './itinerary.js';
 export async function collectItineraries({
   brand, products, cache, fetchHtml, parse = (html, id) => parseItinerary(brand, html, id),
   budgetMs = Infinity, now = Date.now, concurrency = 3, pauseMs = 0,
+  isFresh = () => true, fetchUrl = (p) => p.url,
 }) {
   const live = new Set(products.map((p) => p.id));
   const next = Object.fromEntries(Object.entries(cache).filter(([id]) => live.has(id)));
-  const todo = products.filter((p) => !(p.id in next));
+  const todo = products.filter((p) => !(p.id in next) || !isFresh(next[p.id]));
   const deadline = now() + budgetMs;
   let fetched = 0;
   let failed = 0;
@@ -23,7 +24,9 @@ export async function collectItineraries({
     while (idx < todo.length && now() < deadline) {
       const p = todo[idx++];
       try {
-        const data = parse(await fetchHtml(p.url), p.id);
+        const url = fetchUrl(p);
+        if (!url) { failed++; continue; }
+        const data = parse(await fetchHtml(url), p.id);
         if (data) { next[p.id] = data; fetched++; } else failed++;
       } catch {
         failed++;

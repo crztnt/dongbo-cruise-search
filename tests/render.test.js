@@ -86,7 +86,7 @@ import { renderItinerary } from '../public/render.js';
 test('renderItinerary: 기항지는 한글과 영어를 함께 보여 주고 지도는 https 만 쓴다', () => {
   const box = renderItinerary({
     mapUrl: 'https://example.com/map.jpg',
-    stops: [{ day: 1, port: 'Miami, Florida, US', portKo: '마이애미, 플로리다', arrive: null, depart: '17:00', text: 'Hello' }, { day: null, port: 'Cozumel, Mexico' }],
+    stops: [{ offset: 0, port: 'Miami, Florida, US', portKo: '마이애미, 플로리다', arrive: null, depart: '17:00', text: 'Hello' }, { offset: 1, port: 'Cozumel, Mexico' }],
   }, doc);
   assert.equal(box.querySelector('img').getAttribute('src'), 'https://example.com/map.jpg');
   const items = box.querySelectorAll('li');
@@ -99,7 +99,7 @@ test('renderItinerary: 기항지는 한글과 영어를 함께 보여 주고 지
 });
 
 test('renderItinerary: 외부 글은 HTML 로 해석하지 않고 http 지도는 그리지 않는다', () => {
-  const box = renderItinerary({ mapUrl: 'http://example.com/map.jpg', stops: [{ day: 2, port: '<b>x</b>', text: '<img src=x onerror=1>' }] }, doc);
+  const box = renderItinerary({ mapUrl: 'http://example.com/map.jpg', stops: [{ offset: 1, port: '<b>x</b>', text: '<img src=x onerror=1>' }] }, doc);
   assert.equal(box.querySelector('img'), null);
   assert.equal(box.querySelector('b'), null);
   assert.ok(box.textContent.includes('<img src=x onerror=1>'));
@@ -111,7 +111,7 @@ test('renderItinerary: 데이터가 없으면 안내 문구', () => {
 
 test('renderCard: 일정 불러오기 함수가 있으면 펼침 영역을 만들고 처음 펼칠 때 한 번만 부른다', async () => {
   let calls = 0;
-  const card = renderCard(base, doc, { loadItinerary: async () => { calls++; return { mapUrl: null, stops: [{ day: 1, port: 'A' }] }; } });
+  const card = renderCard(base, doc, { loadItinerary: async () => { calls++; return { mapUrl: null, stops: [{ offset: 0, port: 'A' }] }; } });
   const d = card.querySelector('details.itinerary');
   assert.ok(d);
   d.open = true; d.dispatchEvent(new doc.defaultView.Event('toggle'));
@@ -120,4 +120,36 @@ test('renderCard: 일정 불러오기 함수가 있으면 펼침 영역을 만�
   await new Promise((r) => setTimeout(r, 10));
   assert.equal(calls, 1);
   assert.ok(d.textContent.includes('A'));
+});
+
+test('renderItinerary: 출발일을 주면 기항지마다 날짜와 입출항 시각을 보여 준다', () => {
+  const box = renderItinerary({
+    mapUrl: null,
+    stops: [
+      { offset: 0, port: 'Miami', depart: '17:00' },
+      { offset: 1, offsetEnd: 2, port: 'Days at Sea', portKo: '해상 항해' },
+      { offset: 3, port: 'Cozumel', arrive: '08:00', depart: '16:30' },
+    ],
+  }, doc, { startDate: '2027-01-30' });
+  const items = box.querySelectorAll('li');
+  assert.ok(items[0].textContent.includes('1일차'));
+  assert.ok(items[0].textContent.includes('1월 30일'));
+  assert.ok(items[0].textContent.includes('출발 17:00'));
+  assert.ok(items[1].textContent.includes('2~3일차'));
+  assert.ok(items[1].textContent.includes('1월 31일~2월 1일'));
+  assert.ok(items[2].textContent.includes('4일차'));
+  assert.ok(items[2].textContent.includes('2월 2일'));
+  assert.ok(items[2].textContent.includes('도착 08:00'));
+});
+
+test('renderItinerary: 출발일이 여러 개면 고르는 목록을 보여 주고 바꾸면 날짜가 바뀐다', () => {
+  const box = renderItinerary({ mapUrl: null, stops: [{ offset: 0, port: 'A' }, { offset: 2, port: 'B' }] }, doc,
+    { departures: ['2027-01-02', '2027-02-27'] });
+  const sel = box.querySelector('select.itin-dep');
+  assert.ok(sel);
+  assert.equal(sel.options.length, 2);
+  assert.ok(box.querySelectorAll('li')[1].textContent.includes('1월 4일'));
+  sel.value = '2027-02-27';
+  sel.dispatchEvent(new doc.defaultView.Event('change'));
+  assert.ok(box.querySelectorAll('li')[1].textContent.includes('3월 1일'));
 });

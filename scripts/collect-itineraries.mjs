@@ -2,7 +2,7 @@
 // public/data/{brand}.json 의 상품마다 상세 페이지를 한 번만 읽어 public/data/itineraries/{brand}.json 에 저장한다.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { collectItineraries, productsFromData } from '../src/itinerary-collect.js';
-import { localizeItinerary } from '../src/itinerary.js';
+import { localizeItinerary, itineraryFetchUrl, ITINERARY_VERSION } from '../src/itinerary.js';
 
 const arg = (name, def) => process.argv.find((a) => a.startsWith(`--${name}=`))?.split('=')[1] ?? def;
 const brands = arg('brands', 'hal,sbn,ponant,pg').split(',');
@@ -27,6 +27,7 @@ await Promise.all(brands.map(async (brand) => {
   const cache = (await readJson(file, { items: {} })).items;
   const out = await collectItineraries({
     brand, products: productsFromData(data), cache, fetchHtml, budgetMs, concurrency: 3, pauseMs: 200,
+    isFresh: (it) => it?.v === ITINERARY_VERSION, fetchUrl: (p) => itineraryFetchUrl(brand, p.url),
   });
   // 한글 기항지 이름은 저장할 때마다 최신 사전으로 다시 붙인다(원문 port 는 그대로 보존).
   const items = Object.fromEntries(Object.entries(out.cache).map(([id, it]) => [id, localizeItinerary(it)]));

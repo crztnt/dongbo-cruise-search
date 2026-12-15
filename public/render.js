@@ -33,12 +33,39 @@ function officialLink(doc, url, label) {
   return a;
 }
 
-/** 일정표·지도 영역. 기항지는 한글과 영어를 함께 적고, 외부 글은 textContent 로만 넣는다. */
-export function renderItinerary(it, doc = document) {
+/** 'YYYY-MM-DD' 에 n 일을 더한 '월 일' 표기(Date 의 UTC 만 써서 시간대 영향이 없다) */
+function monthDay(ymd, n) {
+  const [y, m, d] = String(ymd).split('-').map(Number);
+  const t = new Date(Date.UTC(y, m - 1, d + n));
+  return `${t.getUTCMonth() + 1}월 ${t.getUTCDate()}일`;
+}
+
+/**
+ * 일정표·지도 영역. 기항지는 한글과 영어를 함께 적고, 외부 글은 textContent 로만 넣는다.
+ * opts.departures: 출발일 목록(여러 개면 고르는 목록을 보여 주고 선택한 날을 기준으로 날짜를 계산한다)
+ * opts.startDate: 날짜 계산 기준 출발일(없으면 departures[0])
+ */
+export function renderItinerary(it, doc = document, opts = {}) {
   const box = el(doc, 'div', 'itin');
   if (!it || !Array.isArray(it.stops) || !it.stops.length) {
     box.appendChild(el(doc, 'p', 'itin-empty', '일정 정보를 가져오지 못했습니다. 공식 사이트에서 확인해 주세요.'));
     return box;
+  }
+  const deps = (opts.departures ?? []).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d));
+  let start = opts.startDate ?? deps[0] ?? null;
+
+  if (deps.length > 1) {
+    const label = el(doc, 'label', 'itin-pick', '출발일 선택 ');
+    const sel = el(doc, 'select', 'itin-dep');
+    for (const d of deps) {
+      const o = el(doc, 'option', '', formatDate(d));
+      o.setAttribute('value', d);
+      sel.appendChild(o);
+    }
+    sel.value = start;
+    sel.addEventListener('change', () => { start = sel.value; draw(); });
+    label.appendChild(sel);
+    box.appendChild(label);
   }
   if (isHttps(it.mapUrl)) {
     const img = el(doc, 'img', 'itin-map');
@@ -49,20 +76,35 @@ export function renderItinerary(it, doc = document) {
     box.appendChild(img);
   }
   const ol = el(doc, 'ol', 'itin-stops');
-  for (const s of it.stops) {
-    const li = el(doc, 'li', 'itin-stop');
-    const head = el(doc, 'div', 'itin-head');
-    if (s.day) head.appendChild(el(doc, 'span', 'itin-day', `${s.day}일차`));
-    head.appendChild(el(doc, 'strong', 'itin-port', s.portKo || s.port));
-    if (s.portKo) head.appendChild(el(doc, 'span', 'itin-port-en', s.port));
-    const times = [s.arrive ? `도착 ${s.arrive}` : '', s.depart ? `출발 ${s.depart}` : ''].filter(Boolean).join(' · ');
-    if (times) head.appendChild(el(doc, 'span', 'itin-time', times));
-    li.appendChild(head);
-    if (s.text) li.appendChild(el(doc, 'p', 'itin-text', s.text));
-    ol.appendChild(li);
-  }
   box.appendChild(ol);
-  box.appendChild(el(doc, 'p', 'card-note', '일정은 공식 사이트 기준이며 변경될 수 있습니다. 설명은 영어 원문입니다.'));
+
+  function draw() {
+    ol.replaceChildren();
+    for (const s of it.stops) {
+      const li = el(doc, 'li', 'itin-stop');
+      const head = el(doc, 'div', 'itin-head');
+      if (Number.isInteger(s.offset)) {
+        const range = Number.isInteger(s.offsetEnd) && s.offsetEnd > s.offset;
+        head.appendChild(el(doc, 'span', 'itin-day', range ? `${s.offset + 1}~${s.offsetEnd + 1}일차` : `${s.offset + 1}일차`));
+        if (start) {
+          const when = range ? `${monthDay(start, s.offset)}~${monthDay(start, s.offsetEnd)}` : monthDay(start, s.offset);
+          head.appendChild(el(doc, 'span', 'itin-date', when));
+        }
+      }
+      head.appendChild(el(doc, 'strong', 'itin-port', s.portKo || s.port));
+      if (s.portKo) head.appendChild(el(doc, 'span', 'itin-port-en', s.port));
+      const times = [s.arrive ? `도착 ${s.arrive}` : '', s.depart ? `출발 ${s.depart}` : ''].filter(Boolean).join(' · ');
+      if (times) head.appendChild(el(doc, 'span', 'itin-time', times));
+      li.appendChild(head);
+      if (s.text) li.appendChild(el(doc, 'p', 'itin-text', s.text));
+      ol.appendChild(li);
+    }
+  }
+  draw();
+  const note = start
+    ? '날짜는 선택한 출발일 기준이며, 입출항 시각은 현지 시간입니다. 일정은 공식 사이트 기준이며 변경될 수 있습니다.'
+    : '일정은 공식 사이트 기준이며 변경될 수 있습니다.';
+  box.appendChild(el(doc, 'p', 'card-note', note + (it.stops.some((x) => x.text) ? ' 설명은 영어 원문입니다.' : '')));
   return box;
 }
 
@@ -98,7 +140,7 @@ export function renderCard(r, doc = document, opts = {}) {
       Promise.resolve()
         .then(() => opts.loadItinerary(r))
         .catch(() => null)
-        .then((it) => body.replaceChildren(renderItinerary(it, doc)));
+        .then((it) => body.replaceChildren(renderItinerary(it, doc, { departures: r.departures.map((d) => d.date) })));
     });
     card.appendChild(details);
   }

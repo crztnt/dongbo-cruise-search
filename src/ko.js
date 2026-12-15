@@ -18,6 +18,7 @@ const SHIPS = {
 };
 
 const SEARCH_PORTS = {
+  'Days at Sea': '해상 항해', 'Days At Sea': '해상 항해', 'Day at Sea': '해상 항해', 'At Sea': '해상 항해',
   'Benoa, Bali (Indonesia)': '베노아, 발리(인도네시아)',
   'Cairns (Australia)': '케언스(호주)',
   'Colón (Panama)': '콜론(파나마)',

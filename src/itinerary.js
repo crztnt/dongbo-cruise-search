@@ -3,6 +3,9 @@ import { toKo } from './ko.js';
 // 상품 상세 페이지에서 지도 이미지와 일정표(기항지)를 읽는다. 순수 함수: HTML 문자열 -> 데이터.
 // 반환: { mapUrl: string|null, stops: [{ day, port, arrive?, depart?, text? }] } 또는 null(읽을 수 없음)
 
+/** 저장 형식 버전. 올리면 수집기가 예전 형식의 캐시를 다시 받는다. */
+export const ITINERARY_VERSION = 2;
+
 const CARNIVAL_MAPS = {
   hal: (id) => `https://www.hollandamerica.com/content/dam/hal/maps/${id}/${id}_tablet_2x.jpg`,
   sbn: (id) => `https://www.seabourn.com/content/dam/sbn/maps/${id}/${id}_tablet_2x.jpg`,
@@ -10,21 +13,34 @@ const CARNIVAL_MAPS = {
 
 const isHttps = (u) => (typeof u === 'string' && /^https:\/\//i.test(u) ? u : null);
 
-function parseCarnival(brand, html, id) {
-  const scripts = [...html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)];
-  for (const m of scripts) {
-    let json;
-    try { json = JSON.parse(m[1]); } catch { continue; }
-    const items = json?.itinerary?.itemListElement;
-    if (!Array.isArray(items) || !items.length) continue;
-    const stops = items
-      .map((e) => ({ day: null, port: String(e?.item?.name ?? '').trim() }))
-      .filter((s) => s.port);
-    if (!stops.length) continue;
-    const mapUrl = /^[A-Za-z0-9]+$/.test(id) ? CARNIVAL_MAPS[brand](id) : null;
-    return { mapUrl, stops };
+const MONTHS = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
+/** 'Jan 02, 2027' -> UTC 자정의 밀리초(해석 실패 시 null) */
+function usDate(text) {
+  const m = /^([A-Z][a-z]{2}) (\d{1,2}), (\d{4})$/.exec(String(text ?? '').trim());
+  return m && m[1] in MONTHS ? Date.UTC(+m[3], MONTHS[m[1]], +m[2]) : null;
+}
+const clockOrNull = (t) => (/^\d{1,2}:\d{2}$/.test(String(t ?? '').trim()) ? String(t).trim().padStart(5, '0') : null);
+
+function parseCarnival(brand, text, id) {
+  let json;
+  try { json = JSON.parse(text); } catch { return null; }
+  const items = json?.itineraryListItems;
+  if (!Array.isArray(items) || !items.length) return null;
+  const base = usDate(items[0]?.itineraryDate?.[0]);
+  if (base === null) return null;
+  const stops = [];
+  for (const it of items) {
+    const port = String(it?.title ?? '').trim();
+    const dates = (it?.itineraryDate ?? []).map(usDate).filter((d) => d !== null);
+    if (!port || !dates.length) continue;
+    const offset = Math.round((dates[0] - base) / 86400000);
+    const end = Math.round((dates[dates.length - 1] - base) / 86400000);
+    const stop = { offset, port, arrive: clockOrNull(it.arrivalTime), depart: clockOrNull(it.departTime) };
+    if (end > offset) stop.offsetEnd = end;
+    stops.push(stop);
   }
-  return null;
+  if (!stops.length) return null;
+  return { v: ITINERARY_VERSION, mapUrl: /^[A-Za-z0-9]+$/.test(id) ? CARNIVAL_MAPS[brand](id) : null, stops };
 }
 
 /** Next.js 페이지에 들어 있는 스트리밍 데이터 조각을 이어 붙인다. */
@@ -77,7 +93,7 @@ function parsePonant(html) {
   const stops = raw.map((s) => {
     const when = s.arrival_date ?? s.departure_date;
     return {
-      day: base !== null && when ? Math.round((dayStart(when) - base) / 86400000) + 1 : null,
+      offset: base !== null && when ? Math.round((dayStart(when) - base) / 86400000) : null,
       port: String(s.port_name ?? '').trim(),
       arrive: clock(s.arrival_date),
       depart: clock(s.departure_date),
@@ -93,7 +109,7 @@ function parsePonant(html) {
     const m = payload.slice(objStart, at).match(/"url":"([^"]+)"/);
     mapUrl = isHttps(m?.[1]);
   }
-  return { mapUrl, stops };
+  return { v: ITINERARY_VERSION, mapUrl, stops };
 }
 
 /** 기항지에 한글 이름(portKo)을 붙인다. 사전에 없으면 붙이지 않고 영어 원문만 쓴다. */
@@ -114,4 +130,13 @@ export function parseItinerary(brand, html, id) {
   if (brand === 'hal' || brand === 'sbn') return parseCarnival(brand, html, id);
   if (brand === 'ponant' || brand === 'pg') return parsePonant(html);
   return null;
+}
+
+/** 일정 데이터를 받을 주소. HAL·SBN 은 일정 JSON, 포낭 계열은 상세 페이지. 모르는 형식이면 null. */
+export function itineraryFetchUrl(brand, url) {
+  if (brand === 'hal' || brand === 'sbn') {
+    const m = /^(https:\/\/[^/]+)\/en\/find-a-cruise\/([a-z0-9]+)\/([a-z0-9]+)\/?$/i.exec(String(url ?? ''));
+    return m ? `${m[1]}/bin/carnival/${brand}/global/en/find-a-cruise/${m[2]}/${m[3]}/itinerarylistview.v2.json` : null;
+  }
+  return url ?? null;
 }
