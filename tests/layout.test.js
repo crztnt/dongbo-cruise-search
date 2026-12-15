@@ -33,3 +33,12 @@ test('왼쪽 패널 안의 선택 항목은 한 줄에 하나씩 쌓는다(넓�
   const wide = css.slice(css.indexOf('@media (min-width:900px)'));
   assert.doesNotMatch(wide.slice(0, wide.indexOf('}\n') + 2), /\.row\s*\{[^}]*repeat\(4/);
 });
+
+test('결과 영역(.content) 안에 초기화 버튼이 있고 처음에는 숨겨져 있다', () => {
+  const bar = doc.querySelector('.content #result-bar');
+  assert.ok(bar, '#result-bar');
+  assert.ok(bar.hidden);
+  const btn = bar.querySelector('button#reset');
+  assert.equal(btn.type, 'button');
+  assert.match(btn.textContent, /초기화/);
+});

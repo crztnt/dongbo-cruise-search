@@ -114,6 +114,23 @@ async function init() {
   form.addEventListener('submit', (e) => { e.preventDefault(); run(); });
   // 검색 결과가 한 번 표시된 뒤에는 조건을 바꾸는 즉시 결과를 다시 보여 준다(검색 버튼 불필요).
   form.addEventListener('change', () => { if (searched) run(); });
+  $('#reset').addEventListener('click', resetAll);
+}
+
+/** 조건을 처음 상태로 되돌리고 결과 화면을 비운다. */
+function resetAll() {
+  runId += 1; // 진행 중이던 검색 결과가 뒤늦게 붙지 않게 한다
+  searched = false;
+  $('#search-form').reset();
+  for (const c of document.querySelectorAll('input[name="months"]')) c.checked = false;
+  for (const c of document.querySelectorAll('input[name="brands"]')) c.checked = true;
+  refreshShips();
+  refreshEmbarks();
+  $('#results').replaceChildren();
+  $('#result-bar').hidden = true;
+  $('#submit').disabled = false;
+  showMessage('');
+  window.scrollTo({ top: 0 });
 }
 
 function showMessage(text) {
@@ -128,6 +145,7 @@ export async function startSearch(formData) {
   if (!brands.length) { showMessage('선사를 하나 이상 선택해 주세요.'); return; }
   showMessage('');
   searched = true;
+  $('#result-bar').hidden = false;
   const myRun = ++runId;
 
   const months = checked('months');
