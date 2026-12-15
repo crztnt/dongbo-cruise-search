@@ -27,7 +27,7 @@ export const CARNIVAL = {
     regions: {
       alaska: ['A'], 'canada-new-england': ['N'], caribbean: ['C'], 'panama-canal': ['T'], mediterranean: ['EM'], 'northern-europe': ['EN'],
       atlantic: ['ET'], arctic: ['ER', 'Y'], 'africa-mideast': ['I'], 'south-pacific': ['P'], antarctica: ['S'], asia: ['O'],
-      'australia-nz': ['P'], 'latin-america': ['S', 'Z'], 'world-special': ['W', 'J', 'X'], other: ['D'],
+      'australia-nz': ['P'], 'latin-america': ['S', 'Z'], expedition: ['D'], 'world-special': ['W', 'J', 'X'],
     },
   },
 };

@@ -30,6 +30,7 @@ export const REGIONS = [
   { key: 'australia-nz', ko: '호주·뉴질랜드' },
   { key: 'latin-america', ko: '중남미' },
   { key: 'antarctica', ko: '남극' },
+  { key: 'expedition', ko: '탐험 항해' },
   { key: 'world-special', ko: '세계일주·특별 항해' },
   { key: 'other', ko: '기타' },
 ];

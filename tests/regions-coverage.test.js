@@ -45,3 +45,9 @@ test('홀랜드·씨번: 기타에 묶여 있던 고유 지역이 각자 코드�
   assert.deepEqual(CARNIVAL.sbn.regions.atlantic, ['ET']);
   assert.deepEqual(CARNIVAL.sbn.regions['africa-mideast'], ['I']);
 });
+
+test('씨번 탐험(Expedition) 항해는 "탐험 항해" 지역으로 따로 조회된다', () => {
+  assert.ok(REGIONS.some((r) => r.key === 'expedition' && r.ko === '탐험 항해'));
+  assert.deepEqual(CARNIVAL.sbn.regions.expedition, ['D']);
+  assert.ok(!(CARNIVAL.sbn.regions.other ?? []).includes('D'), '기타에 중복으로 남기지 않는다');
+});
