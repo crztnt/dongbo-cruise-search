@@ -1,4 +1,5 @@
 import { REGIONS } from './conditions.js';
+import EXTRA_PORTS from './ports-ko.json' with { type: 'json' };
 
 // 선박·항구·지역 한글 대응표. 없는 이름은 원문 그대로 보여 준다.
 const SHIPS = {
@@ -16,7 +17,7 @@ const SHIPS = {
   'Le Jacques Cartier': '르 자크 카르티에', 'Le Ponant': '르 포낭', 'Le Paul Gauguin': '폴 고갱',
 };
 
-const PORTS = {
+const SEARCH_PORTS = {
   'Benoa, Bali (Indonesia)': '베노아, 발리(인도네시아)',
   'Cairns (Australia)': '케언스(호주)',
   'Colón (Panama)': '콜론(파나마)',
@@ -45,6 +46,9 @@ const PORTS = {
   'Ushuaia (Argentina)': '우수아이아(아르헨티나)',
   'Vancouver, B.C., CA': '밴쿠버, 브리티시컬럼비아(캐나다)',
 };
+
+// 검색 결과용으로 손으로 정리한 항구명이 일정표용 대량 사전보다 우선한다.
+const PORTS = { ...EXTRA_PORTS, ...SEARCH_PORTS };
 
 const TABLES = { ship: SHIPS, port: PORTS, region: Object.fromEntries(REGIONS.map((r) => [r.key, r.ko])) };
 

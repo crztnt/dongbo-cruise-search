@@ -12,6 +12,17 @@ const getJson = async (name) => {
   return cache.get(name);
 };
 
+// 일정표·지도는 카드를 펼칠 때 선사별 파일을 한 번만 받아 쓴다. 실패하면 다음에 다시 시도한다.
+const itineraryFiles = new Map();
+async function loadItinerary(r) {
+  const key = `itineraries/${r.brand}`;
+  if (!itineraryFiles.has(key)) {
+    itineraryFiles.set(key, getJson(key).catch((e) => { itineraryFiles.delete(key); cache.delete(key); throw e; }));
+  }
+  const file = await itineraryFiles.get(key);
+  return file.items?.[r.id] ?? null;
+}
+
 function chip(name, value, labelText, checked) {
   const label = document.createElement('label');
   label.className = 'chip';
@@ -133,7 +144,7 @@ function renderBrand(brand, data, query) {
 
   const list = filterResults(mergeResults(usable.flatMap((e) => e.results)), query);
   if (!list.length) frag.appendChild(renderStatus({ brand: brand.id, status: 'empty' }));
-  for (const r of list) frag.appendChild(renderCard(r));
+  for (const r of list) frag.appendChild(renderCard(r, document, { loadItinerary }));
 
   const stale = entries.some((e) => !e.ok);
   const truncated = entries.some((e) => e.truncated);

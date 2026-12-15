@@ -49,3 +49,15 @@ footer { max-width:960px; margin:24px auto; padding:0 16px; color:var(--muted); 
 body.embed { background:transparent; }
 body.embed .top { display:none; }
 body.embed main { padding-top:0; }
+
+/* 일정·지도 펼침 */
+.itinerary { margin-top:10px; border-top:1px solid var(--line); padding-top:8px; }
+.itinerary-toggle { cursor:pointer; color:var(--accent); font-size:.9rem; font-weight:600; }
+.itin-map { display:block; width:100%; max-width:520px; height:auto; margin:10px 0; border:1px solid var(--line); border-radius:8px; }
+.itin-stops { list-style:none; margin:8px 0 0; padding:0; }
+.itin-stop { padding:8px 0; border-bottom:1px dashed var(--line); }
+.itin-head { display:flex; flex-wrap:wrap; gap:4px 10px; align-items:baseline; font-size:.9rem; }
+.itin-day { color:var(--accent); font-weight:700; }
+.itin-port-en { color:var(--muted); font-size:.82rem; }
+.itin-time { color:var(--muted); font-size:.8rem; }
+.itin-text { margin:4px 0 0; color:var(--muted); font-size:.82rem; line-height:1.5; }

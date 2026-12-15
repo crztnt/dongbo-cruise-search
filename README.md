@@ -5,6 +5,7 @@
 ## 구조
 
 - `scripts/collect.mjs`: Playwright 로 선사별·월별(기본 18개월)·지역별 조회 → `public/data/*.json`
+- `scripts/collect-itineraries.mjs`: 상품 상세 페이지에서 지도 이미지·일정표(기항지)를 상품당 한 번만 읽어 `public/data/itineraries/*.json` 에 저장(이미 받은 상품은 건너뜀). 화면에서는 카드의 "일정·지도 보기"로 펼쳐 보며, 기항지는 한글·영어 병기, 설명문은 영어 원문입니다.
 - GitHub Actions(`.github/workflows/site.yml`): 매일 05:00 KST 수집 → 데이터 커밋 → Pages 배포. 코드를 push 하면 수집 없이 배포만 합니다.
 - `public/`: 화면. 브라우저에서 데이터 파일을 읽어 조건에 맞게 거릅니다.
 - 어떤 월 수집이 실패하면 이전 수집분을 유지하고 "일부만 표시" 안내가 뜹니다. 한 번도 성공하지 못한 선사·월은 공식 사이트 링크 카드로 대체됩니다.

@@ -32,6 +32,9 @@ jobs:
         run: |
           npx playwright install --with-deps chromium
           node scripts/collect.mjs
+      - name: Collect itineraries and maps (새 상품만, 최대 60분)
+        if: github.event_name != 'push'
+        run: node scripts/collect-itineraries.mjs --budget-min=60
       - name: Commit collected data
         if: github.event_name != 'push'
         run: |

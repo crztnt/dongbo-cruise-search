@@ -80,3 +80,44 @@ test('renderCard labels a departure that sails on another ship', () => {
   const card = renderCard({ ...base, departures: [{ date: '2028-05-25', price: 100 }, { date: '2028-06-08', price: 200, ship: '르 보레알' }] }, doc);
   assert.ok(card.textContent.includes('르 보레알'));
 });
+
+import { renderItinerary } from '../public/render.js';
+
+test('renderItinerary: 기항지는 한글과 영어를 함께 보여 주고 지도는 https 만 쓴다', () => {
+  const box = renderItinerary({
+    mapUrl: 'https://example.com/map.jpg',
+    stops: [{ day: 1, port: 'Miami, Florida, US', portKo: '마이애미, 플로리다', arrive: null, depart: '17:00', text: 'Hello' }, { day: null, port: 'Cozumel, Mexico' }],
+  }, doc);
+  assert.equal(box.querySelector('img').getAttribute('src'), 'https://example.com/map.jpg');
+  const items = box.querySelectorAll('li');
+  assert.equal(items.length, 2);
+  assert.ok(items[0].textContent.includes('마이애미, 플로리다'));
+  assert.ok(items[0].textContent.includes('Miami, Florida, US'));
+  assert.ok(items[0].textContent.includes('1일차'));
+  assert.ok(items[0].textContent.includes('17:00'));
+  assert.ok(items[1].textContent.includes('Cozumel, Mexico'));
+});
+
+test('renderItinerary: 외부 글은 HTML 로 해석하지 않고 http 지도는 그리지 않는다', () => {
+  const box = renderItinerary({ mapUrl: 'http://example.com/map.jpg', stops: [{ day: 2, port: '<b>x</b>', text: '<img src=x onerror=1>' }] }, doc);
+  assert.equal(box.querySelector('img'), null);
+  assert.equal(box.querySelector('b'), null);
+  assert.ok(box.textContent.includes('<img src=x onerror=1>'));
+});
+
+test('renderItinerary: 데이터가 없으면 안내 문구', () => {
+  assert.ok(renderItinerary(null, doc).textContent.includes('공식 사이트'));
+});
+
+test('renderCard: 일정 불러오기 함수가 있으면 펼침 영역을 만들고 처음 펼칠 때 한 번만 부른다', async () => {
+  let calls = 0;
+  const card = renderCard(base, doc, { loadItinerary: async () => { calls++; return { mapUrl: null, stops: [{ day: 1, port: 'A' }] }; } });
+  const d = card.querySelector('details.itinerary');
+  assert.ok(d);
+  d.open = true; d.dispatchEvent(new doc.defaultView.Event('toggle'));
+  d.open = false; d.dispatchEvent(new doc.defaultView.Event('toggle'));
+  d.open = true; d.dispatchEvent(new doc.defaultView.Event('toggle'));
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(calls, 1);
+  assert.ok(d.textContent.includes('A'));
+});

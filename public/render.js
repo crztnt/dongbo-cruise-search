@@ -33,8 +33,44 @@ function officialLink(doc, url, label) {
   return a;
 }
 
-/** @param {import('../src/types.js').CruiseResult} r */
-export function renderCard(r, doc = document) {
+/** 일정표·지도 영역. 기항지는 한글과 영어를 함께 적고, 외부 글은 textContent 로만 넣는다. */
+export function renderItinerary(it, doc = document) {
+  const box = el(doc, 'div', 'itin');
+  if (!it || !Array.isArray(it.stops) || !it.stops.length) {
+    box.appendChild(el(doc, 'p', 'itin-empty', '일정 정보를 가져오지 못했습니다. 공식 사이트에서 확인해 주세요.'));
+    return box;
+  }
+  if (isHttps(it.mapUrl)) {
+    const img = el(doc, 'img', 'itin-map');
+    img.setAttribute('src', it.mapUrl);
+    img.setAttribute('alt', '항해 지도');
+    img.setAttribute('loading', 'lazy');
+    img.setAttribute('referrerpolicy', 'no-referrer');
+    box.appendChild(img);
+  }
+  const ol = el(doc, 'ol', 'itin-stops');
+  for (const s of it.stops) {
+    const li = el(doc, 'li', 'itin-stop');
+    const head = el(doc, 'div', 'itin-head');
+    if (s.day) head.appendChild(el(doc, 'span', 'itin-day', `${s.day}일차`));
+    head.appendChild(el(doc, 'strong', 'itin-port', s.portKo || s.port));
+    if (s.portKo) head.appendChild(el(doc, 'span', 'itin-port-en', s.port));
+    const times = [s.arrive ? `도착 ${s.arrive}` : '', s.depart ? `출발 ${s.depart}` : ''].filter(Boolean).join(' · ');
+    if (times) head.appendChild(el(doc, 'span', 'itin-time', times));
+    li.appendChild(head);
+    if (s.text) li.appendChild(el(doc, 'p', 'itin-text', s.text));
+    ol.appendChild(li);
+  }
+  box.appendChild(ol);
+  box.appendChild(el(doc, 'p', 'card-note', '일정은 공식 사이트 기준이며 변경될 수 있습니다. 설명은 영어 원문입니다.'));
+  return box;
+}
+
+/**
+ * @param {import('../src/types.js').CruiseResult} r
+ * @param {{loadItinerary?: (r:object)=>Promise<object|null>}} [opts]
+ */
+export function renderCard(r, doc = document, opts = {}) {
   const card = el(doc, 'article', 'card');
   card.appendChild(el(doc, 'h3', 'card-title', r.name));
   card.appendChild(el(doc, 'p', 'card-meta', `${r.ship} · ${r.nights}박`));
@@ -48,6 +84,24 @@ export function renderCard(r, doc = document) {
     list.appendChild(li);
   }
   card.appendChild(list);
+
+  if (opts.loadItinerary) {
+    const details = el(doc, 'details', 'itinerary');
+    details.appendChild(el(doc, 'summary', 'itinerary-toggle', '일정·지도 보기'));
+    const body = el(doc, 'div', 'itinerary-body');
+    details.appendChild(body);
+    let started = false;
+    details.addEventListener('toggle', () => {
+      if (!details.open || started) return;
+      started = true;
+      body.appendChild(el(doc, 'p', 'status-text', '불러오는 중…'));
+      Promise.resolve()
+        .then(() => opts.loadItinerary(r))
+        .catch(() => null)
+        .then((it) => body.replaceChildren(renderItinerary(it, doc)));
+    });
+    card.appendChild(details);
+  }
 
   const note = `요금은 공식 사이트 기준(${r.currency})이며 변동될 수 있습니다.`;
   card.appendChild(el(doc, 'p', 'card-note', note));
