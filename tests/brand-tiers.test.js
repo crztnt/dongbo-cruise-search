@@ -29,3 +29,9 @@ test('선사 카테고리: 분류에 없는 새 선사는 기타 카테고리로
   assert.deepEqual(g.at(-1).brands.map((b) => b.id), ['new']);
   assert.equal(g.flatMap((x) => x.brands).length, 5);
 });
+
+test('선사 카테고리: 화면 색을 정하는 key(premium/luxury/ultra)를 함께 돌려준다', () => {
+  const g = groupBrandsByTier(brands);
+  assert.deepEqual(g.map((x) => x.key), ['premium', 'luxury', 'ultra']);
+  assert.equal(groupBrandsByTier([...brands, { id: 'new', label: '신규' }]).at(-1).key, 'other');
+});

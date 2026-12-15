@@ -153,6 +153,7 @@ async function init() {
   for (const g of groupBrandsByTier(options.brands)) {
     const row = document.createElement('div');
     row.className = 'tier';
+    row.dataset.tier = g.key;
     const title = document.createElement('div');
     title.className = 'tier-title';
     title.textContent = g.label;

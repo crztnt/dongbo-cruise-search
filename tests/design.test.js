@@ -43,3 +43,29 @@ test('라이선스: 글꼴 폴더에 OFL 안내 파일이 있다', () => {
   assert.match(t, /SIL Open Font License/i);
   assert.match(t, /Paperlogy/);
 });
+
+test('선사 카테고리: 카테고리마다 서로 다른 색을 쓰고, 선택된 칩도 그 색으로 칠한다', () => {
+  const colors = ['premium', 'luxury', 'ultra'].map((k) => {
+    const m = new RegExp(`\\.tier\\[data-tier="${k}"\\]\\s*\\{[^}]*--tier:\\s*(#[0-9a-f]{6})`, 'i').exec(css);
+    assert.ok(m, `${k} 색 선언`);
+    return m[1].toLowerCase();
+  });
+  assert.equal(new Set(colors).size, 3, '세 카테고리 색이 모두 달라야 한다');
+  assert.match(css, /\.tier\s+\.chip input:checked \+ span\s*\{[^}]*var\(--tier\)/);
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /dataset\.tier\s*=/);
+});
+
+test('선사 카테고리: 카테고리 제목과 왼쪽 띠로 구역이 눈에 띈다', () => {
+  assert.match(/\.tier\s*\{[^}]*\}/.exec(css)[0], /border-left:\s*4px solid var\(--tier\)/);
+  assert.match(/\.tier-title\s*\{[^}]*\}/.exec(css)[0], /color:\s*var\(--tier\)/);
+});
+
+test('검색 버튼: 칩의 파란색과 다른 어두운 색, 큰 크기, 위쪽 구분선으로 한눈에 구별된다', () => {
+  const rule = /#search-form #submit\s*\{[^}]*\}/.exec(css)?.[0];
+  assert.ok(rule, '#search-form #submit 규칙');
+  assert.match(rule, /background:\s*var\(--ink\)/);
+  assert.match(rule, /min-height:\s*5\d px|min-height:\s*[5-9]\dpx/);
+  assert.match(css, /\.submit-bar\s*\{[^}]*border-top:/);
+  assert.match(html, /<div class="submit-bar">\s*<button type="submit" id="submit">/);
+});
