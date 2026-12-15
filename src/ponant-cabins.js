@@ -43,11 +43,20 @@ export function parseCabinPrices(html) {
  * @param {object} data
  * @param {{fetchHtml:(url:string)=>Promise<string>, concurrency?:number, pauseMs?:number}} o
  */
-export async function enrichPonantPrices(data, { fetchHtml, concurrency = 3, pauseMs = 0 }) {
+export async function enrichPonantPrices(data, { fetchHtml, concurrency = 3, pauseMs = 0, tries = 3, retryDelayMs = 2000 }) {
   const jobs = [];
   for (const m of Object.values(data?.months ?? {})) {
     for (const r of m.results ?? []) {
       for (const d of r.departures ?? []) if (d.url) jobs.push({ r, d });
+    }
+  }
+  // 사이트가 잠깐 거절(429/503)하는 경우가 있어, 간격을 늘려 가며 다시 시도한다.
+  async function fetchWithRetry(url) {
+    for (let n = 1; ; n++) {
+      try { return await fetchHtml(url); } catch (e) {
+        if (n >= tries) throw e;
+        if (retryDelayMs) await new Promise((res) => setTimeout(res, retryDelayMs * n));
+      }
     }
   }
   let updated = 0;
@@ -59,7 +68,7 @@ export async function enrichPonantPrices(data, { fetchHtml, concurrency = 3, pau
     while (idx < jobs.length) {
       const { r, d } = jobs[idx++];
       try {
-        if (!cache.has(d.url)) cache.set(d.url, fetchHtml(d.url).then((h) => parseCabinPrices(h)));
+        if (!cache.has(d.url)) cache.set(d.url, fetchWithRetry(d.url).then((h) => parseCabinPrices(h)));
         const parsed = await cache.get(d.url);
         if (!parsed) { failed++; continue; }
         d.price = parsed.lowestAvailable;

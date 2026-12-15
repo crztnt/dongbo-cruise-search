@@ -68,3 +68,24 @@ test('수집 보강: 주소가 없는 출발일은 건드리지 않는다', asyn
   assert.equal(calls, 0);
   assert.equal(data.months['2027-01'].results[0].departures[0].price, 5000);
 });
+
+test('수집 보강: 일시적으로 실패한 페이지는 다시 시도해서 읽는다(최대 3번)', async () => {
+  const data = dataWith([{ date: '2027-01-05', price: 5000, url: 'https://x/a' }]);
+  let calls = 0;
+  const out = await enrichPonantPrices(data, {
+    retryDelayMs: 0,
+    fetchHtml: async () => { if (++calls < 3) throw new Error('HTTP 429'); return page(cabin('S', 4200)); },
+  });
+  assert.equal(calls, 3);
+  assert.equal(data.months['2027-01'].results[0].departures[0].price, 4200);
+  assert.equal(out.failed, 0);
+});
+
+test('수집 보강: 3번 모두 실패하면 포기하고 기존 요금을 유지한다', async () => {
+  const data = dataWith([{ date: '2027-01-05', price: 5000, url: 'https://x/a' }]);
+  let calls = 0;
+  const out = await enrichPonantPrices(data, { retryDelayMs: 0, fetchHtml: async () => { calls++; throw new Error('HTTP 503'); } });
+  assert.equal(calls, 3);
+  assert.equal(out.failed, 1);
+  assert.equal(data.months['2027-01'].results[0].departures[0].price, 5000);
+});

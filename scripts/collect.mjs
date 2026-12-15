@@ -53,7 +53,7 @@ await Promise.all(BRAND_IDS.map(async (id) => {
   });
   if (id === 'ponant' || id === 'pg') {
     // 출발일마다 상세 페이지를 읽어 '예약 가능한 객실 중 최저 1인 요금'으로 바꾼다(실패하면 목록 기준 1인 요금 유지).
-    const r = await enrichPonantPrices(data, { fetchHtml, concurrency: 4, pauseMs: 150 });
+    const r = await enrichPonantPrices(data, { fetchHtml, concurrency: 3, pauseMs: 400 });
     console.log(`${id}: 객실 요금 ${r.updated}/${r.total} 갱신, 실패 ${r.failed}`);
   }
   fs.writeFileSync(path.join(DIR, `${id}.json`), JSON.stringify(data));
