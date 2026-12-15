@@ -177,7 +177,8 @@ export function renderCard(r, doc = document, opts = {}) {
   depBox.append(depToggle, depPanel);
   card.appendChild(depBox);
 
-  const note = `요금은 공식 사이트 기준(${r.currency})이며 변동될 수 있습니다.`;
+  const lowest = r.brand === 'ponant' || r.brand === 'pg' ? ' 예약 가능한 객실 중 최저 요금입니다.' : '';
+  const note = `요금은 공식 사이트 기준 2인 1실 기준 1인 요금(${r.currency})이며 변동될 수 있습니다.${lowest}`;
   card.appendChild(el(doc, 'p', 'card-note', note));
   const link = officialLink(doc, r.url, '공식 사이트에서 보기');
   if (link) card.appendChild(link);

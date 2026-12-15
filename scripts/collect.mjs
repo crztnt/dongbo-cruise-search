@@ -7,6 +7,7 @@ import { REGIONS, NIGHTS_BUCKETS } from '../src/conditions.js';
 import { LINKOUT_BRANDS } from '../src/adapters/linkout.js';
 import { CARNIVAL, createCarnivalAdapter } from '../src/adapters/carnival.js';
 import { PONANT_SHIPS, PG_SHIP_NAME, createPonantAdapter } from '../src/adapters/ponant.js';
+import { enrichPonantPrices } from '../src/ponant-cabins.js';
 import { supportedRegionKeys } from '../src/region-support.js';
 import { toKo } from '../src/ko.js';
 import { embarkPorts } from '../src/options.js';
@@ -23,6 +24,11 @@ const ADAPTERS = {
   hal: () => createCarnivalAdapter('hal'), sbn: () => createCarnivalAdapter('sbn'),
   ponant: () => createPonantAdapter('ponant'), pg: () => createPonantAdapter('pg'),
 };
+async function fetchHtml(url) {
+  const res = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; DongboCruiseSchedule/1.0)', 'accept-language': 'en' }, signal: AbortSignal.timeout(30_000) });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.text();
+}
 const shipList = (names) => names.map((name) => ({ name, ko: toKo('ship', name) }));
 
 function monthList() {
@@ -45,6 +51,11 @@ await Promise.all(BRAND_IDS.map(async (id) => {
   const data = await collectBrand({
     adapter: ADAPTERS[id](), months, regionKeys: REGIONS.map((r) => r.key).filter((k) => supportedRegionKeys(id).includes(k)), prev: readJson(`${id}.json`), now, pauseMs: 300,
   });
+  if (id === 'ponant' || id === 'pg') {
+    // 출발일마다 상세 페이지를 읽어 '예약 가능한 객실 중 최저 1인 요금'으로 바꾼다(실패하면 목록 기준 1인 요금 유지).
+    const r = await enrichPonantPrices(data, { fetchHtml, concurrency: 4, pauseMs: 150 });
+    console.log(`${id}: 객실 요금 ${r.updated}/${r.total} 갱신, 실패 ${r.failed}`);
+  }
   fs.writeFileSync(path.join(DIR, `${id}.json`), JSON.stringify(data));
   embarks[id] = embarkPorts(data);
   const list = Object.values(data.months);

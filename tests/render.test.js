@@ -253,3 +253,17 @@ test('renderCard: 상세 운항일정 안에는 지도를 다시 넣지 않는�
   assert.equal(card.querySelectorAll('img').length, 1);
   assert.equal(card.querySelector('.itinerary-body img'), null);
 });
+
+test('카드 안내문: 모든 선사 요금은 2인 1실 기준 1인 요금', () => {
+  for (const brand of ['hal', 'sbn', 'ponant', 'pg']) {
+    const t = renderCard({ ...base, brand }, doc).querySelector('.card-note').textContent;
+    assert.match(t, /2인 1실 기준 1인 요금/, brand);
+  }
+});
+
+test('카드 안내문: 포낭·폴고갱은 예약 가능한 객실 중 최저 요금이라고 알려 준다', () => {
+  for (const brand of ['ponant', 'pg']) {
+    assert.match(renderCard({ ...base, brand, currency: 'AUD' }, doc).querySelector('.card-note').textContent, /예약 가능한 객실 중 최저/, brand);
+  }
+  assert.doesNotMatch(renderCard({ ...base, brand: 'hal' }, doc).querySelector('.card-note').textContent, /예약 가능한 객실 중 최저/);
+});

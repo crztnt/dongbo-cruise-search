@@ -29,9 +29,10 @@ const REGION_CODES = PONANT_REGION_CODES;
 const LENGTH_CODES = { N1_7: 'less_7_nights', N8_10: '8_to_10_nights', N11_13: '11_to_13_nights', N14_PLUS: 'more_14_nights' };
 
 const isPg = (ship) => String(ship).includes('Paul Gauguin');
+// 목록의 요금은 2인 객실 기준이라, 화면에는 2인 1실 기준 1인 요금(÷2)으로 보여 준다.
 const toPrice = (v) => {
   const n = typeof v === 'number' ? v : parseFloat(v);
-  return Number.isFinite(n) && n > 0 ? n : null;
+  return Number.isFinite(n) && n > 0 ? n / 2 : null;
 };
 const day = (s) => String(s).slice(0, 10);
 
@@ -51,7 +52,7 @@ export function parsePonantHits(brand, body, query, fetchedAt) {
     const nights = Number(p.duration);
     if (!nightsInBucket(nights, query.nights)) continue;
 
-    const all = [{ date: day(p.dates?.start), price: toPrice(p.price) }];
+    const all = [{ date: day(p.dates?.start), price: toPrice(p.price), url: p.itemUrl ? `${ORIGIN}${p.itemUrl}` : undefined }];
     for (const o of p.otherDates ?? []) {
       const d = o.data ?? {};
       if (!d.departure_date) continue;
@@ -60,7 +61,7 @@ export function parsePonantHits(brand, body, query, fetchedAt) {
       const dShip = d.cruise_name_ship ? String(d.cruise_name_ship).split('_').pop() : p.ship;
       if (brand === 'pg' ? !isPg(dShip) : isPg(dShip)) continue;
       if (query.ship && dShip !== query.ship) continue;
-      all.push({ date: day(d.departure_date), price: toPrice(d.price), ...(dShip !== p.ship ? { ship: dShip } : {}) });
+      all.push({ date: day(d.departure_date), price: toPrice(d.price), url: d.itemUrl ? `${ORIGIN}${d.itemUrl}` : undefined, ...(dShip !== p.ship ? { ship: dShip } : {}) });
     }
     const byDate = new Map();
     for (const d of all) {

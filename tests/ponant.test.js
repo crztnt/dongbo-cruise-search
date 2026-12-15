@@ -36,7 +36,8 @@ test('prices are AUD numbers taken from the sale price', () => {
   assert.equal(first.name, 'Caribbean Flavours');
   assert.equal(first.currency, 'AUD');
   assert.equal(first.departures[0].date, '2026-12-16');
-  assert.equal(first.departures[0].price, 16740);
+  assert.equal(first.departures[0].price, 8370, '목록의 2인 객실가(16,740)를 2인 1실 1인 요금으로 환산');
+  assert.match(first.departures[0].url, /^https:\/\/au\.ponant\.com\/.*eg161226/, '출발일별 상세 주소');
   assert.equal(first.nights, 7);
   assert.equal(first.embark, 'Fort-de-France (Martinique)');
   assert.match(first.url, /^https:\/\/au\.ponant\.com\//);
