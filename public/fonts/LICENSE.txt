@@ -1,0 +1,8 @@
+Paperlogy (페이퍼로지체) v1.000
+Copyright (c) 2024 이주임(피티꾼) / 김도균(페이퍼로지)
+Base fonts: Gmarket Sans (Korean), Montserrat (Latin)
+
+This font is licensed under the SIL Open Font License, Version 1.1.
+Commercial use, modification and redistribution are permitted, except selling the font by itself
+or changing its license. Full text: https://openfontlicense.org/open-font-license-official-text/
+Source: https://freesentation.blog/paperlogyfont  (https://github.com/Freesentation/paperlogy)

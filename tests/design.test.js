@@ -1,0 +1,45 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+const css = fs.readFileSync(new URL('../public/styles.css', import.meta.url), 'utf8');
+const html = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+const fontDir = new URL('../public/fonts/', import.meta.url);
+
+test('디자인: 페이퍼로지체 4가지 굵기를 @font-face 로 선언하고 파일이 실제로 있다', () => {
+  const faces = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map((m) => m[1]);
+  const mine = faces.filter((f) => /font-family:\s*['"]?Paperlogy/.test(f));
+  assert.deepEqual(mine.map((f) => /font-weight:\s*(\d+)/.exec(f)[1]).sort(), ['300', '400', '600', '800']);
+  for (const f of mine) {
+    const file = /url\(['"]?fonts\/([^'")]+)['"]?\)/.exec(f)[1];
+    assert.ok(fs.existsSync(new URL(file, fontDir)), file);
+    assert.match(f, /font-display:\s*swap/, '글꼴이 늦게 와도 글자가 먼저 보이게');
+  }
+});
+
+test('디자인: 본문 글꼴은 페이퍼로지가 우선이고, 없을 때를 대비한 대체 글꼴이 있다', () => {
+  const body = /body\s*\{[^}]*font-family:([^;]+);/.exec(css)[1];
+  assert.match(body.trim(), /^['"]?Paperlogy/);
+  assert.match(body, /sans-serif/);
+});
+
+test('디자인: 포인트 색은 파란색 하나(#2957e2)이고 예전 붉은 갈색은 남아 있지 않다', () => {
+  assert.match(css, /--accent:\s*#2957e2/i);
+  for (const old of ['#a8322d', '#f8e9e7', '#fdf6f5']) assert.ok(!css.toLowerCase().includes(old), old);
+});
+
+test('디자인: 큰 제목 위계 — 페이지 제목과 선사명은 굵은 큰 글자(clamp)', () => {
+  assert.match(/\.top h1\s*\{[^}]*\}/.exec(css)[0], /font-size:\s*clamp\(/);
+  assert.match(/\.top h1\s*\{[^}]*\}/.exec(css)[0], /font-weight:\s*800/);
+  assert.match(/\.brand h2\s*\{[^}]*\}/.exec(css)[0], /font-size:\s*clamp\(/);
+});
+
+test('디자인: 상단에 영문 포인트 문구(eyebrow)가 있다', () => {
+  assert.match(html, /class="eyebrow"[^>]*>\s*DONGBO CRUISE/);
+});
+
+test('라이선스: 글꼴 폴더에 OFL 안내 파일이 있다', () => {
+  const t = fs.readFileSync(new URL('LICENSE.txt', fontDir), 'utf8');
+  assert.match(t, /SIL Open Font License/i);
+  assert.match(t, /Paperlogy/);
+});
