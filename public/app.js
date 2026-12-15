@@ -114,7 +114,7 @@ async function init() {
   form.addEventListener('submit', (e) => { e.preventDefault(); run(); });
   // 검색 결과가 한 번 표시된 뒤에는 조건을 바꾸는 즉시 결과를 다시 보여 준다(검색 버튼 불필요).
   form.addEventListener('change', () => { if (searched) run(); });
-  $('#reset').addEventListener('click', resetAll);
+  $('#reset')?.addEventListener('click', resetAll);
 }
 
 /** 조건을 처음 상태로 되돌리고 결과 화면을 비운다. */
@@ -127,7 +127,7 @@ function resetAll() {
   refreshShips();
   refreshEmbarks();
   $('#results').replaceChildren();
-  $('#result-bar').hidden = true;
+  const bar = $('#result-bar'); if (bar) bar.hidden = true;
   $('#submit').disabled = false;
   showMessage('');
   window.scrollTo({ top: 0 });
@@ -145,7 +145,7 @@ export async function startSearch(formData) {
   if (!brands.length) { showMessage('선사를 하나 이상 선택해 주세요.'); return; }
   showMessage('');
   searched = true;
-  $('#result-bar').hidden = false;
+  const bar = $('#result-bar'); if (bar) bar.hidden = false;
   const myRun = ++runId;
 
   const months = checked('months');

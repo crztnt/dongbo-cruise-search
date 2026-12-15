@@ -139,10 +139,10 @@ test('renderCard: 제목 바로 아래에 일정·지도 박스가 있고, 그 �
   const kids = [...card.children].map((c) => c.className);
   const box = kids.indexOf('itin-box');
   assert.ok(box > kids.indexOf('card-title'), '제목보다 아래');
-  assert.ok(box < kids.indexOf('departures'), '출발일 목록보다 위');
+  assert.ok(box < kids.indexOf('dep-box'), '출발일/요금 박스보다 위');
   assert.equal(card.querySelectorAll('li.departure').length, 2);
   assert.equal(card.querySelector('li.departure button'), null, '출발일 줄은 단순 표시');
-  assert.ok(card.querySelector('.itin-toggle').textContent.includes('일정·지도 보기'));
+  assert.ok(card.querySelector('.itin-toggle').textContent.includes('상세 운항일정 보기'));
 });
 
 test('renderCard: 박스를 누르면 일정·지도가 펼쳐지고 다시 누르면 접히며 일정은 한 번만 불러온다', async () => {
@@ -193,6 +193,63 @@ test('renderCard: 일정을 못 불러오면 안내하고 다시 열면 재시�
 
 test('renderCard: 일정 불러오기 함수가 없으면 박스가 없다', () => {
   const card = renderCard(base, doc);
-  assert.equal(card.querySelector('button'), null);
+  assert.equal(card.querySelector('.itin-toggle'), null);
   assert.equal(card.querySelector('.itin-box'), null);
+  assert.equal(card.querySelector('.card-map'), null);
+});
+
+test('renderCard: 출발일/요금은 접힌 박스로 묶여 있고, 누르면 펼쳐지고 다시 누르면 접힌다', () => {
+  const card = renderCard(base, doc, { loadItinerary: async () => null });
+  const box = card.querySelector('.dep-box');
+  assert.ok(box, '.dep-box');
+  const toggle = box.querySelector('.dep-toggle');
+  const panel = box.querySelector('.dep-body');
+  assert.match(toggle.textContent, /출발일\/요금 확인하기/);
+  assert.match(toggle.textContent, /2/, '출발일 개수를 함께 보여 준다');
+  assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+  assert.equal(panel.hidden, true);
+  assert.equal(panel.querySelectorAll('li.departure').length, 2, '목록은 패널 안에 있다');
+  toggle.click();
+  assert.equal(panel.hidden, false);
+  assert.equal(toggle.getAttribute('aria-expanded'), 'true');
+  assert.ok(box.classList.contains('open'));
+  toggle.click();
+  assert.equal(panel.hidden, true);
+  assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+});
+
+test('renderCard: 일정 불러오기 기능이 없어도 출발일/요금 박스는 나온다', () => {
+  const card = renderCard(base, doc);
+  assert.ok(card.querySelector('.dep-box .dep-toggle'));
+  assert.equal(card.querySelector('.itin-box'), null);
+});
+
+const withMap = (mapUrl) => ({ loadItinerary: async () => ({ mapUrl, stops: [{ offset: 0, port: 'A' }] }) });
+const tick = () => new Promise((r) => setTimeout(r, 10));
+
+test('renderCard: 지도는 누르지 않아도 상품명(제목·정보) 바로 아래에 자동으로 표시된다', async () => {
+  const card = renderCard(base, doc, withMap('https://example.com/map.jpg'));
+  await tick();
+  const kids = [...card.children].map((c) => c.className);
+  assert.ok(kids.indexOf('card-map') > kids.indexOf('card-route'), '경로 정보 아래');
+  assert.ok(kids.indexOf('card-map') < kids.indexOf('itin-box'), '일정 토글 위');
+  const img = card.querySelector('.card-map img');
+  assert.equal(img.getAttribute('src'), 'https://example.com/map.jpg');
+  assert.equal(img.getAttribute('loading'), 'lazy');
+});
+
+test('renderCard: 지도가 없거나 https 가 아니면 지도 영역에 이미지를 넣지 않는다', async () => {
+  for (const url of [null, 'http://example.com/map.jpg']) {
+    const card = renderCard(base, doc, withMap(url));
+    await tick();
+    assert.equal(card.querySelector('.card-map img'), null);
+  }
+});
+
+test('renderCard: 상세 운항일정 안에는 지도를 다시 넣지 않는다(위에 이미 표시)', async () => {
+  const card = renderCard(base, doc, withMap('https://example.com/map.jpg'));
+  card.querySelector('.itin-toggle').click();
+  await tick();
+  assert.equal(card.querySelectorAll('img').length, 1);
+  assert.equal(card.querySelector('.itinerary-body img'), null);
 });

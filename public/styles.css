@@ -83,3 +83,17 @@ body.embed main { padding-top:0; }
 .itin-port-en { color:var(--muted); font-size:.82rem; }
 .itin-time { color:var(--muted); font-size:.8rem; }
 .itin-text { margin:4px 0 0; color:var(--muted); font-size:.82rem; line-height:1.5; }
+
+/* 출발일/요금 박스(접힘) */
+.dep-box { margin:8px 0 4px; border:1px solid var(--line); border-radius:10px; background:#fff; overflow:hidden; }
+.card .dep-toggle { display:flex; align-items:center; justify-content:space-between; width:100%; padding:10px 12px; border:0; border-radius:0; background:var(--bg); color:var(--ink); font:inherit; font-size:.92rem; font-weight:700; text-align:left; cursor:pointer; }
+.card .dep-toggle:hover { background:#f1ece6; }
+.dep-box.open .dep-toggle-caret { transform:rotate(180deg); }
+.dep-body { padding:2px 10px 10px; border-top:1px solid var(--line); }
+.dep-body[hidden] { display:none; }
+.dep-body .departures { margin:8px 0 0; }
+
+/* 상품명 바로 아래 지도 */
+.card-map:empty { display:none; }
+.card-map { margin:8px 0 4px; }
+.card-map .itin-map { margin:0; max-width:100%; }
