@@ -6,6 +6,8 @@ const $ = (sel) => document.querySelector(sel);
 let options = null;
 const cache = new Map();
 let manifest = null;
+let searched = false;
+let runId = 0;
 
 const getJson = async (name) => {
   if (!cache.has(name)) cache.set(name, fetch(`data/${name}.json`).then((r) => { if (!r.ok) throw new Error(name); return r.json(); }));
@@ -107,7 +109,11 @@ async function init() {
   $('#brands').addEventListener('change', () => { refreshShips(); refreshEmbarks(); });
   refreshShips();
   refreshEmbarks();
-  $('#search-form').addEventListener('submit', (e) => { e.preventDefault(); startSearch(new FormData(e.target)).catch(() => showMessage('검색 중 문제가 생겼습니다. 새로고침 후 다시 시도해 주세요.')); });
+  const form = $('#search-form');
+  const run = () => startSearch(new FormData(form)).catch(() => showMessage('검색 중 문제가 생겼습니다. 새로고침 후 다시 시도해 주세요.'));
+  form.addEventListener('submit', (e) => { e.preventDefault(); run(); });
+  // 검색 결과가 한 번 표시된 뒤에는 조건을 바꾸는 즉시 결과를 다시 보여 준다(검색 버튼 불필요).
+  form.addEventListener('change', () => { if (searched) run(); });
 }
 
 function showMessage(text) {
@@ -121,6 +127,8 @@ export async function startSearch(formData) {
   const brands = checked('brands');
   if (!brands.length) { showMessage('선사를 하나 이상 선택해 주세요.'); return; }
   showMessage('');
+  searched = true;
+  const myRun = ++runId;
 
   const months = checked('months');
   const query = { months, region: formData.get('region') || null, nights: formData.get('nights') || null, ship: formData.get('ship') || null, embark: formData.get('embark') || null, brands };
@@ -138,17 +146,21 @@ export async function startSearch(formData) {
     const body = document.createElement('div');
     body.className = 'brand-body';
     section.append(h, body);
+    if (myRun !== runId) return;
     results.appendChild(section);
 
     const isLink = options.linkout.some((l) => l.id === b.id);
     if (isLink) { body.appendChild(renderStatus({ brand: b.id, status: 'linkout', link: linkFor(b.id, query) })); continue; }
     try {
-      body.appendChild(renderBrand(b, await getJson(b.id), query));
+      const frag = renderBrand(b, await getJson(b.id), query);
+      if (myRun !== runId) return;
+      body.appendChild(frag);
     } catch {
+      if (myRun !== runId) return;
       body.appendChild(renderStatus({ brand: b.id, status: 'error', link: linkFor(b.id, query) }));
     }
   }
-  submit.disabled = false;
+  if (myRun === runId) submit.disabled = false;
 }
 
 function renderBrand(brand, data, query) {
