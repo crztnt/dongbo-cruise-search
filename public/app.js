@@ -3,6 +3,7 @@ import { mergeResults, filterResults } from './src/snapshot.js';
 import { linkFor } from './src/adapters/linkout.js';
 import { monthWindow, groupByYear, monthSummary } from './months.js';
 import { groupEmbarks } from './src/embark-regions.js';
+import { groupBrandsByTier } from './brand-tiers.js';
 
 const $ = (sel) => document.querySelector(sel);
 let options = null;
@@ -149,7 +150,18 @@ async function init() {
   if (stamp && manifest.generatedAt) stamp.textContent = `일정 데이터 갱신: ${manifest.generatedAt.replace('T', ' ').slice(0, 16)} (UTC) · 매일 자동 갱신`;
   fillSelect($('#region'), options.regions, 'key', 'ko');
   fillSelect($('#nights'), options.nights, 'key', 'ko');
-  for (const b of options.brands) $('#brands').appendChild(chip('brands', b.id, b.label, true));
+  for (const g of groupBrandsByTier(options.brands)) {
+    const row = document.createElement('div');
+    row.className = 'tier';
+    const title = document.createElement('div');
+    title.className = 'tier-title';
+    title.textContent = g.label;
+    const chips = document.createElement('div');
+    chips.className = 'chips';
+    for (const b of g.brands) chips.appendChild(chip('brands', b.id, b.label, true));
+    row.append(title, chips);
+    $('#brands').appendChild(row);
+  }
   $('#brands').addEventListener('change', () => { refreshShips(); refreshEmbarks(); });
   $('#months').addEventListener('change', refreshMonthSummary);
   $('#month-trigger').addEventListener('click', () => setMonthPanel($('#month-trigger').getAttribute('aria-expanded') !== 'true'));

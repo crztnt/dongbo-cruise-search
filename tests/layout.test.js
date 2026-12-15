@@ -61,3 +61,9 @@ test('좁은 화면(900px 미만)에서만 월 패널을 접고 한 해씩 보�
   const base = css.slice(0, css.indexOf('@media'));
   assert.match(base, /\.month-trigger[^{]*\{[^}]*display:none/, '넓은 화면에서는 트리거를 숨긴다');
 });
+
+test('선사 영역의 제목은 "선사 카테고리"', () => {
+  const legends = [...doc.querySelectorAll('legend')].map((l) => l.textContent.trim());
+  assert.ok(legends.includes('선사 카테고리'), legends.join(','));
+  assert.ok(!legends.includes('선사'));
+});

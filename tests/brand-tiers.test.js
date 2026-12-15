@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { groupBrandsByTier } from '../public/brand-tiers.js';
+
+const brands = [
+  { id: 'hal', label: '홀랜드아메리카라인' },
+  { id: 'sbn', label: '씨번' },
+  { id: 'ponant', label: '포낭' },
+  { id: 'pg', label: '폴고갱크루즈' },
+];
+
+test('선사 카테고리: 프리미엄=홀랜드아메리카, 럭셔리=포낭·폴고갱, 울트라럭셔리=씨번 (이 순서로)', () => {
+  const g = groupBrandsByTier(brands);
+  assert.deepEqual(g.map((x) => x.label), ['프리미엄', '럭셔리', '울트라럭셔리']);
+  assert.deepEqual(g[0].brands.map((b) => b.id), ['hal']);
+  assert.deepEqual(g[1].brands.map((b) => b.id), ['ponant', 'pg']);
+  assert.deepEqual(g[2].brands.map((b) => b.id), ['sbn']);
+});
+
+test('선사 카테고리: 해당 선사가 없는 카테고리는 숨기고, 입력 순서가 달라도 카테고리 안 순서는 정해진 대로', () => {
+  const g = groupBrandsByTier([brands[3], brands[2]]);
+  assert.deepEqual(g.map((x) => x.label), ['럭셔리']);
+  assert.deepEqual(g[0].brands.map((b) => b.id), ['ponant', 'pg']);
+});
+
+test('선사 카테고리: 분류에 없는 새 선사는 기타 카테고리로 맨 끝에 보여 사라지지 않는다', () => {
+  const g = groupBrandsByTier([...brands, { id: 'new', label: '신규' }]);
+  assert.equal(g.at(-1).label, '기타');
+  assert.deepEqual(g.at(-1).brands.map((b) => b.id), ['new']);
+  assert.equal(g.flatMap((x) => x.brands).length, 5);
+});
