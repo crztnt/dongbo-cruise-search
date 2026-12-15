@@ -1,0 +1,12 @@
+<!-- Imweb 관리자 > 페이지 편집 > "코드" 위젯에 붙여 넣으세요.
+     https://YOUR-SERVER.example.com 을 검색 서버의 실제 공개 주소로 바꿔야 합니다. -->
+<iframe id="cruise-search" src="https://YOUR-SERVER.example.com/?embed=1"
+        style="width:100%;border:0;min-height:700px" title="크루즈 일정 검색"></iframe>
+<script>
+  addEventListener('message', function (e) {
+    if (e.origin !== 'https://YOUR-SERVER.example.com') return;
+    if (e.data && e.data.type === 'cruise-search-height') {
+      document.getElementById('cruise-search').style.height = e.data.height + 'px';
+    }
+  });
+</script>

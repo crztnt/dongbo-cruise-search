@@ -1,8 +1,9 @@
-:root { --ink:#17324d; --muted:#5b6b7a; --line:#d8e0e8; --bg:#f4f7fa; --card:#fff; --accent:#0b6bcb; --warn:#b45309; }
+:root { --ink:#1a1a1a; --muted:#6b6b6b; --line:#e2dcd6; --bg:#faf8f5; --card:#fff; --accent:#a8322d; --warn:#b45309; }
 * { box-sizing: border-box; }
-body { margin:0; font-family:-apple-system,'Segoe UI','Malgun Gothic','Apple SD Gothic Neo',sans-serif; color:var(--ink); background:var(--bg); line-height:1.5; }
+body { margin:0; font-family:-apple-system,'Segoe UI','Pretendard','Malgun Gothic','Apple SD Gothic Neo',sans-serif; color:var(--ink); background:var(--bg); line-height:1.5; }
 .top { background:var(--ink); color:#fff; padding:20px 16px; }
-.top h1 { margin:0; font-size:1.35rem; }
+.top { text-align:center; padding:28px 16px; }
+.top h1 { margin:0; font-size:1.5rem; font-family:Georgia,'Times New Roman',serif; font-weight:400; letter-spacing:.02em; }
 .sub { margin:4px 0 0; opacity:.85; font-size:.9rem; }
 main { max-width:960px; margin:0 auto; padding:16px; }
 .panel { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
@@ -43,3 +44,8 @@ footer { max-width:960px; margin:24px auto; padding:0 16px; color:var(--muted); 
   .brand-body { grid-template-columns:repeat(2,1fr); }
   button { width:auto; padding:12px 36px; }
 }
+
+/* 임베드 모드(?embed=1): 사이트 자체 헤더를 쓰므로 상단 제목을 숨기고 배경을 투명하게 */
+body.embed { background:transparent; }
+body.embed .top { display:none; }
+body.embed main { padding-top:0; }
