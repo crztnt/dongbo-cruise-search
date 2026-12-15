@@ -109,19 +109,6 @@ test('renderItinerary: 데이터가 없으면 안내 문구', () => {
   assert.ok(renderItinerary(null, doc).textContent.includes('공식 사이트'));
 });
 
-test('renderCard: 일정 불러오기 함수가 있으면 펼침 영역을 만들고 처음 펼칠 때 한 번만 부른다', async () => {
-  let calls = 0;
-  const card = renderCard(base, doc, { loadItinerary: async () => { calls++; return { mapUrl: null, stops: [{ offset: 0, port: 'A' }] }; } });
-  const d = card.querySelector('details.itinerary');
-  assert.ok(d);
-  d.open = true; d.dispatchEvent(new doc.defaultView.Event('toggle'));
-  d.open = false; d.dispatchEvent(new doc.defaultView.Event('toggle'));
-  d.open = true; d.dispatchEvent(new doc.defaultView.Event('toggle'));
-  await new Promise((r) => setTimeout(r, 10));
-  assert.equal(calls, 1);
-  assert.ok(d.textContent.includes('A'));
-});
-
 test('renderItinerary: 출발일을 주면 기항지마다 날짜와 입출항 시각을 보여 준다', () => {
   const box = renderItinerary({
     mapUrl: null,
@@ -142,14 +129,55 @@ test('renderItinerary: 출발일을 주면 기항지마다 날짜와 입출항 �
   assert.ok(items[2].textContent.includes('도착 08:00'));
 });
 
-test('renderItinerary: 출발일이 여러 개면 고르는 목록을 보여 주고 바꾸면 날짜가 바뀐다', () => {
-  const box = renderItinerary({ mapUrl: null, stops: [{ offset: 0, port: 'A' }, { offset: 2, port: 'B' }] }, doc,
-    { departures: ['2027-01-02', '2027-02-27'] });
-  const sel = box.querySelector('select.itin-dep');
-  assert.ok(sel);
-  assert.equal(sel.options.length, 2);
-  assert.ok(box.querySelectorAll('li')[1].textContent.includes('1월 4일'));
-  sel.value = '2027-02-27';
-  sel.dispatchEvent(new doc.defaultView.Event('change'));
-  assert.ok(box.querySelectorAll('li')[1].textContent.includes('3월 1일'));
+test('renderCard: 출발일 줄을 누르면 그 날짜 기준 일정이 펼쳐지고 다시 누르면 접힌다', async () => {
+  let calls = 0;
+  const loadItinerary = async () => { calls++; return { mapUrl: null, stops: [{ offset: 0, port: 'A' }, { offset: 2, port: 'B' }] }; };
+  const card = renderCard(base, doc, { loadItinerary });
+  const rows = card.querySelectorAll('li.departure');
+  const btn = rows[1].querySelector('button.dep-row');
+  const panel = rows[1].querySelector('.itinerary-body');
+  assert.equal(btn.getAttribute('aria-expanded'), 'false');
+  assert.equal(panel.hidden, true);
+
+  btn.click();
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(btn.getAttribute('aria-expanded'), 'true');
+  assert.equal(panel.hidden, false);
+  assert.ok(panel.textContent.includes('6월 8일'), '두 번째 출발일(2028-06-08) 기준 날짜');
+  assert.ok(panel.textContent.includes('6월 10일'));
+
+  btn.click();
+  assert.equal(btn.getAttribute('aria-expanded'), 'false');
+  assert.equal(panel.hidden, true);
+
+  btn.click();
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(panel.hidden, false);
+  assert.equal(calls, 1, '같은 카드의 일정은 한 번만 불러온다');
+});
+
+test('renderCard: 출발일마다 따로 펼치고, 첫 번째 출발일 기준 날짜는 다르게 나온다', async () => {
+  const card = renderCard(base, doc, { loadItinerary: async () => ({ mapUrl: null, stops: [{ offset: 1, port: 'A' }] }) });
+  const rows = card.querySelectorAll('li.departure');
+  rows[0].querySelector('button').click();
+  rows[1].querySelector('button').click();
+  await new Promise((r) => setTimeout(r, 10));
+  assert.ok(rows[0].querySelector('.itinerary-body').textContent.includes('5월 26일'));
+  assert.ok(rows[1].querySelector('.itinerary-body').textContent.includes('6월 9일'));
+});
+
+test('renderCard: 일정을 못 불러오면 안내하고 다시 누르면 재시도한다', async () => {
+  let n = 0;
+  const card = renderCard(base, doc, { loadItinerary: async () => { n++; if (n === 1) throw new Error('x'); return { mapUrl: null, stops: [{ offset: 0, port: 'A' }] }; } });
+  const btn = card.querySelector('button.dep-row');
+  const panel = card.querySelector('.itinerary-body');
+  btn.click(); await new Promise((r) => setTimeout(r, 10));
+  assert.ok(panel.textContent.includes('가져오지 못했습니다'));
+  btn.click(); btn.click(); await new Promise((r) => setTimeout(r, 10));
+  assert.ok(panel.textContent.includes('A'));
+});
+
+test('renderCard: 일정 불러오기 함수가 없으면 출발일 줄은 단순 표시다', () => {
+  const card = renderCard(base, doc);
+  assert.equal(card.querySelector('button'), null);
 });

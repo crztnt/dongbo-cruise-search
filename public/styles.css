@@ -43,6 +43,7 @@ footer { max-width:960px; margin:24px auto; padding:0 16px; color:var(--muted); 
   .row { grid-template-columns:repeat(3,1fr); }
   .brand-body { grid-template-columns:repeat(2,1fr); }
   button { width:auto; padding:12px 36px; }
+  .departure .dep-row { width:100%; padding:8px; }
 }
 
 /* 임베드 모드(?embed=1): 사이트 자체 헤더를 쓰므로 상단 제목을 숨기고 배경을 투명하게 */
@@ -51,8 +52,15 @@ body.embed .top { display:none; }
 body.embed main { padding-top:0; }
 
 /* 일정·지도 펼침 */
-.itinerary { margin-top:10px; border-top:1px solid var(--line); padding-top:8px; }
-.itinerary-toggle { cursor:pointer; color:var(--accent); font-size:.9rem; font-weight:600; }
+.departure { flex-wrap:wrap; }
+.departure:has(.dep-row) { display:block; padding:0; }
+.departure .dep-row { display:flex; align-items:center; gap:8px; width:100%; padding:8px; border:0; border-radius:6px; background:transparent; color:var(--ink); font:inherit; font-size:.92rem; font-weight:400; text-align:left; cursor:pointer; }
+.dep-row .dep-date { flex:1; }
+.departure .dep-row:hover { background:#f1ece6; }
+.dep-caret { color:var(--accent); font-size:.8rem; white-space:nowrap; }
+.dep-row.open .dep-caret { font-weight:700; }
+.itinerary-body { padding:4px 10px 12px; }
+.itinerary-body[hidden] { display:none; }
 .itin-map { display:block; width:100%; max-width:520px; height:auto; margin:10px 0; border:1px solid var(--line); border-radius:8px; }
 .itin-stops { list-style:none; margin:8px 0 0; padding:0; }
 .itin-stop { padding:8px 0; border-bottom:1px dashed var(--line); }

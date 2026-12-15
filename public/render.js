@@ -42,8 +42,7 @@ function monthDay(ymd, n) {
 
 /**
  * 일정표·지도 영역. 기항지는 한글과 영어를 함께 적고, 외부 글은 textContent 로만 넣는다.
- * opts.departures: 출발일 목록(여러 개면 고르는 목록을 보여 주고 선택한 날을 기준으로 날짜를 계산한다)
- * opts.startDate: 날짜 계산 기준 출발일(없으면 departures[0])
+ * opts.startDate: 날짜 계산 기준 출발일('YYYY-MM-DD'). 없으면 일차만 보여 준다.
  */
 export function renderItinerary(it, doc = document, opts = {}) {
   const box = el(doc, 'div', 'itin');
@@ -51,22 +50,8 @@ export function renderItinerary(it, doc = document, opts = {}) {
     box.appendChild(el(doc, 'p', 'itin-empty', '일정 정보를 가져오지 못했습니다. 공식 사이트에서 확인해 주세요.'));
     return box;
   }
-  const deps = (opts.departures ?? []).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d));
-  let start = opts.startDate ?? deps[0] ?? null;
+  const start = opts.startDate ?? null;
 
-  if (deps.length > 1) {
-    const label = el(doc, 'label', 'itin-pick', '출발일 선택 ');
-    const sel = el(doc, 'select', 'itin-dep');
-    for (const d of deps) {
-      const o = el(doc, 'option', '', formatDate(d));
-      o.setAttribute('value', d);
-      sel.appendChild(o);
-    }
-    sel.value = start;
-    sel.addEventListener('change', () => { start = sel.value; draw(); });
-    label.appendChild(sel);
-    box.appendChild(label);
-  }
   if (isHttps(it.mapUrl)) {
     const img = el(doc, 'img', 'itin-map');
     img.setAttribute('src', it.mapUrl);
@@ -102,7 +87,7 @@ export function renderItinerary(it, doc = document, opts = {}) {
   }
   draw();
   const note = start
-    ? '날짜는 선택한 출발일 기준이며, 입출항 시각은 현지 시간입니다. 일정은 공식 사이트 기준이며 변경될 수 있습니다.'
+    ? '날짜는 이 출발일 기준이며, 입출항 시각은 현지 시간입니다. 일정은 공식 사이트 기준이며 변경될 수 있습니다.'
     : '일정은 공식 사이트 기준이며 변경될 수 있습니다.';
   box.appendChild(el(doc, 'p', 'card-note', note + (it.stops.some((x) => x.text) ? ' 설명은 영어 원문입니다.' : '')));
   return box;
@@ -118,32 +103,51 @@ export function renderCard(r, doc = document, opts = {}) {
   card.appendChild(el(doc, 'p', 'card-meta', `${r.ship} · ${r.nights}박`));
   card.appendChild(el(doc, 'p', 'card-route', `${r.embark} → ${r.disembark}`));
 
+  // 일정·지도는 카드당 한 번만 불러오고(실패하면 다음 클릭에 다시 시도), 출발일 줄마다 그 날짜 기준으로 펼친다.
+  let pending = null;
+  const getItinerary = () => {
+    if (!pending) {
+      pending = Promise.resolve()
+        .then(() => opts.loadItinerary(r))
+        .catch(() => { pending = null; return null; })
+        .then((it) => { if (!it) pending = null; return it; });
+    }
+    return pending;
+  };
+
   const list = el(doc, 'ul', 'departures');
   for (const d of r.departures) {
     const li = el(doc, 'li', d.price === null ? 'departure no-price' : 'departure');
-    li.appendChild(el(doc, 'span', 'dep-date', d.ship ? `${formatDate(d.date)} · ${d.ship}` : formatDate(d.date)));
-    li.appendChild(el(doc, 'span', 'dep-price', formatPrice(d.price, r.currency)));
+    const date = el(doc, 'span', 'dep-date', d.ship ? `${formatDate(d.date)} · ${d.ship}` : formatDate(d.date));
+    const price = el(doc, 'span', 'dep-price', formatPrice(d.price, r.currency));
+    if (!opts.loadItinerary) {
+      li.append(date, price);
+      list.appendChild(li);
+      continue;
+    }
+    const row = el(doc, 'button', 'dep-row');
+    row.setAttribute('type', 'button');
+    row.setAttribute('aria-expanded', 'false');
+    row.append(date, price, el(doc, 'span', 'dep-caret', '일정·지도 ▾'));
+    const panel = el(doc, 'div', 'itinerary-body');
+    panel.hidden = true;
+    let loaded = false;
+    row.addEventListener('click', () => {
+      const open = row.getAttribute('aria-expanded') !== 'true';
+      row.setAttribute('aria-expanded', String(open));
+      panel.hidden = !open;
+      row.classList.toggle('open', open);
+      if (!open || loaded) return;
+      panel.replaceChildren(el(doc, 'p', 'status-text', '불러오는 중…'));
+      getItinerary().then((it) => {
+        loaded = Boolean(it);
+        panel.replaceChildren(renderItinerary(it, doc, { startDate: d.date }));
+      });
+    });
+    li.append(row, panel);
     list.appendChild(li);
   }
   card.appendChild(list);
-
-  if (opts.loadItinerary) {
-    const details = el(doc, 'details', 'itinerary');
-    details.appendChild(el(doc, 'summary', 'itinerary-toggle', '일정·지도 보기'));
-    const body = el(doc, 'div', 'itinerary-body');
-    details.appendChild(body);
-    let started = false;
-    details.addEventListener('toggle', () => {
-      if (!details.open || started) return;
-      started = true;
-      body.appendChild(el(doc, 'p', 'status-text', '불러오는 중…'));
-      Promise.resolve()
-        .then(() => opts.loadItinerary(r))
-        .catch(() => null)
-        .then((it) => body.replaceChildren(renderItinerary(it, doc, { departures: r.departures.map((d) => d.date) })));
-    });
-    card.appendChild(details);
-  }
 
   const note = `요금은 공식 사이트 기준(${r.currency})이며 변동될 수 있습니다.`;
   card.appendChild(el(doc, 'p', 'card-note', note));
