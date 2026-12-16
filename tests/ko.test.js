@@ -54,3 +54,24 @@ test('toKoPortLoose: 정확히 일치하는 항목이 있으면 그걸 쓰고, �
   assert.equal(toKoPortLoose('Nowhereville (Nowhere)'), 'Nowhereville (Nowhere)');
   assert.equal(toKoPortLoose('시드니(호주)'), '시드니(호주)');
 });
+
+test('출발지 목록에 영어로 남던 도시도 원어 발음 기준 한글로 나온다', () => {
+  const cases = {
+    'Greenwich (London), England, United Kingdom': '그리니치(런던), 영국',
+    'St Johns, Newfoundland, Canada': '세인트존스, 뉴펀들랜드(캐나다)',
+    'Las Palmas de Gran Canaria, Canary Islands (Spain)': '라스팔마스데그란카나리아, 카나리아 제도(스페인)',
+    'Vieux Fort (Saint Lucia)': '비외포르(세인트루시아)',
+    'Walvis Bay (Namibia)': '월비스베이(나미비아)',
+    'Longyearbyen, Spitsbergen (Norway)': '롱위에아르뷔엔, 스피츠베르겐(노르웨이)',
+    'Saint Pierre Island, Saint Pierre and Miquelon (France)': '생피에르 섬, 생피에르미클롱(프랑스)',
+    'Phuket (Thailand)': '푸껫(태국)',
+    'La Romana (Dominican Republic)': '라로마나(도미니카 공화국)',
+    'Leixões - Porto (Portugal)': '레이쇠스 - 포르투(포르투갈)',
+  };
+  for (const [en, ko] of Object.entries(cases)) assert.equal(toKoPortLoose(en), ko, en);
+});
+
+test('자주 나오는 기항지(일정표)도 한글 표기가 있다', () => {
+  assert.ok(/[가-힣]/.test(toKo('port', 'RelaxAway Half Moon Cay, Bahamas')));
+  assert.ok(/[가-힣]/.test(toKo('port', 'Grundarfjordur, Iceland')));
+});
