@@ -222,4 +222,8 @@ body.embed .brand-body { grid-template-columns:repeat(auto-fill,minmax(300px,1fr
   .tier, .chip span, #search-form #submit, .card, .panel { background:Canvas !important; box-shadow:none !important; border:1px solid CanvasText !important; }
   .tier .chip input:checked + span { background:Highlight !important; color:HighlightText !important; }
   .tier::before, .card::before { background:CanvasText !important; }
+  .tier-title { color:CanvasText !important; }
+}
+@media (max-width:720px) {
+  .tier[data-tier="ultra"] .chip input:checked + span { box-shadow:inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1px 0 rgba(0,0,0,.28), 0 2px 5px -2px rgba(var(--tier-rgb),.5); }
 }

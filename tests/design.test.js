@@ -195,3 +195,8 @@ test('디자인 점검: 출발 월 선택 상자가 다른 선택 상자와 같�
   assert.match(m, /border-radius:12px/);
   assert.match(css, /\.official-link\s*\{[^}]*min-height:\s*44px/);
 });
+
+test('질감 보정: 좁은 화면에서는 울트라 선택 칩의 그림자를 줄이고, 고대비 모드에서는 등급 제목 색을 시스템 글자색으로 고정한다', () => {
+  assert.match(css, /@media \(max-width:720px\)\s*\{[^@]*\.tier\[data-tier="ultra"\] \.chip input:checked \+ span\s*\{[^}]*0 2px 5px -2px rgba\(var\(--tier-rgb\),\.5\)/);
+  assert.match(css, /@media \(forced-colors:\s*active\)\s*\{[^@]*\.tier-title\s*\{[^}]*color:\s*CanvasText\s*!important/);
+});
