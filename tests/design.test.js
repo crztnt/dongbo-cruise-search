@@ -23,9 +23,9 @@ test('디자인: 본문 글꼴은 페이퍼로지가 우선이고, 없을 때를
   assert.match(body, /sans-serif/);
 });
 
-test('디자인: 포인트 색은 파란색 하나(#2957e2)이고 예전 붉은 갈색은 남아 있지 않다', () => {
-  assert.match(css, /--accent:\s*#2957e2/i);
-  for (const old of ['#a8322d', '#f8e9e7', '#fdf6f5']) assert.ok(!css.toLowerCase().includes(old), old);
+test('디자인: 포인트 색은 깊은 청록 하나(#0d5c5a)이고 예전 파랑·보라·붉은 갈색은 남아 있지 않다', () => {
+  assert.match(css, /--accent:\s*#0d5c5a/i);
+  for (const old of ['#a8322d', '#f8e9e7', '#fdf6f5', '#2957e2', '#7c3aed', '#eef2fe', '#dfe7fd', '#eaf0ff', '#f2ecff', '#f4f6fb']) assert.ok(!css.toLowerCase().includes(old), old);
 });
 
 test('디자인: 큰 제목 위계 — 페이지 제목과 선사명은 굵은 큰 글자(clamp)', () => {
@@ -100,4 +100,35 @@ test('선사 칩은 한 줄로 유지된다(줄바꿈 없음)이고 조회 컬�
   assert.match(polishCss, /\.tier \.chip span\s*\{[^}]*white-space:\s*nowrap/);
   const w = polishCss.match(/\.layout\s*\{[^}]*grid-template-columns:\s*(\d+)px\s+minmax/);
   assert.ok(w && Number(w[1]) >= 330, '조회 컬럼 폭 330px 이상');
+});
+
+// ---- 색상 컨셉: 빈티지 항해도(따뜻한 종이색 + 청록·황동·적갈색), 흔한 파랑·보라 계열 배제 ----
+const hsl = (hex) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min;
+  if (!d) return { h: 0, s: 0, l };
+  const s = d / (1 - Math.abs(2 * l - 1));
+  const h = max === r ? ((g - b) / d + (g < b ? 6 : 0)) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return { h: h * 60, s, l };
+};
+const cssHexes = [...new Set(css.match(/#[0-9a-fA-F]{6}\b/g) ?? [])].map((x) => x.toLowerCase());
+
+test('색상: 파랑·보라 계열(색상각 215~300°, 채도 높음)을 어디에도 쓰지 않는다', () => {
+  const bad = cssHexes.filter((x) => { const c = hsl(x); return c.s > 0.2 && c.h >= 215 && c.h <= 300; });
+  assert.deepEqual(bad, []);
+});
+
+test('색상: 포인트는 청록(색상각 165~195°), 바탕은 따뜻한 종이색(R>G>B)', () => {
+  const accent = hsl(/--accent:\s*(#[0-9a-f]{6})/i.exec(css)[1]);
+  assert.ok(accent.h >= 165 && accent.h <= 195 && accent.s > 0.4, '청록 포인트');
+  const bg = /--bg:\s*#([0-9a-f]{6})/i.exec(css)[1];
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(bg.slice(i, i + 2), 16));
+  assert.ok(r >= g && g > b && r >= 245, '따뜻한 종이색 바탕');
+});
+
+test('색상: 선사 카테고리 세 색은 청록·적갈색(와인)·황동으로 서로 확실히 다르다', () => {
+  const hues = ['premium', 'luxury', 'ultra'].map((k) => hsl(new RegExp(`\\.tier\\[data-tier="${k}"\\]\\s*\\{[^}]*--tier:\\s*(#[0-9a-f]{6})`, 'i').exec(css)[1]).h);
+  assert.ok(hues[0] >= 165 && hues[0] <= 195, '프리미엄=청록');
+  assert.ok(hues[1] >= 335 || hues[1] <= 10, '럭셔리=와인/적갈색');
+  assert.ok(hues[2] >= 30 && hues[2] <= 50, '울트라럭셔리=황동');
 });
