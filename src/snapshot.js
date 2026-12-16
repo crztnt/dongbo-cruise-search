@@ -69,22 +69,27 @@ export function embarkCitiesInRegion(dataList, region) {
 }
 
 /**
- * 선택한 지역·출발지에 해당하는 항차를 운항하는 선박 키 집합. 지역도 출발지도 고르지 않았다면 null = 제한 없음.
+ * 선택한 지역·출발지·출발 월에 해당하는 항차를 운항하는 선박 키 집합. 아무것도 고르지 않았다면 null = 제한 없음.
  * 상품의 shipKey 와 출발일별 shipKey 를 모두 읽는다.
  * @param {object[]} dataList 선사별 수집 데이터
- * @param {{region?: string|null, embarks?: string[]}} sel
+ * @param {{region?: string|null, embarks?: string[], months?: string[]}} sel
  */
-export function shipsForSelection(dataList, { region, embarks } = {}) {
+export function shipsForSelection(dataList, { region, embarks, months } = {}) {
   const want = (embarks ?? []).filter(Boolean);
-  if (!region && !want.length) return null;
+  const wantMonths = (months ?? []).filter(Boolean);
+  if (!region && !want.length && !wantMonths.length) return null;
   const set = new Set();
   for (const data of dataList) {
     for (const m of Object.values(data?.months ?? {})) {
       for (const r of m.results ?? []) {
         if (region && !(r.regions ?? []).includes(region)) continue;
         if (want.length && !want.includes(embarkCity(r.embark))) continue;
-        if (r.shipKey) set.add(r.shipKey);
-        for (const d of r.departures ?? []) if (d.shipKey) set.add(d.shipKey);
+        // 출발일마다 선박을 본다. 고른 월이 있으면 그 달에 출발하는 날짜만 센다.
+        for (const d of r.departures ?? []) {
+          if (wantMonths.length && !wantMonths.some((m) => String(d.date).startsWith(m))) continue;
+          const ship = d.shipKey ?? r.shipKey;
+          if (ship) set.add(ship);
+        }
       }
     }
   }

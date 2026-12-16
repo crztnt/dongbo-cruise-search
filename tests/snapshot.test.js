@@ -120,3 +120,19 @@ test('선박: 조건이 없으면 null(제한 없음), 맞는 항차가 없으�
   assert.equal(shipsForSelection([d], { region: 'arctic', embarks: [] }).size, 0);
   assert.equal(shipsForSelection([null, {}], { region: 'arctic', embarks: [] }).size, 0);
 });
+
+test('선박: 선택한 출발 월에 실제 출발일이 있는 선박만 나온다(지역·출발지와 함께 적용)', () => {
+  const d = shipData(
+    sp('마이애미(미국)', ['caribbean'], 'A', [{ date: '2027-01-05' }, { date: '2027-03-02' }]),
+    sp('마이애미(미국)', ['caribbean'], 'B', [{ date: '2027-02-09' }]),
+    sp('시애틀(미국)', ['alaska'], 'C', [{ date: '2027-01-20' }]),
+    sp('마이애미(미국)', ['caribbean'], undefined, [{ date: '2027-03-15', shipKey: 'D' }, { date: '2027-04-01', shipKey: 'E' }]),
+  );
+  const ships = (sel) => [...shipsForSelection([d], sel)].sort();
+  assert.deepEqual(ships({ months: ['2027-01'] }), ['A', 'C']);
+  assert.deepEqual(ships({ months: ['2027-02', '2027-03'] }), ['A', 'B', 'D']);
+  assert.deepEqual(ships({ months: ['2027-03'], region: 'caribbean', embarks: ['마이애미'] }), ['A', 'D']);
+  assert.deepEqual(ships({ months: ['2027-01'], region: 'alaska' }), ['C']);
+  assert.deepEqual(ships({ months: ['2027-05'] }), []);
+  assert.equal(shipsForSelection([d], { months: [], region: '', embarks: [] }), null);
+});

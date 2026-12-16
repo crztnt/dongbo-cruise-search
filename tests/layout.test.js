@@ -128,3 +128,9 @@ test('선박 목록은 지역·출발지 선택에도 반응한다', () => {
   assert.match(app, /\$\('#embarks'\)\.addEventListener\('change',[^\n]*refreshShips/);
   assert.match(app, /async function refreshEmbarks[\s\S]*?await refreshShips\(\)/, '출발지 갱신 뒤 선박을 갱신한다(지역·선사 변경 포함)');
 });
+
+test('선박 목록은 출발 월 선택에도 반응한다', () => {
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /\$\('#months'\)\.addEventListener\('change',[^\n]*refreshShips/);
+  assert.match(app, /shipsForSelection\([^\n]*months/);
+});

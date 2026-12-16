@@ -115,9 +115,10 @@ async function refreshShips() {
   let allowed = null;
   const region = $('#region').value;
   const embarks = checked('embark');
-  if (region || embarks.length) {
+  const months = checked('months');
+  if (region || embarks.length || months.length) {
     try {
-      allowed = shipsForSelection(await Promise.all(ids.map((id) => getJson(id))), { region, embarks });
+      allowed = shipsForSelection(await Promise.all(ids.map((id) => getJson(id))), { region, embarks, months });
     } catch { /* 데이터를 못 받으면 선사 기준 전체 목록을 보여 준다 */ }
   }
   if (seq !== shipSeq) return; // 그 사이 조건이 또 바뀌었으면 최신 요청만 반영한다
@@ -219,7 +220,7 @@ async function init() {
     embarkReady = refreshShips();
     $('#search-form').dispatchEvent(new Event('change')); // 검색 결과가 있으면 바로 다시 보여 준다
   });
-  $('#months').addEventListener('change', refreshMonthSummary);
+  $('#months').addEventListener('change', () => { refreshMonthSummary(); embarkReady = refreshShips(); });
   $('#month-trigger').addEventListener('click', () => setMonthPanel($('#month-trigger').getAttribute('aria-expanded') !== 'true'));
   $('#month-done').addEventListener('click', () => setMonthPanel(false));
   $('#year-prev').addEventListener('click', () => showYear(shownYear - 1));
