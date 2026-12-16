@@ -94,3 +94,16 @@ test('넓은 화면: 조회 컬럼을 왼쪽 끝으로 붙이고, 결과와의 �
   assert.ok(mainW && Number(mainW[1]) >= 1480, '전체 폭이 1480px 이상');
   assert.match(css, /@media \(min-width:900px\)[\s\S]*?\.brand-body\s*\{[^}]*minmax\((2[0-9]{2}|3[0-9]{2})px/, '카드 열 최소 폭');
 });
+
+test('조회 컬럼은 미색 배경으로 결과 영역과 구분되고, 결과 영역은 더 넓은 폭을 쓴다', () => {
+  const root = css.match(/:root\s*\{([^}]*)\}/)[1];
+  const cream = root.match(/--sidebar-bg:\s*#([0-9a-f]{6})/i);
+  assert.ok(cream, '--sidebar-bg 변수');
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(cream[1].slice(i, i + 2), 16));
+  assert.ok(r > g && g > b && r >= 240 && b >= 220, '밝고 따뜻한 미색(R>G>B)');
+  assert.match(css, /\.panel\s*\{[^}]*background:var\(--sidebar-bg\)/);
+  assert.match(css, /\.submit-bar\s*\{[^}]*background:var\(--sidebar-bg\)/, '고정 검색 막대도 같은 배경');
+  assert.match(css, /@media \(min-width:900px\)[\s\S]*?\.sidebar\s*\{[^}]*border:1px solid/, '가장자리 선');
+  const mainW = css.match(/\nmain\s*\{[^}]*max-width:(\d+)px/);
+  assert.ok(mainW && Number(mainW[1]) >= 1800, '전체 폭 1800px 이상');
+});
