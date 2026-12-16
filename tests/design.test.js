@@ -23,9 +23,9 @@ test('디자인: 본문 글꼴은 페이퍼로지가 우선이고, 없을 때를
   assert.match(body, /sans-serif/);
 });
 
-test('디자인: 포인트 색은 깊은 청록 하나(#0d5c5a)이고 예전 파랑·보라·붉은 갈색은 남아 있지 않다', () => {
-  assert.match(css, /--accent:\s*#0d5c5a/i);
-  for (const old of ['#a8322d', '#f8e9e7', '#fdf6f5', '#2957e2', '#7c3aed', '#eef2fe', '#dfe7fd', '#eaf0ff', '#f2ecff', '#f4f6fb']) assert.ok(!css.toLowerCase().includes(old), old);
+test('디자인: 포인트 색은 차분한 슬레이트 청록 하나(#23424a)이고 예전 파랑·보라·붉은 갈색은 남아 있지 않다', () => {
+  assert.match(css, /--accent:\s*#23424a/i);
+  for (const old of ['#a8322d', '#f8e9e7', '#fdf6f5', '#2957e2', '#7c3aed', '#eef2fe', '#dfe7fd', '#eaf0ff', '#f2ecff', '#f4f6fb', '#0d5c5a', '#fbf6ea', '#f1e8d3', '#fdfaf3']) assert.ok(!css.toLowerCase().includes(old), old);
 });
 
 test('디자인: 큰 제목 위계 — 페이지 제목과 선사명은 굵은 큰 글자(clamp)', () => {
@@ -102,7 +102,7 @@ test('선사 칩은 한 줄로 유지된다(줄바꿈 없음)이고 조회 컬�
   assert.ok(w && Number(w[1]) >= 330, '조회 컬럼 폭 330px 이상');
 });
 
-// ---- 색상 컨셉: 빈티지 항해도(따뜻한 종이색 + 청록·황동·적갈색), 흔한 파랑·보라 계열 배제 ----
+// ---- 색상 컨셉: 도시적인 모노톤(차가운 회백색 + 먹색·슬레이트 청록), 노란 기운과 흔한 파랑·보라 배제 ----
 const hsl = (hex) => {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
   const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min;
@@ -118,17 +118,24 @@ test('색상: 파랑·보라 계열(색상각 215~300°, 채도 높음)을 어�
   assert.deepEqual(bad, []);
 });
 
-test('색상: 포인트는 청록(색상각 165~195°), 바탕은 따뜻한 종이색(R>G>B)', () => {
-  const accent = hsl(/--accent:\s*(#[0-9a-f]{6})/i.exec(css)[1]);
-  assert.ok(accent.h >= 165 && accent.h <= 195 && accent.s > 0.4, '청록 포인트');
-  const bg = /--bg:\s*#([0-9a-f]{6})/i.exec(css)[1];
-  const [r, g, b] = [0, 2, 4].map((i) => parseInt(bg.slice(i, i + 2), 16));
-  assert.ok(r >= g && g > b && r >= 245, '따뜻한 종이색 바탕');
+test('색상: 노란·황토 기운(색상각 30~75°, 채도 0.2 이상)이 어디에도 없다', () => {
+  const bad = cssHexes.filter((x) => { const c = hsl(x); return c.s >= 0.2 && c.h >= 30 && c.h <= 75; });
+  assert.deepEqual(bad, []);
 });
 
-test('색상: 선사 카테고리 세 색은 청록·적갈색(와인)·황동으로 서로 확실히 다르다', () => {
-  const hues = ['premium', 'luxury', 'ultra'].map((k) => hsl(new RegExp(`\\.tier\\[data-tier="${k}"\\]\\s*\\{[^}]*--tier:\\s*(#[0-9a-f]{6})`, 'i').exec(css)[1]).h);
-  assert.ok(hues[0] >= 165 && hues[0] <= 195, '프리미엄=청록');
-  assert.ok(hues[1] >= 335 || hues[1] <= 10, '럭셔리=와인/적갈색');
-  assert.ok(hues[2] >= 30 && hues[2] <= 50, '울트라럭셔리=황동');
+test('색상: 포인트는 슬레이트 청록(색상각 165~200°), 바탕은 차가운 회백색(채도 낮음)', () => {
+  const accent = hsl(/--accent:\s*(#[0-9a-f]{6})/i.exec(css)[1]);
+  assert.ok(accent.h >= 165 && accent.h <= 200 && accent.s > 0.2 && accent.l < 0.35, '어두운 슬레이트 청록 포인트');
+  for (const v of ['--bg', '--sidebar-bg', '--surface']) {
+    const hex = new RegExp(v + ':\\s*#([0-9a-f]{6})', 'i').exec(css)[1];
+    const ch = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    assert.ok(Math.min(...ch) >= 0xe8 && Math.max(...ch) - Math.min(...ch) <= 14, v + ' 은 밝고 무채색에 가깝다');
+  }
+});
+
+test('색상: 선사 카테고리 세 색은 슬레이트 청록·와인·그래파이트로 서로 확실히 다르다', () => {
+  const cols = ['premium', 'luxury', 'ultra'].map((k) => hsl(new RegExp(`\\.tier\\[data-tier="${k}"\\]\\s*\\{[^}]*--tier:\\s*(#[0-9a-f]{6})`, 'i').exec(css)[1]));
+  assert.ok(cols[0].h >= 165 && cols[0].h <= 200, '프리미엄=슬레이트 청록');
+  assert.ok(cols[1].h >= 335 || cols[1].h <= 10, '럭셔리=와인');
+  assert.ok(cols[2].s < 0.15 && cols[2].l < 0.3, '울트라럭셔리=그래파이트');
 });

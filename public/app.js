@@ -6,6 +6,7 @@ import { groupEmbarks } from './src/embark-regions.js';
 import { embarkCitiesInRegion, shipsForSelection } from './src/snapshot.js';
 import { groupBrandsByTier } from './brand-tiers.js';
 import { selectionSummary } from './summary.js';
+import { enhanceSelect } from './dropdown.js';
 import { regionsForBrands } from './brand-options.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -197,6 +198,7 @@ async function init() {
   const stamp = $('#updated');
   if (stamp && manifest.generatedAt) stamp.textContent = `일정 데이터 갱신: ${formatStamp(manifest.generatedAt)} (UTC) · 매일 자동 갱신`;
   fillSelect($('#nights'), options.nights, 'key', 'ko');
+  enhanceSelect($('#region')); enhanceSelect($('#nights')); enhanceSelect($('#ship')); // 모양 있는 드롭다운으로 교체(값은 원래 select 가 가진다)
   for (const g of groupBrandsByTier(options.brands)) {
     const row = document.createElement('div');
     row.className = 'tier';

@@ -100,7 +100,7 @@ test('조회 컬럼은 미색 배경으로 결과 영역과 구분되고, 결과
   const cream = root.match(/--sidebar-bg:\s*#([0-9a-f]{6})/i);
   assert.ok(cream, '--sidebar-bg 변수');
   const [r, g, b] = [0, 2, 4].map((i) => parseInt(cream[1].slice(i, i + 2), 16));
-  assert.ok(r > g && g > b && r >= 236, '따뜻한 모래색(R>G>B)');
+  assert.ok(r >= 240 && Math.max(r, g, b) - Math.min(r, g, b) <= 12, '밝고 차가운 회백색');
   assert.match(css, /\.panel\s*\{[^}]*background:var\(--sidebar-bg\)/);
   assert.match(css, /\.submit-bar\s*\{[^}]*background:var\(--sidebar-bg\)/, '고정 검색 막대도 같은 배경');
   assert.match(css, /@media \(min-width:900px\)[\s\S]*?\.sidebar\s*\{[^}]*border:1px solid/, '가장자리 선');
@@ -164,4 +164,12 @@ test('임베드 모드: 좌우 여백·간격·조회 컬럼 폭을 줄여 결�
   assert.match(block('body\\.embed main'), /padding-left:\s*0[^;]*;[^}]*padding-right:\s*0/);
   assert.match(css, /@media \(min-width:900px\)\s*\{[\s\S]*?body\.embed \.layout\s*\{[^}]*grid-template-columns:\s*300px minmax\(0,1fr\)[^}]*gap:\s*24px/);
   assert.match(block('body\\.embed \\.brand-body'), /minmax\(300px,1fr\)/);
+});
+
+test('선택 상자(지역·박수·선박)는 직접 만든 드롭다운으로 바뀌고, 폼 초기화 때도 따라간다', () => {
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /import \{ enhanceSelect \} from '\.\/dropdown\.js'/);
+  for (const id of ['region', 'nights', 'ship']) assert.match(app, new RegExp(`enhanceSelect\\(\\$\\('#${id}'\\)\\)`));
+  assert.match(fs.readFileSync(new URL('../public/dropdown.js', import.meta.url), 'utf8'), /addEventListener\('reset'[\s\S]*?sync/);
+  for (const k of ['dd-trigger', 'dd-menu', 'dd-group', 'dd-opt', 'dd-native']) assert.ok(css.includes(`.${k}`), k);
 });
