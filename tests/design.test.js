@@ -139,3 +139,21 @@ test('색상: 선사 카테고리 세 색은 슬레이트 청록·와인·그래
   assert.ok(cols[1].h >= 335 || cols[1].h <= 10, '럭셔리=와인');
   assert.ok(cols[2].s < 0.15 && cols[2].l < 0.3, '울트라럭셔리=그래파이트');
 });
+
+test('디자인 점검: 접근성 기본기(포커스 링, 움직임 줄이기, 보조 글자색 대비, 큰 목록 렌더 비용)', () => {
+  assert.match(css, /button:focus-visible\s*\{[^}]*outline/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+  assert.match(css, /\.card\s*\{[^}]*content-visibility:\s*auto/);
+  const muted = /--muted:\s*(#[0-9a-f]{6})/i.exec(css)[1];
+  const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+  assert.ok(ratio(muted, '#f1f2f4') >= 4.5, `muted on page bg ${ratio(muted, '#f1f2f4')}`);
+  assert.ok(ratio(muted, '#eceef1') >= 4.5, 'muted on surface');
+});
+
+test('디자인 점검: 출발 월 선택 상자가 다른 선택 상자와 같은 모양(반경 12px, --edge 테두리)', () => {
+  const m = /\.month-trigger\s*\{[^}]*\}/.exec(css.split('@media (max-width:899px)')[1])[0];
+  assert.match(m, /border:1\.5px solid var\(--edge\)/);
+  assert.match(m, /border-radius:12px/);
+  assert.match(css, /\.official-link\s*\{[^}]*min-height:\s*44px/);
+});
