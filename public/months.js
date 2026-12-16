@@ -27,6 +27,6 @@ export function monthSummary(values) {
   if (!values.length) return '전체';
   const sorted = [...values].sort();
   const [y, m] = sorted[0].split('-').map(Number);
-  const first = `${y}년 ${m}월`;
+  const first = `${y}.${String(m).padStart(2, '0')}`;
   return sorted.length === 1 ? first : `${first} 외 ${sorted.length - 1}개`;
 }

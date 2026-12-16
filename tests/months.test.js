@@ -24,6 +24,6 @@ test('groupByYear: 연도별 12칸 달력으로 묶고, 범위 밖의 달은 nul
 
 test('monthSummary: 선택이 없으면 전체, 하나면 그 달, 여럿이면 가장 이른 달 외 N개', () => {
   assert.equal(monthSummary([]), '전체');
-  assert.equal(monthSummary(['2027-03']), '2027년 3월');
-  assert.equal(monthSummary(['2027-05', '2027-03', '2028-01']), '2027년 3월 외 2개');
+  assert.equal(monthSummary(['2027-03']), '2027.03');
+  assert.equal(monthSummary(['2027-05', '2027-03', '2028-01']), '2027.03 외 2개');
 });

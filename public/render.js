@@ -9,10 +9,26 @@ export function formatPrice(price, currency) {
   return currency === 'AUD' ? `AU$${n}` : `$${n}`;
 }
 
-/** 'YYYY-MM-DD' -> '2028년 5월 25일' (Date 객체를 쓰지 않아 시간대 영향이 없다) */
+const pad2 = (n) => String(n).padStart(2, '0');
+const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
+
+/** 'YYYY-MM-DD' -> '2028.05.25' (문자열만 다뤄 시간대 영향이 없다) */
 export function formatDate(ymd) {
   const [y, m, d] = String(ymd).split('-').map(Number);
-  return `${y}년 ${m}월 ${d}일`;
+  return `${y}.${pad2(m)}.${pad2(d)}`;
+}
+
+/** 'YYYY-MM-DD' -> '2028.05.25 (목)' — 출항일 옆에 요일을 붙인다(UTC 기준 계산이라 시간대 영향이 없다) */
+export function formatDateWithDay(ymd) {
+  const [y, m, d] = String(ymd).split('-').map(Number);
+  return `${formatDate(ymd)} (${DAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]})`;
+}
+
+/** ISO 시각 -> '2026.12.15 07:54' (비어 있으면 빈 문자열) */
+export function formatStamp(iso) {
+  if (!iso) return '';
+  const [date, time = ''] = String(iso).split('T');
+  return `${formatDate(date)} ${time.slice(0, 5)}`.trim();
 }
 
 const isHttps = (u) => typeof u === 'string' && /^https:\/\//i.test(u);
@@ -33,11 +49,11 @@ function officialLink(doc, url, label) {
   return a;
 }
 
-/** 'YYYY-MM-DD' 에 n 일을 더한 '월 일' 표기(Date 의 UTC 만 써서 시간대 영향이 없다) */
+/** 'YYYY-MM-DD' 에 n 일을 더한 'YYYY.MM.DD' 표기(Date 의 UTC 만 써서 시간대 영향이 없다) */
 function monthDay(ymd, n) {
   const [y, m, d] = String(ymd).split('-').map(Number);
   const t = new Date(Date.UTC(y, m - 1, d + n));
-  return `${t.getUTCMonth() + 1}월 ${t.getUTCDate()}일`;
+  return `${t.getUTCFullYear()}.${pad2(t.getUTCMonth() + 1)}.${pad2(t.getUTCDate())}`;
 }
 
 /** 항해 지도 이미지(https 주소만). 없으면 null. */
@@ -155,7 +171,7 @@ export function renderCard(r, doc = document, opts = {}) {
   const list = el(doc, 'ul', 'departures');
   for (const d of r.departures) {
     const li = el(doc, 'li', d.price === null ? 'departure no-price' : 'departure');
-    li.appendChild(el(doc, 'span', 'dep-date', d.ship ? `${formatDate(d.date)} · ${d.ship}` : formatDate(d.date)));
+    li.appendChild(el(doc, 'span', 'dep-date', d.ship ? `${formatDateWithDay(d.date)} · ${d.ship}` : formatDateWithDay(d.date)));
     li.appendChild(el(doc, 'span', 'dep-price', formatPrice(d.price, r.currency)));
     list.appendChild(li);
   }
@@ -182,7 +198,7 @@ export function renderCard(r, doc = document, opts = {}) {
   card.appendChild(el(doc, 'p', 'card-note', note));
   const link = officialLink(doc, r.url, '공식 사이트에서 보기');
   if (link) card.appendChild(link);
-  const when = r.fetchedAt ? `조회 시각 ${r.fetchedAt.replace('T', ' ').slice(0, 16)} (UTC)` : '';
+  const when = r.fetchedAt ? `조회 시각 ${formatStamp(r.fetchedAt)} (UTC)` : '';
   if (when) card.appendChild(el(doc, 'p', 'card-time', when));
   return card;
 }

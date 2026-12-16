@@ -17,8 +17,8 @@ test('formatPrice shows currency-specific symbols', () => {
 });
 
 test('formatDate prints Korean dates without timezone shifts', () => {
-  assert.equal(formatDate('2028-05-25'), '2028년 5월 25일');
-  assert.equal(formatDate('2027-01-01'), '2027년 1월 1일');
+  assert.equal(formatDate('2028-05-25'), '2028.05.25');
+  assert.equal(formatDate('2027-01-01'), '2027.01.01');
 });
 
 test('renderCard escapes hostile text from other sites', () => {
@@ -32,7 +32,7 @@ test('renderCard shows a price for each departure and a note when missing', () =
   const card = renderCard(base, doc);
   const text = card.textContent;
   assert.ok(text.includes('$2,864'));
-  assert.ok(text.includes('2028년 5월 25일'));
+  assert.ok(text.includes('2028.05.25'));
   assert.ok(text.includes('요금 확인 필요'));
   assert.ok(text.includes('10박'));
   assert.ok(text.includes('유로담'));
@@ -120,12 +120,12 @@ test('renderItinerary: 출발일을 주면 기항지마다 날짜와 입출항 �
   }, doc, { startDate: '2027-01-30' });
   const items = box.querySelectorAll('li');
   assert.ok(items[0].textContent.includes('1일차'));
-  assert.ok(items[0].textContent.includes('1월 30일'));
+  assert.ok(items[0].textContent.includes('2027.01.30'));
   assert.ok(items[0].textContent.includes('출발 17:00'));
   assert.ok(items[1].textContent.includes('2~3일차'));
-  assert.ok(items[1].textContent.includes('1월 31일~2월 1일'));
+  assert.ok(items[1].textContent.includes('2027.01.31~2027.02.01'));
   assert.ok(items[2].textContent.includes('4일차'));
-  assert.ok(items[2].textContent.includes('2월 2일'));
+  assert.ok(items[2].textContent.includes('2027.02.02'));
   assert.ok(items[2].textContent.includes('도착 08:00'));
 });
 
@@ -177,7 +177,7 @@ test('renderCard: 출발일이 하나뿐인 카드는 그 출발일 기준 날�
   card.querySelector('button.itin-toggle').click();
   await new Promise((r) => setTimeout(r, 10));
   const dates = [...card.querySelectorAll('.itin-date')].map((e) => e.textContent);
-  assert.deepEqual(dates, ['5월 25일', '5월 27일']);
+  assert.deepEqual(dates, ['2028.05.25', '2028.05.27']);
 });
 
 test('renderCard: 일정을 못 불러오면 안내하고 다시 열면 재시도한다', async () => {
@@ -266,4 +266,35 @@ test('카드 안내문: 포낭·폴고갱은 예약 가능한 객실 중 최저 
     assert.match(renderCard({ ...base, brand, currency: 'AUD' }, doc).querySelector('.card-note').textContent, /예약 가능한 객실 중 최저/, brand);
   }
   assert.doesNotMatch(renderCard({ ...base, brand: 'hal' }, doc).querySelector('.card-note').textContent, /예약 가능한 객실 중 최저/);
+});
+
+import { formatStamp } from '../public/render.js';
+
+test('formatStamp: ISO 시각을 YYYY.MM.DD HH:MM 으로 줄여 보여 준다', () => {
+  assert.equal(formatStamp('2026-12-15T07:54:42.728Z'), '2026.12.15 07:54');
+  assert.equal(formatStamp(''), '');
+  assert.equal(formatStamp(undefined), '');
+});
+
+test('renderCard: 조회 시각도 YYYY.MM.DD 형식이다', () => {
+  const card = renderCard({ ...base, fetchedAt: '2026-12-15T07:54:42.728Z' }, doc);
+  assert.equal(card.querySelector('.card-time').textContent, '조회 시각 2026.12.15 07:54 (UTC)');
+});
+
+import { formatDateWithDay } from '../public/render.js';
+
+test('formatDateWithDay: 날짜 옆에 요일(일·월·화·수·목·금·토)을 붙인다', () => {
+  assert.equal(formatDateWithDay('2028-05-25'), '2028.05.25 (목)');
+  assert.equal(formatDateWithDay('2027-01-01'), '2027.01.01 (금)');
+  assert.equal(formatDateWithDay('2027-05-08'), '2027.05.08 (토)');
+  assert.equal(formatDateWithDay('2027-05-09'), '2027.05.09 (일)');
+  assert.equal(formatDateWithDay('2027-05-10'), '2027.05.10 (월)');
+  assert.equal(formatDateWithDay('2024-02-29'), '2024.02.29 (목)');
+});
+
+test('renderCard: 출발일 줄에 요일이 함께 나오고 선박명도 유지된다', () => {
+  const card = renderCard({ ...base, departures: [{ date: '2027-05-08', price: 1000, ship: '코닝스담' }, { date: '2027-05-15', price: 1200 }] }, doc);
+  const dates = [...card.querySelectorAll('.dep-date')].map((e) => e.textContent);
+  assert.equal(dates[0], '2027.05.08 (토) · 코닝스담');
+  assert.equal(dates[1], '2027.05.15 (토)');
 });

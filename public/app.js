@@ -1,4 +1,4 @@
-import { renderCard, renderStatus } from './render.js';
+import { renderCard, renderStatus, formatStamp } from './render.js';
 import { mergeResults, filterResults } from './src/snapshot.js';
 import { linkFor } from './src/adapters/linkout.js';
 import { monthWindow, groupByYear, monthSummary } from './months.js';
@@ -195,7 +195,7 @@ async function init() {
   [options, manifest] = await Promise.all([getJson('options'), getJson('manifest')]);
   buildMonths();
   const stamp = $('#updated');
-  if (stamp && manifest.generatedAt) stamp.textContent = `일정 데이터 갱신: ${manifest.generatedAt.replace('T', ' ').slice(0, 16)} (UTC) · 매일 자동 갱신`;
+  if (stamp && manifest.generatedAt) stamp.textContent = `일정 데이터 갱신: ${formatStamp(manifest.generatedAt)} (UTC) · 매일 자동 갱신`;
   fillSelect($('#nights'), options.nights, 'key', 'ko');
   for (const g of groupBrandsByTier(options.brands)) {
     const row = document.createElement('div');
