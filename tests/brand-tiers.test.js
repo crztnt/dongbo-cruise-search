@@ -35,3 +35,13 @@ test('선사 카테고리: 화면 색을 정하는 key(premium/luxury/ultra)를 
   assert.deepEqual(g.map((x) => x.key), ['premium', 'luxury', 'ultra']);
   assert.equal(groupBrandsByTier([...brands, { id: 'new', label: '신규' }]).at(-1).key, 'other');
 });
+
+import { tierKeyOf } from '../public/brand-tiers.js';
+
+test('tierKeyOf: 선사 id 로 등급 키를 돌려주고, 분류에 없으면 null', () => {
+  assert.equal(tierKeyOf('hal'), 'premium');
+  assert.equal(tierKeyOf('ponant'), 'luxury');
+  assert.equal(tierKeyOf('pg'), 'luxury');
+  assert.equal(tierKeyOf('sbn'), 'ultra');
+  assert.equal(tierKeyOf('nope'), null);
+});

@@ -298,3 +298,10 @@ test('renderCard: 출발일 줄에 요일이 함께 나오고 선박명도 유�
   assert.equal(dates[0], '2027.05.08 (토) · 코닝스담');
   assert.equal(dates[1], '2027.05.15 (토)');
 });
+
+test('renderCard: 선사 등급을 data-tier 로 달아 CSS 가 등급별 위쪽 띠를 칠할 수 있다', () => {
+  assert.equal(renderCard({ ...base, brand: 'hal' }, doc).dataset.tier, 'premium');
+  assert.equal(renderCard({ ...base, brand: 'ponant' }, doc).dataset.tier, 'luxury');
+  assert.equal(renderCard({ ...base, brand: 'sbn' }, doc).dataset.tier, 'ultra');
+  assert.equal(renderCard({ ...base, brand: 'zzz' }, doc).dataset.tier, undefined);
+});

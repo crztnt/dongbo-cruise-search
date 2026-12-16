@@ -105,7 +105,7 @@ test('조회 컬럼은 미색 배경으로 결과 영역과 구분되고, 결과
   assert.ok(cream, '--sidebar-bg 변수');
   const [r, g, b] = [0, 2, 4].map((i) => parseInt(cream[1].slice(i, i + 2), 16));
   assert.ok(r >= 240 && Math.max(r, g, b) - Math.min(r, g, b) <= 12, '밝고 차가운 회백색');
-  assert.match(css, /\.panel\s*\{[^}]*background:var\(--sidebar-bg\)/);
+  assert.match(css, /\.panel\s*\{[^}]*background:[^;}]*var\(--sidebar-bg\)/);
   assert.match(css, /\.submit-bar\s*\{[^}]*background:var\(--sidebar-bg\)/, '고정 검색 막대도 같은 배경');
   assert.match(css, /@media \(min-width:900px\)[\s\S]*?\.sidebar\s*\{[^}]*border:1px solid/, '가장자리 선');
   const mainW = css.match(/\nmain\s*\{[^}]*max-width:(\d+)px/);

@@ -64,7 +64,7 @@ test('선사 카테고리: 카테고리 제목과 왼쪽 띠로 구역이 눈에
 test('검색 버튼: 칩의 파란색과 다른 어두운 색, 큰 크기, 위쪽 구분선으로 한눈에 구별된다', () => {
   const rule = /#search-form #submit\s*\{[^}]*\}/.exec(css)?.[0];
   assert.ok(rule, '#search-form #submit 규칙');
-  assert.match(rule, /background:\s*var\(--ink\)/);
+  assert.match(rule, /background:\s*linear-gradient\(180deg,#2f393f,#161c20\)/, '그래파이트 새틴(어두운 색)');
   assert.match(rule, /min-height:\s*(?:4[8-9]|[5-9]\d)px/);
   assert.match(css, /\.submit-bar\s*\{[^}]*border-top:/);
   assert.match(html, /<div class="submit-bar">\s*<button type="submit" id="submit">/);
@@ -133,14 +133,49 @@ test('색상: 포인트는 슬레이트 청록(색상각 165~200°), 바탕은 �
   }
 });
 
-test('색상: 선사 카테고리 세 색은 청록·로즈 와인·구리색으로 채도가 있고 서로 확실히 다르다', () => {
-  const cols = ['premium', 'luxury', 'ultra'].map((k) => hsl(new RegExp(`\\.tier\\[data-tier="${k}"\\]\\s*\\{[^}]*--tier:\\s*(#[0-9a-f]{6})`, 'i').exec(css)[1]));
-  assert.ok(cols[0].h >= 165 && cols[0].h <= 200, '프리미엄=청록');
-  assert.ok(cols[1].h >= 320 && cols[1].h <= 350, '럭셔리=로즈 와인');
-  assert.ok(cols[2].h >= 12 && cols[2].h <= 28, '울트라럭셔리=구리색');
-  for (const c of cols) assert.ok(c.s >= 0.4 && c.l <= 0.42, '색만으로 보이도록 채도가 충분하고 흰 글자가 읽히는 어두움');
-  const dist = (a, b) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
-  assert.ok(dist(cols[0].h, cols[1].h) >= 50 && dist(cols[1].h, cols[2].h) >= 50 && dist(cols[0].h, cols[2].h) >= 50, '색상각이 서로 50° 이상 떨어진다');
+const tierVars = (k) => {
+  const m = new RegExp(`\\.tier\\[data-tier="${k}"\\]\\s*\\{([^}]*)\\}`).exec(css)[1];
+  const get = (v) => new RegExp(`--${v}:\\s*(#[0-9a-f]{6})`, 'i').exec(m)[1];
+  return { base: get('tier'), hi: get('tier-hi'), lo: get('tier-lo'), soft: get('tier-soft') };
+};
+const lum = (hex) => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+const contrastOnWhite = (hex) => 1.05 / (lum(hex) + 0.05);
+
+test('색상(B안 제이드): 세 등급은 같은 녹색 계열이고 프리미엄→럭셔리→울트라럭셔리로 갈수록 채도가 오른다', () => {
+  const t = ['premium', 'luxury', 'ultra'].map((k) => ({ ...tierVars(k), k }));
+  const hs = t.map((x) => hsl(x.base));
+  for (const c of hs) assert.ok(c.h >= 150 && c.h <= 175, '제이드 계열 색상각 150~175°');
+  assert.ok(hs[0].s < hs[1].s && hs[1].s < hs[2].s, '채도가 단계마다 오른다');
+  assert.ok(hs[2].s - hs[0].s >= 0.5, '단계 차이가 눈에 보인다');
+  assert.equal(new Set(t.map((x) => x.base)).size, 3);
+});
+
+test('색상(B안 제이드): 흰 글자가 읽히도록 각 등급 기본·위쪽 색 모두 대비 4.5:1 이상, 연한 면 위 등급 글자도 4.5:1 이상', () => {
+  for (const k of ['premium', 'luxury', 'ultra']) {
+    const v = tierVars(k);
+    assert.ok(contrastOnWhite(v.base) >= 4.5, k + ' 기본색');
+    assert.ok(contrastOnWhite(v.hi) >= 4.5, k + ' 그라데이션 위쪽색');
+    assert.ok((lum(v.soft) + 0.05) / (lum(v.base) + 0.05) >= 4.5, k + ' 연한 면 위 글자');
+  }
+});
+
+test('질감: 등급이 오를수록 입체감이 오른다(프리미엄 매트 → 럭셔리 새틴 → 울트라 광택+노이즈), 필터·블러는 쓰지 않는다', () => {
+  const rule = (sel) => new RegExp(sel.replace(/[[\]"().*+?^$|]/g, '\\$&') + '\\s*\\{[^}]*\\}').exec(css)?.[0] ?? '';
+  assert.doesNotMatch(rule('.tier[data-tier="premium"]:not(.x)'), /gradient/);
+  assert.match(css, /\.tier\[data-tier="luxury"\]\s*\{[^}]*linear-gradient/);
+  assert.match(css, /\.tier\[data-tier="ultra"\]\s*\{[^}]*radial-gradient[^}]*var\(--noise\)/);
+  assert.match(css, /--noise:\s*url\("data:image\/svg\+xml/);
+  for (const [k, px] of [['premium', 3], ['luxury', 4], ['ultra', 5]]) {
+    assert.match(css, new RegExp(`\\.card\\[data-tier="${k}"\\]::before\\s*\\{[^}]*height:\\s*${px}px`), k + ' 카드 위쪽 띠 ' + px + 'px');
+  }
+  assert.doesNotMatch(css, /backdrop-filter|filter:\s*blur/);
+  assert.match(css, /@media \(forced-colors:\s*active\)/);
+  assert.match(css, /@media \(prefers-reduced-motion:\s*reduce\)/);
+});
+
+test('질감: 조회 컬럼은 거의 흰 새틴(위→아래 그라데이션 + 위쪽 빛 테두리), 검색 버튼은 그래파이트 새틴', () => {
+  assert.match(css, /\.panel\s*\{[^}]*linear-gradient[^}]*inset 0 1px 0 #fff/);
+  assert.match(css, /#search-form #submit\s*\{[^}]*linear-gradient[^}]*inset 0 1px 0 rgba\(255,255,255/);
 });
 
 test('디자인 점검: 접근성 기본기(포커스 링, 움직임 줄이기, 보조 글자색 대비, 큰 목록 렌더 비용)', () => {

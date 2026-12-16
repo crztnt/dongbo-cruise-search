@@ -4,6 +4,11 @@ const TIERS = [
   ['럭셔리', 'luxury', ['ponant', 'pg']],
   ['울트라럭셔리', 'ultra', ['sbn']],
 ];
+/** 선사 id 의 등급 키(premium/luxury/ultra). 분류에 없으면 null. 결과 카드가 등급별 질감을 입는 데 쓴다. */
+export function tierKeyOf(brandId) {
+  return TIERS.find(([, , ids]) => ids.includes(brandId))?.[1] ?? null;
+}
+
 const OTHER = '기타';
 const OTHER_KEY = 'other';
 

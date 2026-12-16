@@ -1,3 +1,4 @@
+import { tierKeyOf } from './brand-tiers.js';
 // 결과 화면 렌더링. 외부 사이트에서 온 문자열은 textContent 로만 넣는다(HTML 로 해석하지 않음).
 
 const NO_PRICE = '요금 확인 필요';
@@ -122,6 +123,8 @@ export function renderItinerary(it, doc = document, opts = {}) {
  */
 export function renderCard(r, doc = document, opts = {}) {
   const card = el(doc, 'article', 'card');
+  const tier = tierKeyOf(r.brand);
+  if (tier) card.dataset.tier = tier;
   card.appendChild(el(doc, 'h3', 'card-title', r.name));
   card.appendChild(el(doc, 'p', 'card-meta', `${r.ship} · ${r.nights}박`));
   card.appendChild(el(doc, 'p', 'card-route', `${r.embark} → ${r.disembark}`));
