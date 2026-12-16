@@ -18,18 +18,19 @@ main { max-width:1840px; margin:0 auto; padding:16px; }
 fieldset { border:0; padding:0; margin:0 0 18px; }
 legend { font-weight:800; font-size:1.02rem; margin-bottom:10px; padding:0; }
 legend small { font-weight:300; color:var(--muted); font-size:.78rem; }
-.tier { --tier:#6a7080; --tier-soft:#eceef3; margin:0 0 10px; padding:10px 12px 12px; border-left:4px solid var(--tier); border-radius:4px 14px 14px 4px; background:var(--tier-soft); }
+.tier { --tier:#6a7080; --tier-soft:#eceef3; display:flex; align-items:center; gap:8px; margin:0 0 5px; padding:6px 8px; border-left:4px solid var(--tier); border-radius:4px 12px 12px 4px; background:var(--tier-soft); }
 .tier[data-tier="premium"] { --tier:#2957e2; --tier-soft:#eaf0ff; }
 .tier[data-tier="luxury"] { --tier:#7c3aed; --tier-soft:#f2ecff; }
 .tier[data-tier="ultra"] { --tier:#b45309; --tier-soft:#fdf1df; }
-.tier-title { margin:0 0 8px; font-size:.9rem; font-weight:800; letter-spacing:.02em; color:var(--tier); }
+.tier-title { flex:0 0 auto; min-width:4.6em; margin:0; font-size:.8rem; font-weight:800; letter-spacing:.02em; color:var(--tier); }
 .chips { display:flex; flex-wrap:wrap; gap:6px; }
 .chip { position:relative; }
 .chip input { position:absolute; opacity:0; inset:0; }
 .chip span { display:inline-block; padding:8px 14px; border:1px solid var(--line); border-radius:999px; font-size:.88rem; font-weight:600; background:#fff; cursor:pointer; transition:background .15s, color .15s, border-color .15s; }
 .chip span:hover { border-color:var(--accent); }
 .chip input:checked + span { background:var(--accent); border-color:var(--accent); color:#fff; }
-.tier .chip span { border-color:transparent; }
+.tier .chip span { border-color:transparent; padding:5px 11px; font-size:.82rem; }
+.legend-sm { font-size:.95rem; margin-bottom:6px; }
 .tier .chip span:hover { border-color:var(--tier); }
 .tier .chip input:checked + span { background:var(--tier); border-color:var(--tier); color:#fff; }
 .tier .chip input:focus-visible + span { outline-color:var(--tier); }

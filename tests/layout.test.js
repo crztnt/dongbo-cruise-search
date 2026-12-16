@@ -107,3 +107,16 @@ test('조회 컬럼은 미색 배경으로 결과 영역과 구분되고, 결과
   const mainW = css.match(/\nmain\s*\{[^}]*max-width:(\d+)px/);
   assert.ok(mainW && Number(mainW[1]) >= 1800, '전체 폭 1800px 이상');
 });
+
+test('선사 카테고리가 조회 조건의 맨 위(출발 월보다 앞)에 있다', () => {
+  const html = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  const iBrand = html.indexOf('id="brands"');
+  assert.ok(iBrand > 0 && iBrand < html.indexOf('id="month-trigger"'), '선사 → 월 순서');
+  assert.ok(iBrand < html.indexOf('id="region"'));
+});
+
+test('선사 카테고리는 공간을 적게 쓴다(칩이 가로로 나열되고 여백이 작다)', () => {
+  const tier = css.match(/\n\.tier\s*\{([^}]*)\}/)[1];
+  assert.match(tier, /padding:\s*(?:[4-8]px)\s+(?:[4-9]|1[0-2])px/, '세로 안쪽 여백 4~8px');
+  assert.match(css, /\.tier\s*\{[^}]*display:flex/, '제목과 칩을 한 줄에');
+});

@@ -6,6 +6,7 @@ import { groupEmbarks } from './src/embark-regions.js';
 import { embarkCitiesInRegion } from './src/snapshot.js';
 import { groupBrandsByTier } from './brand-tiers.js';
 import { selectionSummary } from './summary.js';
+import { regionsForBrands } from './brand-options.js';
 
 const $ = (sel) => document.querySelector(sel);
 let options = null;
@@ -128,6 +129,15 @@ function refreshShips() {
 // 출발지 목록: 선택한 선사의 출발지 중, 지역을 골랐다면 그 지역에 운항하는 항차의 출발지만 보여 준다.
 let embarkSeq = 0;
 let embarkReady = Promise.resolve();
+// 지역 목록: 선택한 선사가 실제로 운항하는 지역만 보여 준다(고른 지역이 사라지면 '전체'로).
+function refreshRegions() {
+  const select = $('#region');
+  const prev = select.value;
+  select.replaceChildren(select.options[0]);
+  fillSelect(select, regionsForBrands(options.regions, options.brands, checked('brands')), 'key', 'ko');
+  select.value = [...select.options].some((o) => o.value === prev) ? prev : '';
+}
+
 async function refreshEmbarks() {
   const seq = ++embarkSeq;
   const ids = checked('brands');
@@ -169,7 +179,6 @@ async function init() {
   buildMonths();
   const stamp = $('#updated');
   if (stamp && manifest.generatedAt) stamp.textContent = `일정 데이터 갱신: ${manifest.generatedAt.replace('T', ' ').slice(0, 16)} (UTC) · 매일 자동 갱신`;
-  fillSelect($('#region'), options.regions, 'key', 'ko');
   fillSelect($('#nights'), options.nights, 'key', 'ko');
   for (const g of groupBrandsByTier(options.brands)) {
     const row = document.createElement('div');
@@ -184,7 +193,7 @@ async function init() {
     row.append(title, chips);
     $('#brands').appendChild(row);
   }
-  $('#brands').addEventListener('change', () => { refreshShips(); embarkReady = refreshEmbarks(); });
+  $('#brands').addEventListener('change', () => { refreshShips(); refreshRegions(); embarkReady = refreshEmbarks(); });
   $('#region').addEventListener('change', () => { embarkReady = refreshEmbarks(); });
   $('#embarks').addEventListener('change', refreshEmbarkSummary);
   $('#embark-trigger').addEventListener('click', () => setEmbarkPanel($('#embark-panel').hidden));
@@ -200,6 +209,7 @@ async function init() {
   $('#year-prev').addEventListener('click', () => showYear(shownYear - 1));
   $('#year-next').addEventListener('click', () => showYear(shownYear + 1));
   refreshShips();
+  refreshRegions();
   embarkReady = refreshEmbarks();
   const form = $('#search-form');
   const run = () => startSearch(new FormData(form)).catch(() => showMessage('검색 중 문제가 생겼습니다. 새로고침 후 다시 시도해 주세요.'));
@@ -217,6 +227,7 @@ function resetAll() {
   for (const c of document.querySelectorAll('input[name="months"]')) c.checked = false;
   for (const c of document.querySelectorAll('input[name="brands"]')) c.checked = true;
   refreshShips();
+  refreshRegions();
   setEmbarkPanel(false);
   embarkReady = refreshEmbarks();
   refreshMonthSummary();

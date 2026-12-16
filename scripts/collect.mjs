@@ -10,7 +10,7 @@ import { PONANT_SHIPS, PG_SHIP_NAME, createPonantAdapter } from '../src/adapters
 import { enrichPonantPrices } from '../src/ponant-cabins.js';
 import { supportedRegionKeys } from '../src/region-support.js';
 import { toKo } from '../src/ko.js';
-import { embarkPorts } from '../src/options.js';
+import { embarkPorts, regionKeysInData, shipsInData } from '../src/options.js';
 import { closeBrowser } from '../src/browser.js';
 
 const arg = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) ?? `--${k}=${d}`).split('=')[1];
@@ -47,6 +47,8 @@ const now = new Date().toISOString();
 
 const manifest = readJson('manifest.json') ?? { brands: {} };
 const embarks = {};
+const regionsOf = {};
+const datas = {};
 await Promise.all(BRAND_IDS.map(async (id) => {
   const data = await collectBrand({
     adapter: ADAPTERS[id](), months, regionKeys: REGIONS.map((r) => r.key).filter((k) => supportedRegionKeys(id).includes(k)), prev: readJson(`${id}.json`), now, pauseMs: 300,
@@ -58,6 +60,8 @@ await Promise.all(BRAND_IDS.map(async (id) => {
   }
   fs.writeFileSync(path.join(DIR, `${id}.json`), JSON.stringify(data));
   embarks[id] = embarkPorts(data);
+  regionsOf[id] = regionKeysInData(data);
+  datas[id] = data;
   const list = Object.values(data.months);
   const ok = list.filter((m) => m.ok).length;
   manifest.brands[id] = { generatedAt: now, okMonths: ok, failedMonths: list.length - ok, results: list.reduce((n, m) => n + m.results.length, 0) };
@@ -70,10 +74,10 @@ fs.writeFileSync(path.join(DIR, 'manifest.json'), JSON.stringify(manifest, null,
 fs.writeFileSync(path.join(DIR, 'options.json'), JSON.stringify({
   regions: REGIONS, nights: NIGHTS_BUCKETS,
   brands: [
-    { id: 'hal', label: LABELS.hal, ships: shipList(Object.keys(CARNIVAL.hal.ships)), embarks: embarks.hal },
-    { id: 'sbn', label: LABELS.sbn, ships: shipList(Object.keys(CARNIVAL.sbn.ships)), embarks: embarks.sbn },
-    { id: 'ponant', label: LABELS.ponant, ships: shipList(Object.keys(PONANT_SHIPS)), embarks: embarks.ponant },
-    { id: 'pg', label: LABELS.pg, ships: shipList([PG_SHIP_NAME]), embarks: embarks.pg },
+    { id: 'hal', label: LABELS.hal, ships: shipsInData(datas.hal, shipList(Object.keys(CARNIVAL.hal.ships))), embarks: embarks.hal, regions: regionsOf.hal },
+    { id: 'sbn', label: LABELS.sbn, ships: shipsInData(datas.sbn, shipList(Object.keys(CARNIVAL.sbn.ships))), embarks: embarks.sbn, regions: regionsOf.sbn },
+    { id: 'ponant', label: LABELS.ponant, ships: shipsInData(datas.ponant, shipList(Object.keys(PONANT_SHIPS))), embarks: embarks.ponant, regions: regionsOf.ponant },
+    { id: 'pg', label: LABELS.pg, ships: shipsInData(datas.pg, shipList([PG_SHIP_NAME])), embarks: embarks.pg, regions: regionsOf.pg },
   ],
   linkout: LINKOUT_BRANDS.map((id) => ({ id, label: LABELS[id] })),
 }));

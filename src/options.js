@@ -20,3 +20,24 @@ export function relocalizeData(data) {
   }
   return data;
 }
+
+/** 수집 데이터에 실제로 나온 지역 키(중복 없음). */
+export function regionKeysInData(data) {
+  const set = new Set();
+  for (const m of Object.values(data?.months ?? {})) {
+    for (const r of m.results ?? []) for (const k of r.regions ?? []) set.add(k);
+  }
+  return [...set];
+}
+
+/** 선박 목록에서, 수집 데이터에 운항 기록(상품 또는 출발일의 shipKey)이 있는 선박만 남긴다. */
+export function shipsInData(data, ships) {
+  const used = new Set();
+  for (const m of Object.values(data?.months ?? {})) {
+    for (const r of m.results ?? []) {
+      if (r.shipKey) used.add(r.shipKey);
+      for (const d of r.departures ?? []) if (d.shipKey) used.add(d.shipKey);
+    }
+  }
+  return ships.filter((s) => used.has(s.name));
+}

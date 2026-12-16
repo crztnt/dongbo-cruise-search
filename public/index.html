@@ -18,6 +18,11 @@
     <aside class="sidebar">
     <form id="search-form" class="panel" autocomplete="off">
       <fieldset>
+        <legend class="legend-sm">선사 카테고리</legend>
+        <div id="brands" class="tiers"></div>
+      </fieldset>
+
+      <fieldset>
         <legend>출발 월 <small>(여러 개 선택 가능, 선택하지 않으면 전체)</small></legend>
         <button type="button" id="month-trigger" class="month-trigger" aria-expanded="false" aria-controls="month-panel">
           <span id="month-summary">전체</span><span class="month-caret" aria-hidden="true">▾</span>
@@ -57,11 +62,6 @@
           <select id="ship" name="ship"><option value="">전체</option></select>
         </label>
       </div>
-
-      <fieldset>
-        <legend>선사 카테고리</legend>
-        <div id="brands" class="tiers"></div>
-      </fieldset>
 
       <div class="submit-bar">
         <button type="submit" id="submit">검색</button>
