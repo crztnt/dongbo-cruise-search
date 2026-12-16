@@ -127,7 +127,7 @@ footer { max-width:1840px; margin:40px auto; padding:0 16px; color:var(--muted);
 /* 임베드 모드(?embed=1): 사이트 자체 헤더를 쓰므로 상단 제목을 숨기고 배경을 투명하게 */
 body.embed { background:transparent; }
 body.embed .top { display:none; }
-body.embed main { padding-top:0; }
+body.embed main { padding-top:0; padding-left:0; padding-right:0; }
 
 /* 일정·지도 박스(제목 아래) */
 .itin-box { margin:10px 0 4px; border:0; border-radius:14px; background:var(--accent-soft); overflow:hidden; }
@@ -164,3 +164,9 @@ body.embed main { padding-top:0; }
   .top, main, footer { padding-left:12px; padding-right:12px; }
   .brand-body { grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); }
 }
+
+/* 임베드(아임웹 iframe): 좌우 여백과 간격을 줄여 결과 영역을 최대한 넓게 */
+@media (min-width:900px) {
+  body.embed .layout { grid-template-columns:300px minmax(0,1fr); gap:24px; }
+}
+body.embed .brand-body { grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); }

@@ -158,3 +158,10 @@ test('검색 버튼을 눌러 검색하면 결과가 보이도록 페이지 맨 
   assert.match(app, /addEventListener\('submit', \(e\) => \{ e\.preventDefault\(\); run\(\); scrollToTop\(\); \}\)/);
   assert.doesNotMatch(app, /addEventListener\('change', \(\) => \{[^}]*scrollToTop/);
 });
+
+test('임베드 모드: 좌우 여백·간격·조회 컬럼 폭을 줄여 결과 영역을 더 넓게 쓴다', () => {
+  const block = (sel) => new RegExp(`${sel}\\s*\\{[^}]*\\}`).exec(css)?.[0] ?? '';
+  assert.match(block('body\\.embed main'), /padding-left:\s*0[^;]*;[^}]*padding-right:\s*0/);
+  assert.match(css, /@media \(min-width:900px\)\s*\{[\s\S]*?body\.embed \.layout\s*\{[^}]*grid-template-columns:\s*300px minmax\(0,1fr\)[^}]*gap:\s*24px/);
+  assert.match(block('body\\.embed \\.brand-body'), /minmax\(300px,1fr\)/);
+});
