@@ -67,3 +67,26 @@ export function embarkCitiesInRegion(dataList, region) {
   }
   return [...set].sort((a, b) => a.localeCompare(b, 'ko'));
 }
+
+/**
+ * 선택한 지역·출발지에 해당하는 항차를 운항하는 선박 키 집합. 지역도 출발지도 고르지 않았다면 null = 제한 없음.
+ * 상품의 shipKey 와 출발일별 shipKey 를 모두 읽는다.
+ * @param {object[]} dataList 선사별 수집 데이터
+ * @param {{region?: string|null, embarks?: string[]}} sel
+ */
+export function shipsForSelection(dataList, { region, embarks } = {}) {
+  const want = (embarks ?? []).filter(Boolean);
+  if (!region && !want.length) return null;
+  const set = new Set();
+  for (const data of dataList) {
+    for (const m of Object.values(data?.months ?? {})) {
+      for (const r of m.results ?? []) {
+        if (region && !(r.regions ?? []).includes(region)) continue;
+        if (want.length && !want.includes(embarkCity(r.embark))) continue;
+        if (r.shipKey) set.add(r.shipKey);
+        for (const d of r.departures ?? []) if (d.shipKey) set.add(d.shipKey);
+      }
+    }
+  }
+  return set;
+}

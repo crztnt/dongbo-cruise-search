@@ -93,3 +93,30 @@ test('출발지 여러 곳: 고른 도시 중 하나라도 맞으면 보여 주�
   assert.deepEqual(filterResults(list, q(null)).map((r) => r.id), ['a', 'b', 'c']);
   assert.deepEqual(filterResults(list, q('나소')).map((r) => r.id), ['b']);
 });
+
+import { shipsForSelection } from '../src/snapshot.js';
+
+const sp = (embark, regions, shipKey, deps) => ({ id: embark + regions + shipKey, embark, regions, shipKey, departures: deps ?? [{ date: '2027-01-05' }] });
+const shipData = (...results) => ({ months: { '2027-01': { ok: true, results } } });
+
+test('선박: 지역과 출발지가 모두 맞는 항차를 운항하는 선박만 나온다', () => {
+  const d = shipData(
+    sp('마이애미(미국)', ['caribbean'], 'A'),
+    sp('마이애미(미국)', ['panama-canal'], 'B'),
+    sp('나소(바하마)', ['caribbean'], 'C'),
+    sp('시애틀(미국)', ['alaska'], 'D'),
+  );
+  assert.deepEqual([...shipsForSelection([d], { region: 'caribbean', embarks: ['마이애미'] })], ['A']);
+  assert.deepEqual([...shipsForSelection([d], { region: 'caribbean', embarks: ['마이애미', '나소'] })].sort(), ['A', 'C']);
+  assert.deepEqual([...shipsForSelection([d], { region: 'caribbean', embarks: [] })].sort(), ['A', 'C']);
+  assert.deepEqual([...shipsForSelection([d], { region: '', embarks: ['마이애미'] })].sort(), ['A', 'B']);
+});
+
+test('선박: 조건이 없으면 null(제한 없음), 맞는 항차가 없으면 빈 집합, 출발일별 선박 표기도 읽는다', () => {
+  const d = shipData(sp('마이애미(미국)', ['caribbean'], undefined, [{ date: '2027-01-05', shipKey: 'X' }, { date: '2027-01-12', shipKey: 'Y' }]));
+  assert.equal(shipsForSelection([d], { region: '', embarks: [] }), null);
+  assert.equal(shipsForSelection([d], { region: null, embarks: undefined }), null);
+  assert.deepEqual([...shipsForSelection([d], { region: 'caribbean', embarks: [] })].sort(), ['X', 'Y']);
+  assert.equal(shipsForSelection([d], { region: 'arctic', embarks: [] }).size, 0);
+  assert.equal(shipsForSelection([null, {}], { region: 'arctic', embarks: [] }).size, 0);
+});

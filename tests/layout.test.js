@@ -120,3 +120,11 @@ test('선사 카테고리는 공간을 적게 쓴다(칩이 가로로 나열되�
   assert.match(tier, /padding:\s*(?:[4-8]px)\s+(?:[4-9]|1[0-2])px/, '세로 안쪽 여백 4~8px');
   assert.match(css, /\.tier\s*\{[^}]*display:flex/, '제목과 칩을 한 줄에');
 });
+
+test('선박 목록은 지역·출발지 선택에도 반응한다', () => {
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /shipsForSelection\(/);
+  assert.match(app, /async function refreshShips/);
+  assert.match(app, /\$\('#embarks'\)\.addEventListener\('change',[^\n]*refreshShips/);
+  assert.match(app, /async function refreshEmbarks[\s\S]*?await refreshShips\(\)/, '출발지 갱신 뒤 선박을 갱신한다(지역·선사 변경 포함)');
+});
