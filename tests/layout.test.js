@@ -55,11 +55,15 @@ test('출발 월: 선택창(트리거)과 달력 패널(연도 이동·완료)�
   for (const id of ['month-trigger', 'year-prev', 'year-next', 'month-done']) assert.equal(doc.querySelector('#' + id).type, 'button');
 });
 
-test('좁은 화면(900px 미만)에서만 월 패널을 접고 한 해씩 보여 준다', () => {
-  assert.match(css, /@media \(max-width:899px\)[\s\S]*?\.month-panel\s*\{[^}]*display:none/);
-  assert.match(css, /@media \(max-width:899px\)[\s\S]*?\.month-year\s*\{[^}]*display:none/);
-  const base = css.slice(0, css.indexOf('@media'));
-  assert.match(base, /\.month-trigger[^{]*\{[^}]*display:none/, '넓은 화면에서는 트리거를 숨긴다');
+test('출발 월 패널은 모든 화면에서 접어 두고 한 해씩 보여 준다(조회 컬럼이 길어져 두 겹 스크롤이 생기지 않게)', () => {
+  assert.doesNotMatch(css, /@media \(max-width:899px\)\s*\{[^@]*\.month-panel/, '좁은 화면 전용 규칙이 아니다');
+  assert.match(css, /\.month-panel\s*\{[^}]*display:none/);
+  assert.match(css, /\.month-panel\.open\s*\{[^}]*display:block/);
+  assert.match(css, /\.month-year\s*\{[^}]*display:none/);
+  assert.match(css, /\.month-year\.current\s*\{[^}]*display:block/);
+  assert.match(css, /\.month-trigger\s*\{[^}]*display:flex/);
+  assert.doesNotMatch(css, /\.month-trigger[^{]*\{[^}]*display:none/, '트리거를 숨기지 않는다');
+  assert.match(css, /@media \(min-width:900px\)\s*\{[\s\S]*?\.month-grid \.chip span\s*\{[^}]*padding:\s*[5-9]px/, '넓은 화면에서는 칩을 촘촘하게');
 });
 
 test('선사 영역의 제목은 "선사 카테고리"', () => {

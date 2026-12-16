@@ -133,11 +133,14 @@ test('색상: 포인트는 슬레이트 청록(색상각 165~200°), 바탕은 �
   }
 });
 
-test('색상: 선사 카테고리 세 색은 슬레이트 청록·와인·그래파이트로 서로 확실히 다르다', () => {
+test('색상: 선사 카테고리 세 색은 청록·로즈 와인·구리색으로 채도가 있고 서로 확실히 다르다', () => {
   const cols = ['premium', 'luxury', 'ultra'].map((k) => hsl(new RegExp(`\\.tier\\[data-tier="${k}"\\]\\s*\\{[^}]*--tier:\\s*(#[0-9a-f]{6})`, 'i').exec(css)[1]));
-  assert.ok(cols[0].h >= 165 && cols[0].h <= 200, '프리미엄=슬레이트 청록');
-  assert.ok(cols[1].h >= 335 || cols[1].h <= 10, '럭셔리=와인');
-  assert.ok(cols[2].s < 0.15 && cols[2].l < 0.3, '울트라럭셔리=그래파이트');
+  assert.ok(cols[0].h >= 165 && cols[0].h <= 200, '프리미엄=청록');
+  assert.ok(cols[1].h >= 320 && cols[1].h <= 350, '럭셔리=로즈 와인');
+  assert.ok(cols[2].h >= 12 && cols[2].h <= 28, '울트라럭셔리=구리색');
+  for (const c of cols) assert.ok(c.s >= 0.4 && c.l <= 0.42, '색만으로 보이도록 채도가 충분하고 흰 글자가 읽히는 어두움');
+  const dist = (a, b) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
+  assert.ok(dist(cols[0].h, cols[1].h) >= 50 && dist(cols[1].h, cols[2].h) >= 50 && dist(cols[0].h, cols[2].h) >= 50, '색상각이 서로 50° 이상 떨어진다');
 });
 
 test('디자인 점검: 접근성 기본기(포커스 링, 움직임 줄이기, 보조 글자색 대비, 큰 목록 렌더 비용)', () => {
@@ -152,7 +155,7 @@ test('디자인 점검: 접근성 기본기(포커스 링, 움직임 줄이기, 
 });
 
 test('디자인 점검: 출발 월 선택 상자가 다른 선택 상자와 같은 모양(반경 12px, --edge 테두리)', () => {
-  const m = /\.month-trigger\s*\{[^}]*\}/.exec(css.split('@media (max-width:899px)')[1])[0];
+  const m = /\.month-trigger\s*\{[^}]*\}/.exec(css)[0];
   assert.match(m, /border:1\.5px solid var\(--edge\)/);
   assert.match(m, /border-radius:12px/);
   assert.match(css, /\.official-link\s*\{[^}]*min-height:\s*44px/);
