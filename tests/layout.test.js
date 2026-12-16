@@ -86,3 +86,11 @@ test('출발지는 여러 곳 선택: 단일 선택창 대신 버튼·펼침 패
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(app, /getAll\('embark'\)/, '검색 조건에 여러 출발지를 담는다');
 });
+
+test('넓은 화면: 조회 컬럼을 왼쪽 끝으로 붙이고, 결과와의 간격·결과 폭을 넓힌다', () => {
+  const gap = css.match(/@media \(min-width:900px\)[\s\S]*?\.layout\s*\{[^}]*gap:(\d+)px/);
+  assert.ok(gap && Number(gap[1]) >= 32, '조회 컬럼과 결과 사이 간격 32px 이상');
+  const mainW = css.match(/\nmain\s*\{[^}]*max-width:(\d+)px/);
+  assert.ok(mainW && Number(mainW[1]) >= 1480, '전체 폭이 1480px 이상');
+  assert.match(css, /@media \(min-width:900px\)[\s\S]*?\.brand-body\s*\{[^}]*minmax\((2[0-9]{2}|3[0-9]{2})px/, '카드 열 최소 폭');
+});
