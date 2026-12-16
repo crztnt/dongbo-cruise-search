@@ -116,9 +116,10 @@ async function refreshShips() {
   const region = $('#region').value;
   const embarks = checked('embark');
   const months = checked('months');
-  if (region || embarks.length || months.length) {
+  const nights = $('#nights').value;
+  if (region || embarks.length || months.length || nights) {
     try {
-      allowed = shipsForSelection(await Promise.all(ids.map((id) => getJson(id))), { region, embarks, months });
+      allowed = shipsForSelection(await Promise.all(ids.map((id) => getJson(id))), { region, embarks, months, nights });
     } catch { /* 데이터를 못 받으면 선사 기준 전체 목록을 보여 준다 */ }
   }
   if (seq !== shipSeq) return; // 그 사이 조건이 또 바뀌었으면 최신 요청만 반영한다
@@ -211,6 +212,7 @@ async function init() {
   }
   $('#brands').addEventListener('change', () => { refreshRegions(); embarkReady = refreshEmbarks(); });
   $('#region').addEventListener('change', () => { embarkReady = refreshEmbarks(); });
+  $('#nights').addEventListener('change', () => { embarkReady = refreshShips(); });
   $('#embarks').addEventListener('change', () => { refreshEmbarkSummary(); embarkReady = refreshShips(); });
   $('#embark-trigger').addEventListener('click', () => setEmbarkPanel($('#embark-panel').hidden));
   $('#embark-done').addEventListener('click', () => setEmbarkPanel(false));

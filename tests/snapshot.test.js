@@ -136,3 +136,15 @@ test('선박: 선택한 출발 월에 실제 출발일이 있는 선박만 나�
   assert.deepEqual(ships({ months: ['2027-05'] }), []);
   assert.equal(shipsForSelection([d], { months: [], region: '', embarks: [] }), null);
 });
+
+test('선박: 박수 조건도 적용한다(1~7박 / 8~10박 ...)', () => {
+  const nightsRow = (shipKey, nights) => ({ id: shipKey + nights, embark: '밴쿠버(캐나다)', regions: ['alaska'], shipKey, nights, departures: [{ date: '2027-05-08' }] });
+  const d = shipData(nightsRow('A', 7), nightsRow('B', 10), nightsRow('C', 14));
+  const ships = (sel) => [...shipsForSelection([d], { region: 'alaska', ...sel })].sort();
+  assert.deepEqual(ships({ nights: 'N1_7' }), ['A']);
+  assert.deepEqual(ships({ nights: 'N8_10' }), ['B']);
+  assert.deepEqual(ships({ nights: 'N14_PLUS' }), ['C']);
+  assert.deepEqual(ships({ nights: '' }), ['A', 'B', 'C']);
+  assert.deepEqual([...shipsForSelection([d], { nights: 'N1_7' })], ['A']);
+  assert.equal(shipsForSelection([d], { nights: '' }), null);
+});

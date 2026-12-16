@@ -1,4 +1,4 @@
-import { toKoPortLoose } from './ko.js';
+import { toKo, toKoPortLoose } from './ko.js';
 import { embarkCity } from './snapshot.js';
 
 /** 수집 데이터(여러 달)에 나온 출발지를 도시 이름 기준으로 중복 없이 모아 가나다·ABC 순으로 돌려준다. */
@@ -16,6 +16,8 @@ export function relocalizeData(data) {
     for (const r of m.results ?? []) {
       if (r.embark) r.embark = toKoPortLoose(r.embark);
       if (r.disembark) r.disembark = toKoPortLoose(r.disembark);
+      if (r.shipKey) r.ship = toKo('ship', r.shipKey);
+      for (const d of r.departures ?? []) if (d.shipKey) d.ship = toKo('ship', d.shipKey);
     }
   }
   return data;

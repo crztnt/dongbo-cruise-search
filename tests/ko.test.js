@@ -75,3 +75,24 @@ test('자주 나오는 기항지(일정표)도 한글 표기가 있다', () => {
   assert.ok(/[가-힣]/.test(toKo('port', 'RelaxAway Half Moon Cay, Bahamas')));
   assert.ok(/[가-힣]/.test(toKo('port', 'Grundarfjordur, Iceland')));
 });
+
+import { relocalizeData } from '../src/options.js';
+
+test('홀랜드 선박명은 미국식 발음으로 쓴다(웨스터담 등)', () => {
+  assert.equal(toKo('ship', 'Westerdam'), '웨스터담');
+  assert.equal(toKo('ship', 'Nieuw Amsterdam'), '뉴 암스테르담');
+  assert.equal(toKo('ship', 'Nieuw Statendam'), '뉴 스타텐담');
+  assert.equal(toKo('ship', 'Zuiderdam'), '자이더담');
+  for (const old of ['베스터담', '니우 암스테르담', '니우 스타텐담', '자위더담']) {
+    assert.ok(!Object.values(JSON.parse(JSON.stringify({ a: ['Westerdam', 'Nieuw Amsterdam', 'Nieuw Statendam', 'Zuiderdam'].map((n) => toKo('ship', n)) }))).flat().includes(old), old);
+  }
+});
+
+test('이미 저장된 데이터의 선박 표기도 shipKey 기준으로 최신 사전에 맞춘다', () => {
+  const data = { months: { '2027-05': { results: [{ shipKey: 'Westerdam', ship: '베스터담', embark: '밴쿠버', departures: [{ date: '2027-05-09', shipKey: 'Nieuw Amsterdam', ship: '니우 암스테르담' }, { date: '2027-05-16' }] }] } } };
+  relocalizeData(data);
+  const r = data.months['2027-05'].results[0];
+  assert.equal(r.ship, '웨스터담');
+  assert.equal(r.departures[0].ship, '뉴 암스테르담');
+  assert.equal(r.departures[1].ship, undefined);
+});

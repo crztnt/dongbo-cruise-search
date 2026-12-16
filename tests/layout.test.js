@@ -134,3 +134,9 @@ test('선박 목록은 출발 월 선택에도 반응한다', () => {
   assert.match(app, /\$\('#months'\)\.addEventListener\('change',[^\n]*refreshShips/);
   assert.match(app, /shipsForSelection\([^\n]*months/);
 });
+
+test('선박 목록은 박수 선택에도 반응한다', () => {
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /\$\('#nights'\)\.addEventListener\('change',[^\n]*refreshShips/);
+  assert.match(app, /shipsForSelection\([^\n]*nights/);
+});

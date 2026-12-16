@@ -2,12 +2,12 @@ import { REGIONS } from './conditions.js';
 import { embarkCity } from './snapshot.js';
 import EXTRA_PORTS from './ports-ko.json' with { type: 'json' };
 
-// 선박·항구·지역 한글 대응표. 없는 이름은 원문 그대로 보여 준다.
+// 선박·항구·지역 한글 대응표. 홀랜드 선박명은 미국식 발음(웨스터담·뉴 암스테르담 등)으로 쓴다. 없는 이름은 원문 그대로 보여 준다.
 const SHIPS = {
   // 홀랜드아메리카라인
-  'Nieuw Amsterdam': '니우 암스테르담', Eurodam: '유로담', Oosterdam: '오스터담', Westerdam: '베스터담',
-  Koningsdam: '코닝스담', Zaandam: '잔담', 'Nieuw Statendam': '니우 스타텐담', Rotterdam: '로테르담',
-  Zuiderdam: '자위더담', Noordam: '노르담', Volendam: '볼렌담',
+  'Nieuw Amsterdam': '뉴 암스테르담', Eurodam: '유로담', Oosterdam: '오스터담', Westerdam: '웨스터담',
+  Koningsdam: '코닝스담', Zaandam: '잔담', 'Nieuw Statendam': '뉴 스타텐담', Rotterdam: '로테르담',
+  Zuiderdam: '자이더담', Noordam: '노르담', Volendam: '볼렌담',
   // 씨번
   'Seabourn Ovation': '씨번 오베이션', 'Seabourn Venture': '씨번 벤처', 'Seabourn Quest': '씨번 퀘스트',
   'Seabourn Encore': '씨번 앙코르', 'Seabourn Pursuit': '씨번 퍼슈트',
