@@ -57,7 +57,7 @@ test('선사 카테고리: 카테고리마다 서로 다른 색을 쓰고, 선�
 });
 
 test('선사 카테고리: 카테고리 제목과 왼쪽 띠로 구역이 눈에 띈다', () => {
-  assert.match(/\.tier\s*\{[^}]*\}/.exec(css)[0], /border-left:\s*4px solid var\(--tier\)/);
+  assert.match(/\.tier\s*\{[^}]*\}/.exec(css)[0], /border:\s*1px solid var\(--tier\)[^}]*border-left-width:\s*5px/);
   assert.match(/\.tier-title\s*\{[^}]*\}/.exec(css)[0], /color:\s*var\(--tier\)/);
 });
 
@@ -68,4 +68,36 @@ test('검색 버튼: 칩의 파란색과 다른 어두운 색, 큰 크기, 위�
   assert.match(rule, /min-height:\s*5\d px|min-height:\s*[5-9]\dpx/);
   assert.match(css, /\.submit-bar\s*\{[^}]*border-top:/);
   assert.match(html, /<div class="submit-bar">\s*<button type="submit" id="submit">/);
+});
+
+// ---- 박스 경계·정렬·여백 정리 ----
+const polishCss = fs.readFileSync(new URL('../public/styles.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+const hexOf = (v) => { const m = polishCss.match(new RegExp(`--${v}:\\s*#([0-9a-f]{6})`, 'i')); return m && [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)); };
+
+test('박스 경계선이 눈에 띄게 진하다(옅은 회색 #e4e8f0 → 더 진한 선)', () => {
+  const edge = hexOf('edge');
+  assert.ok(edge, '--edge 변수');
+  assert.ok(Math.max(...edge) <= 0xc8, '경계선 색이 충분히 진하다');
+  const line = hexOf('line');
+  assert.ok(Math.max(...line) <= 0xdc, '--line 도 이전보다 진하다');
+  assert.match(polishCss, /\.card\s*\{[^}]*border:\s*(?:1\.5|2)px solid var\(--edge\)/);
+  assert.match(polishCss, /select\s*\{[^}]*border:\s*(?:1\.5|2)px solid var\(--edge\)/);
+});
+
+test('선사 카테고리: 제목 칸 폭이 고정돼 모든 줄의 선사 칩 시작 위치가 같다', () => {
+  assert.match(polishCss, /\.tier\s*\{[^}]*display:grid[^}]*grid-template-columns:\s*\d+(?:\.\d+)?em\s+minmax\(0,\s*1fr\)/);
+  assert.doesNotMatch(polishCss, /\.tier-title\s*\{[^}]*min-width/);
+});
+
+test('섹션 사이에 구분선과 충분한 여백이 있다', () => {
+  assert.match(polishCss, /\.panel fieldset\s*\{[^}]*border-bottom:\s*(?:1\.5|2)px solid var\(--sidebar-line\)[^}]*padding-bottom:\s*(?:2\d)px/);
+  assert.match(polishCss, /\.brand\s*\{[^}]*margin-top:\s*(?:5\d|6\d)px/);
+  assert.match(polishCss, /\.brand h2\s*\{[^}]*border-bottom:\s*2px solid var\(--edge\)/);
+  assert.match(polishCss, /\.card\s*\{[^}]*padding:\s*2[2-6]px/);
+});
+
+test('선사 칩은 한 줄로 유지된다(줄바꿈 없음)이고 조회 컬럼 폭이 충분하다', () => {
+  assert.match(polishCss, /\.tier \.chip span\s*\{[^}]*white-space:\s*nowrap/);
+  const w = polishCss.match(/\.layout\s*\{[^}]*grid-template-columns:\s*(\d+)px\s+minmax/);
+  assert.ok(w && Number(w[1]) >= 330, '조회 컬럼 폭 330px 이상');
 });
