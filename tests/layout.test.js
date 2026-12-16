@@ -140,3 +140,21 @@ test('선박 목록은 박수 선택에도 반응한다', () => {
   assert.match(app, /\$\('#nights'\)\.addEventListener\('change',[^\n]*refreshShips/);
   assert.match(app, /shipsForSelection\([^\n]*nights/);
 });
+
+test('조회 컬럼: 여백·칩·월 격자를 줄여 세로로 덜 길다', () => {
+  const px = (re) => Number(re.exec(css)?.[1]);
+  assert.ok(px(/\.panel\s*\{[^}]*padding:(\d+)px/) <= 18, '패널 위아래 여백');
+  assert.ok(px(/\.panel fieldset\s*\{[^}]*margin:0 0 (\d+)px/) <= 16, '구역 간격');
+  assert.ok(px(/\.panel fieldset\s*\{[^}]*padding-bottom:(\d+)px/) <= 16, '구역 아래 여백');
+  assert.ok(px(/\.chip span\s*\{[^}]*padding:(\d+)px/) <= 6, '칩 높이');
+  assert.match(css, /\.month-grid\s*\{[^}]*repeat\(4,1fr\)/, '월 격자 4열');
+  assert.ok(px(/\.row\s*\{[^}]*margin-bottom:(\d+)px/) <= 16, '선택 상자 줄 간격');
+  assert.ok(px(/select\s*\{[^}]*padding:(\d+)px/) <= 9, '선택 상자 높이');
+});
+
+test('검색 버튼을 눌러 검색하면 결과가 보이도록 페이지 맨 위로 이동한다(조건 변경 자동 재검색은 제외)', () => {
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /function scrollToTop\(\)[\s\S]*?window\.scrollTo\(\{ top: 0 \}\)[\s\S]*?scrollIntoView/, '임베드(iframe)에서도 위쪽으로 보낸다');
+  assert.match(app, /addEventListener\('submit', \(e\) => \{ e\.preventDefault\(\); run\(\); scrollToTop\(\); \}\)/);
+  assert.doesNotMatch(app, /addEventListener\('change', \(\) => \{[^}]*scrollToTop/);
+});

@@ -65,7 +65,7 @@ test('검색 버튼: 칩의 파란색과 다른 어두운 색, 큰 크기, 위�
   const rule = /#search-form #submit\s*\{[^}]*\}/.exec(css)?.[0];
   assert.ok(rule, '#search-form #submit 규칙');
   assert.match(rule, /background:\s*var\(--ink\)/);
-  assert.match(rule, /min-height:\s*5\d px|min-height:\s*[5-9]\dpx/);
+  assert.match(rule, /min-height:\s*(?:4[8-9]|[5-9]\d)px/);
   assert.match(css, /\.submit-bar\s*\{[^}]*border-top:/);
   assert.match(html, /<div class="submit-bar">\s*<button type="submit" id="submit">/);
 });
@@ -90,7 +90,7 @@ test('선사 카테고리: 제목 칸 폭이 고정돼 모든 줄의 선사 칩 
 });
 
 test('섹션 사이에 구분선과 충분한 여백이 있다', () => {
-  assert.match(polishCss, /\.panel fieldset\s*\{[^}]*border-bottom:\s*(?:1\.5|2)px solid var\(--sidebar-line\)[^}]*padding-bottom:\s*(?:2\d)px/);
+  assert.match(polishCss, /\.panel fieldset\s*\{[^}]*border-bottom:\s*(?:1\.5|2)px solid var\(--sidebar-line\)[^}]*padding-bottom:\s*(?:1\d)px/);
   assert.match(polishCss, /\.brand\s*\{[^}]*margin-top:\s*(?:5\d|6\d)px/);
   assert.match(polishCss, /\.brand h2\s*\{[^}]*border-bottom:\s*2px solid var\(--edge\)/);
   assert.match(polishCss, /\.card\s*\{[^}]*padding:\s*2[2-6]px/);

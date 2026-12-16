@@ -231,10 +231,16 @@ async function init() {
   embarkReady = refreshEmbarks();
   const form = $('#search-form');
   const run = () => startSearch(new FormData(form)).catch(() => showMessage('검색 중 문제가 생겼습니다. 새로고침 후 다시 시도해 주세요.'));
-  form.addEventListener('submit', (e) => { e.preventDefault(); run(); });
+  form.addEventListener('submit', (e) => { e.preventDefault(); run(); scrollToTop(); });
   // 검색 결과가 한 번 표시된 뒤에는 조건을 바꾸는 즉시 결과를 다시 보여 준다(검색 버튼 불필요).
   form.addEventListener('change', () => { if (searched) embarkReady.then(run); }); // 출발지 목록이 갱신된 뒤에 검색한다
   $('#reset')?.addEventListener('click', resetAll);
+}
+
+/** 검색 결과가 바로 보이도록 맨 위로 올린다. 아임웹 iframe 안에서는 바깥 페이지도 함께 올라가게 한다. */
+function scrollToTop() {
+  window.scrollTo({ top: 0 });
+  document.body.scrollIntoView({ block: 'start' });
 }
 
 /** 조건을 처음 상태로 되돌리고 결과 화면을 비운다. */
