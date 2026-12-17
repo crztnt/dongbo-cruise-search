@@ -131,8 +131,9 @@ body.embed { background:transparent; display:flow-root; } /* flow-root: 푸터 �
 html.embed-fit { overflow:hidden; } /* iframe 이 내용 높이만큼 늘어났을 때만 안쪽 스크롤바를 숨긴다(embed.js) */
 body.embed .top { display:none; }
 body.embed main, body.embed footer { max-width:none; }
-body.embed main { padding-top:0; padding-left:0; padding-right:0; }
-body.embed footer { padding-left:0; padding-right:0; margin-bottom:24px; }
+body.embed { --embed-gutter:clamp(20px,4vw,72px); } /* 넓힌 iframe 에서 내용이 브라우저 왼쪽 끝에 붙지 않도록 좌우 여백 */
+body.embed main { padding-top:0; padding-left:var(--embed-gutter); padding-right:var(--embed-gutter); }
+body.embed footer { padding-left:var(--embed-gutter); padding-right:var(--embed-gutter); margin-bottom:24px; }
 
 /* 일정·지도 박스(제목 아래) */
 .itin-box { margin:10px 0 4px; border:0; border-radius:14px; background:var(--accent-soft); overflow:hidden; }
@@ -175,6 +176,9 @@ body.embed footer { padding-left:0; padding-right:0; margin-bottom:24px; }
   body.embed .layout { grid-template-columns:300px minmax(0,1fr); gap:24px; }
 }
 body.embed .brand-body { grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); }
+@media (min-width:1280px) {
+  body.embed .brand-body { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
 
 /* 맞춤 드롭다운(지역·박수·선박) */
 .dd { position:relative; }

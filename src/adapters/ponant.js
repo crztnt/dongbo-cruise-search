@@ -140,6 +140,7 @@ export async function fetchPonantHits(brand, query, signal) {
       }, body);
       if (json.error) throw new Error(`search-failed:${json.error}`);
       products.push(...(json.products ?? []));
+      if (!(json.products ?? []).length) break; // 빈 쪽이면 더 없다(수집 범위 끝의 달이 '잘림'으로 표시되지 않게)
       if (i >= (json.totalPages ?? 1)) break;
       if (i === MAX_PAGES) truncated = true;
     }

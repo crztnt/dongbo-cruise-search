@@ -165,9 +165,10 @@ test('검색 버튼을 눌러 검색하면 결과가 보이도록 페이지 맨 
 
 test('임베드 모드: 좌우 여백·간격·조회 컬럼 폭을 줄여 결과 영역을 더 넓게 쓴다', () => {
   const block = (sel) => new RegExp(`${sel}\\s*\\{[^}]*\\}`).exec(css)?.[0] ?? '';
-  assert.match(block('body\\.embed main'), /padding-left:\s*0[^;]*;[^}]*padding-right:\s*0/);
+  assert.match(block('body\\.embed main'), /padding-left:\s*var\(--embed-gutter\)[^;]*;[^}]*padding-right:\s*var\(--embed-gutter\)/);
   assert.match(css, /@media \(min-width:900px\)\s*\{[\s\S]*?body\.embed \.layout\s*\{[^}]*grid-template-columns:\s*300px minmax\(0,1fr\)[^}]*gap:\s*24px/);
   assert.match(block('body\\.embed \\.brand-body'), /minmax\(300px,1fr\)/);
+  assert.match(css, /@media \(min-width:1280px\)\s*\{[^@]*body\.embed \.brand-body\s*\{[^}]*grid-template-columns:\s*repeat\(3,minmax\(0,1fr\)\)/, '넓은 임베드는 3컬럼');
 });
 
 test('선택 상자(지역·박수·선박)는 직접 만든 드롭다운으로 바뀌고, 폼 초기화 때도 따라간다', () => {

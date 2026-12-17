@@ -35,7 +35,8 @@ test('CSS: embed-fit 이면 html 스크롤을 없애고, 임베드 본문은 아
 
 test('CSS: 임베드에서는 좌우 최대 폭 제한과 바깥 여백을 없애 iframe 폭을 전부 쓴다', () => {
   assert.match(css, /body\.embed main,\s*body\.embed footer\s*\{[^}]*max-width:\s*none/);
-  assert.match(css, /body\.embed footer\s*\{[^}]*padding-left:\s*0/);
+  assert.match(css, /body\.embed footer\s*\{[^}]*padding-left:\s*var\(--embed-gutter\)/);
+  assert.match(css, /--embed-gutter:\s*clamp\(/, '화면이 넓을수록 커지는 좌우 여백');
 });
 
 test('아임웹 붙여넣기 코드: 화면 전체 폭으로 넓히고, 안쪽 스크롤 없이 높이를 따라가며, 높이 메시지를 받는다', () => {

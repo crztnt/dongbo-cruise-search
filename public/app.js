@@ -1,4 +1,5 @@
 import { appendPaged } from './paging.js';
+import { orderSections } from './section-order.js';
 import { renderCard, renderStatus, formatStamp } from './render.js';
 import { mergeResults, filterResults } from './src/snapshot.js';
 import { linkFor } from './src/adapters/linkout.js';
@@ -304,10 +305,13 @@ export async function startSearch(formData) {
       const frag = renderBrand(b, await getJson(b.id), query);
       if (myRun !== runId) return;
       body.appendChild(frag);
+      if (!body.querySelector('.card')) section.dataset.empty = '1'; // 결과가 없는 선사는 아래로
     } catch {
       if (myRun !== runId) return;
       body.appendChild(renderStatus({ brand: b.id, status: 'error', link: linkFor(b.id, query) }));
+      section.dataset.empty = '1';
     }
+    orderSections(results);
   }
   if (myRun === runId) submit.disabled = false;
 }
