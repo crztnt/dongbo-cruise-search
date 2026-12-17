@@ -154,12 +154,16 @@ test('색상(럭셔리 톤): 세 등급은 녹색·붉은색 계열이 아닌 �
   assert.ok(hsl(t[2].base).l < 0.16, '울트라럭셔리 = 오닉스(아주 어두움)');
 });
 
-test('등급 제목: 등급 색으로 가득 찬 명판(흰 글자)과 등급을 뜻하는 마름모 1·2·3개로 꾸민다', () => {
+test('등급 제목: 등급 색 명판 + 은은한 격자 문양 배경, 등급마다 다른 유럽풍 문장(백합문·관·왕관)을 얹고 마름모는 쓰지 않는다', () => {
   const title = /\.tier-title\s*\{[^}]*\}/.exec(css)[0];
   assert.match(title, /background:\s*var\(--tier\)/);
+  assert.match(title, /background-image:\s*url\(/, '격자 문양');
   assert.match(title, /color:\s*#fff/);
-  assert.match(css, /\.tier-title::after\s*\{[^}]*mask(-image)?:[^}]*url\(/);
-  for (const [k, n] of [['premium', 1], ['luxury', 2], ['ultra', 3]]) assert.match(css, new RegExp('\\.tier\\[data-tier="' + k + '"\\]\\s*\\{[^}]*--rank:\\s*' + n));
+  assert.match(css, /\.tier-title::after\s*\{[^}]*mask:\s*var\(--emblem\)/);
+  const emblems = ['premium', 'luxury', 'ultra'].map((k) => new RegExp('\\.tier\\[data-tier="' + k + '"\\]\\s*\\{[^}]*--emblem:\\s*(url\\([^;]*\\));').exec(css)?.[1]);
+  for (const e of emblems) assert.ok(e && e.includes('data:image/svg+xml'), '문장 선언');
+  assert.equal(new Set(emblems).size, 3, '세 등급 문장이 모두 다르다');
+  assert.doesNotMatch(css, /M5 0\.5 8\.5 3\.5/, '마름모 없음');
 });
 
 test('색상(럭셔리 톤): 흰 글자가 읽히도록 각 등급 색은 대비 4.5:1 이상, 연한 면 위 등급 글자도 4.5:1 이상', () => {
