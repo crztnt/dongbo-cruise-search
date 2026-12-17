@@ -1,4 +1,5 @@
 import { tierKeyOf } from './brand-tiers.js';
+import { placeLabel } from './place-display.js';
 // 결과 화면 렌더링. 외부 사이트에서 온 문자열은 textContent 로만 넣는다(HTML 로 해석하지 않음).
 
 const NO_PRICE = '요금 확인 필요';
@@ -127,7 +128,7 @@ export function renderCard(r, doc = document, opts = {}) {
   if (tier) card.dataset.tier = tier;
   card.appendChild(el(doc, 'h3', 'card-title', r.name));
   card.appendChild(el(doc, 'p', 'card-meta', `${r.ship} · ${r.nights}박`));
-  card.appendChild(el(doc, 'p', 'card-route', `${r.embark} → ${r.disembark}`));
+  card.appendChild(el(doc, 'p', 'card-route', `${placeLabel(r.embark)} → ${placeLabel(r.disembark)}`));
 
   // 일정은 카드마다 한 번만 불러온다(실패하면 다음에 다시 시도). 지도는 불러오는 즉시 상품명 아래에 보여 준다.
   if (opts.loadItinerary) {
