@@ -133,7 +133,8 @@ export function buildCarnivalUrl(brand, query, start, rows) {
 }
 
 const PAGE_ROWS = 20;
-const MAX_PAGES = 5;
+// 20건씩 20쪽 = 월 최대 400건. 성수기 달은 100건을 넘기므로 5쪽에서 끊으면 뒤쪽 항차가 빠진다.
+export const MAX_PAGES = 20;
 
 /**
  * 기본 조회: Playwright 로 공식 검색 페이지를 열고, 그 페이지 안에서 같은 출처의 검색 주소를 호출한다.

@@ -115,7 +115,7 @@ export function buildPonantRequest(brand, query, page = 1) {
   };
 }
 
-const MAX_PAGES = 6; // 한 번에 12건 고정 -> 최대 72건
+export const MAX_PAGES = 12; // 한 번에 12건 고정 -> 최대 144건
 
 /** 기본 조회: au.ponant.com/cruises 를 열고 그 페이지 안에서 검색 API 를 호출한다(위장 없음). */
 export async function fetchPonantHits(brand, query, signal) {

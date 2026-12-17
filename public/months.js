@@ -1,5 +1,5 @@
-/** 이번 달부터 count 개월 목록 */
-export function monthWindow(now = new Date(), count = 24) {
+/** 이번 달부터 count 개월 목록(수집 범위 scripts/collect.mjs 의 --months 와 같게 유지: 폴고갱은 약 37개월 뒤까지 예약을 받는다) */
+export function monthWindow(now = new Date(), count = 38) {
   let year = now.getFullYear();
   let month = now.getMonth() + 1;
   const list = [];

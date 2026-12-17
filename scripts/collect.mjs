@@ -1,5 +1,5 @@
 // 4개 선사의 일정을 수집해 public/data/*.json 으로 저장한다. (GitHub Actions 에서 매일 실행)
-//   node scripts/collect.mjs [--months=18] [--brands=hal,sbn]
+//   node scripts/collect.mjs [--months=38] [--brands=hal,sbn]
 import fs from 'node:fs';
 import path from 'node:path';
 import { collectBrand } from '../src/collect.js';
@@ -14,7 +14,7 @@ import { embarkPorts, regionKeysInData, shipsInData } from '../src/options.js';
 import { closeBrowser } from '../src/browser.js';
 
 const arg = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) ?? `--${k}=${d}`).split('=')[1];
-const MONTHS = Number(arg('months', 18));
+const MONTHS = Number(arg('months', 38));
 const BRAND_IDS = arg('brands', 'hal,sbn,ponant,pg').split(',');
 const DIR = path.join(import.meta.dirname, '..', 'public', 'data');
 fs.mkdirSync(DIR, { recursive: true });

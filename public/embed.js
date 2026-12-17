@@ -4,7 +4,12 @@ if (new URLSearchParams(location.search).has('embed')) {
 
   // documentElement.scrollHeight 는 iframe 보다 작아지지 않으므로(결과가 줄어도 그대로) 본문 실제 높이를 쓴다.
   const height = () => Math.ceil(document.body.getBoundingClientRect().height);
-  const send = () => parent.postMessage({ type: 'cruise-search-height', height: height() }, '*');
+  const send = () => {
+    const h = height();
+    // 부모가 iframe 을 내용 높이만큼 늘려 놓았을 때만 안쪽 스크롤바를 없앤다(아직이면 내용이 잘리지 않게 남겨 둔다).
+    document.documentElement.classList.toggle('embed-fit', innerHeight >= h - 1);
+    parent.postMessage({ type: 'cruise-search-height', height: h }, '*');
+  };
 
   new ResizeObserver(send).observe(document.body);
   addEventListener('load', send);
