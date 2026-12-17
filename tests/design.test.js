@@ -56,9 +56,8 @@ test('선사 카테고리: 카테고리마다 서로 다른 색을 쓰고, 선�
   assert.match(app, /dataset\.tier\s*=/);
 });
 
-test('선사 카테고리: 카테고리 제목과 왼쪽 띠로 구역이 눈에 띈다', () => {
-  assert.match(/\.tier\s*\{[^}]*\}/.exec(css)[0], /border:\s*1px solid var\(--tier\)[^}]*border-left-width:\s*5px/);
-  assert.match(/\.tier-title\s*\{[^}]*\}/.exec(css)[0], /color:\s*var\(--tier\)/);
+test('선사 카테고리: 등급 명판이 박스 왼쪽을 채워 구역이 눈에 띈다', () => {
+  assert.match(/\.tier\s*\{[^}]*\}/.exec(css)[0], /overflow:\s*hidden/);
 });
 
 test('검색 버튼: 칩의 파란색과 다른 어두운 색, 큰 크기, 위쪽 구분선으로 한눈에 구별된다', () => {
@@ -141,13 +140,26 @@ const tierVars = (k) => {
 const lum = (hex) => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
 const contrastOnWhite = (hex) => 1.05 / (lum(hex) + 0.05);
 
-test('색상(럭셔리 톤): 세 등급은 녹색이 아닌 서로 다른 색(슬레이트 스틸 / 보르도 와인 / 오닉스)이다', () => {
+test('색상(럭셔리 톤): 세 등급은 녹색·붉은색 계열이 아닌 스톤 그레이 / 딥 네이비 / 오닉스이다', () => {
   const t = ['premium', 'luxury', 'ultra'].map((k) => ({ ...tierVars(k), k }));
   assert.equal(new Set(t.map((x) => x.base)).size, 3);
-  for (const x of t) { const c = hsl(x.base); assert.ok(!(c.s >= 0.15 && c.h >= 75 && c.h <= 190), x.k + ' 은 녹색~청록 계열이 아니다'); }
-  const wine = hsl(t[1].base);
-  assert.ok(wine.h >= 335 && wine.h <= 355, '럭셔리 = 보르도 와인');
+  for (const x of [...t.map((y) => y.base), ...t.map((y) => y.soft)]) {
+    const c = hsl(x);
+    assert.ok(!(c.s >= 0.1 && c.h >= 75 && c.h <= 190), x + ' 녹색~청록 계열 금지');
+    assert.ok(!(c.s >= 0.1 && (c.h <= 20 || c.h >= 320)), x + ' 붉은색·와인 계열 금지');
+  }
+  assert.ok(hsl(t[0].base).s < 0.12, '프리미엄 = 거의 무채색 스톤 그레이');
+  const navy = hsl(t[1].base);
+  assert.ok(navy.h >= 205 && navy.h <= 230 && navy.l < 0.3, '럭셔리 = 딥 네이비');
   assert.ok(hsl(t[2].base).l < 0.16, '울트라럭셔리 = 오닉스(아주 어두움)');
+});
+
+test('등급 제목: 등급 색으로 가득 찬 명판(흰 글자)과 등급을 뜻하는 마름모 1·2·3개로 꾸민다', () => {
+  const title = /\.tier-title\s*\{[^}]*\}/.exec(css)[0];
+  assert.match(title, /background:\s*var\(--tier\)/);
+  assert.match(title, /color:\s*#fff/);
+  assert.match(css, /\.tier-title::after\s*\{[^}]*mask(-image)?:[^}]*url\(/);
+  for (const [k, n] of [['premium', 1], ['luxury', 2], ['ultra', 3]]) assert.match(css, new RegExp('\\.tier\\[data-tier="' + k + '"\\]\\s*\\{[^}]*--rank:\\s*' + n));
 });
 
 test('색상(럭셔리 톤): 흰 글자가 읽히도록 각 등급 색은 대비 4.5:1 이상, 연한 면 위 등급 글자도 4.5:1 이상', () => {

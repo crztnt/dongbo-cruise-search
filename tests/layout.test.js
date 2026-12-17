@@ -120,8 +120,8 @@ test('선사 카테고리가 조회 조건의 맨 위(출발 월보다 앞)에 �
 });
 
 test('선사 카테고리는 공간을 적게 쓴다(칩이 가로로 나열되고 여백이 작다)', () => {
-  const tier = css.match(/\n\.tier\s*\{([^}]*)\}/)[1];
-  assert.match(tier, /padding:\s*(?:[4-8]px)\s+(?:[4-9]|1[0-2])px/, '세로 안쪽 여백 4~8px');
+  const chips = css.match(/\n\.tier \.chips\s*\{([^}]*)\}/)[1];
+  assert.match(chips, /padding:\s*(?:[4-8]px)\s+(?:[4-9]|1[0-2])px/, '세로 안쪽 여백 4~8px');
   assert.match(css, /\.tier\s*\{[^}]*display:grid/, '제목과 칩을 한 줄에');
 });
 
