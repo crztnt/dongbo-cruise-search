@@ -1,3 +1,4 @@
+import { appendPaged } from './paging.js';
 import { renderCard, renderStatus, formatStamp } from './render.js';
 import { mergeResults, filterResults } from './src/snapshot.js';
 import { linkFor } from './src/adapters/linkout.js';
@@ -321,7 +322,7 @@ function renderBrand(brand, data, query) {
 
   const list = filterResults(mergeResults(usable.flatMap((e) => e.results)), query);
   if (!list.length) frag.appendChild(renderStatus({ brand: brand.id, status: 'empty' }));
-  for (const r of list) frag.appendChild(renderCard(r, document, { loadItinerary }));
+  appendPaged(frag, list, (r) => renderCard(r, document, { loadItinerary }));
 
   const stale = entries.some((e) => !e.ok);
   const truncated = entries.some((e) => e.truncated);

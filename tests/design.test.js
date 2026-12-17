@@ -64,7 +64,7 @@ test('선사 카테고리: 카테고리 제목과 왼쪽 띠로 구역이 눈에
 test('검색 버튼: 칩의 파란색과 다른 어두운 색, 큰 크기, 위쪽 구분선으로 한눈에 구별된다', () => {
   const rule = /#search-form #submit\s*\{[^}]*\}/.exec(css)?.[0];
   assert.ok(rule, '#search-form #submit 규칙');
-  assert.match(rule, /background:\s*linear-gradient\(180deg,#2f393f,#161c20\)/, '그래파이트 새틴(어두운 색)');
+  assert.match(rule, /background:\s*var\(--ink\)/, '그래파이트(어두운 색, 평면)');
   assert.match(rule, /min-height:\s*(?:4[8-9]|[5-9]\d)px/);
   assert.match(css, /\.submit-bar\s*\{[^}]*border-top:/);
   assert.match(html, /<div class="submit-bar">\s*<button type="submit" id="submit">/);
@@ -136,46 +136,41 @@ test('색상: 포인트는 슬레이트 청록(색상각 165~200°), 바탕은 �
 const tierVars = (k) => {
   const m = new RegExp(`\\.tier\\[data-tier="${k}"\\]\\s*\\{([^}]*)\\}`).exec(css)[1];
   const get = (v) => new RegExp(`--${v}:\\s*(#[0-9a-f]{6})`, 'i').exec(m)[1];
-  return { base: get('tier'), hi: get('tier-hi'), lo: get('tier-lo'), soft: get('tier-soft') };
+  return { base: get('tier'), soft: get('tier-soft') };
 };
 const lum = (hex) => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
 const contrastOnWhite = (hex) => 1.05 / (lum(hex) + 0.05);
 
-test('색상(B안 제이드): 세 등급은 같은 녹색 계열이고 프리미엄→럭셔리→울트라럭셔리로 갈수록 채도가 오른다', () => {
+test('색상(럭셔리 톤): 세 등급은 녹색이 아닌 서로 다른 색(슬레이트 스틸 / 보르도 와인 / 오닉스)이다', () => {
   const t = ['premium', 'luxury', 'ultra'].map((k) => ({ ...tierVars(k), k }));
-  const hs = t.map((x) => hsl(x.base));
-  for (const c of hs) assert.ok(c.h >= 150 && c.h <= 175, '제이드 계열 색상각 150~175°');
-  assert.ok(hs[0].s < hs[1].s && hs[1].s < hs[2].s, '채도가 단계마다 오른다');
-  assert.ok(hs[2].s - hs[0].s >= 0.5, '단계 차이가 눈에 보인다');
   assert.equal(new Set(t.map((x) => x.base)).size, 3);
+  for (const x of t) { const c = hsl(x.base); assert.ok(!(c.s >= 0.15 && c.h >= 75 && c.h <= 190), x.k + ' 은 녹색~청록 계열이 아니다'); }
+  const wine = hsl(t[1].base);
+  assert.ok(wine.h >= 335 && wine.h <= 355, '럭셔리 = 보르도 와인');
+  assert.ok(hsl(t[2].base).l < 0.16, '울트라럭셔리 = 오닉스(아주 어두움)');
 });
 
-test('색상(B안 제이드): 흰 글자가 읽히도록 각 등급 기본·위쪽 색 모두 대비 4.5:1 이상, 연한 면 위 등급 글자도 4.5:1 이상', () => {
+test('색상(럭셔리 톤): 흰 글자가 읽히도록 각 등급 색은 대비 4.5:1 이상, 연한 면 위 등급 글자도 4.5:1 이상', () => {
   for (const k of ['premium', 'luxury', 'ultra']) {
     const v = tierVars(k);
     assert.ok(contrastOnWhite(v.base) >= 4.5, k + ' 기본색');
-    assert.ok(contrastOnWhite(v.hi) >= 4.5, k + ' 그라데이션 위쪽색');
     assert.ok((lum(v.soft) + 0.05) / (lum(v.base) + 0.05) >= 4.5, k + ' 연한 면 위 글자');
   }
 });
 
-test('질감: 등급이 오를수록 입체감이 오른다(프리미엄 매트 → 럭셔리 새틴 → 울트라 광택+노이즈), 필터·블러는 쓰지 않는다', () => {
-  const rule = (sel) => new RegExp(sel.replace(/[[\]"().*+?^$|]/g, '\\$&') + '\\s*\\{[^}]*\\}').exec(css)?.[0] ?? '';
-  assert.doesNotMatch(rule('.tier[data-tier="premium"]:not(.x)'), /gradient/);
-  assert.match(css, /\.tier\[data-tier="luxury"\]\s*\{[^}]*linear-gradient/);
-  assert.match(css, /\.tier\[data-tier="ultra"\]\s*\{[^}]*radial-gradient[^}]*var\(--noise\)/);
-  assert.match(css, /--noise:\s*url\("data:image\/svg\+xml/);
-  for (const [k, px] of [['premium', 3], ['luxury', 4], ['ultra', 5]]) {
-    assert.match(css, new RegExp(`\\.card\\[data-tier="${k}"\\]::before\\s*\\{[^}]*height:\\s*${px}px`), k + ' 카드 위쪽 띠 ' + px + 'px');
+test('입체감 통일: 등급·조회 컬럼·검색 버튼·카드 어디에도 등급별 그림자·그라데이션·노이즈 질감이 없다(떠 있는 드롭다운 메뉴와 포커스 링만 예외)', () => {
+  assert.doesNotMatch(css, /--noise|radial-gradient/);
+  const rules = [...css.matchAll(/([^{}@]+)\{([^}]*)\}/g)];
+  const shaded = rules.filter(([, sel, body]) => /box-shadow:\s*(?!none|0 0 0 3px)/.test(body) && !/dd-menu/.test(sel)).map(([, sel]) => sel.trim());
+  // 카드·패널의 기본 그림자는 한 가지로 통일(등급 셀렉터가 아닌 .card, .panel 에만 허용)
+  assert.deepEqual(shaded.filter((s) => /data-tier|\.tier/.test(s)), []);
+  for (const sel of ['.tier', '.card', '.panel', '#search-form #submit']) {
+    const rule = new RegExp(sel.replace(/[#.]/g, '\\$&') + '\\s*\\{[^}]*\\}').exec(css)[0];
+    assert.doesNotMatch(rule, /gradient/, sel);
   }
+  assert.match(css, /\.card\[data-tier\]::before\s*\{[^}]*height:\s*4px/);
   assert.doesNotMatch(css, /backdrop-filter|filter:\s*blur/);
-  assert.match(css, /@media \(forced-colors:\s*active\)/);
-  assert.match(css, /@media \(prefers-reduced-motion:\s*reduce\)/);
-});
-
-test('질감: 조회 컬럼은 거의 흰 새틴(위→아래 그라데이션 + 위쪽 빛 테두리), 검색 버튼은 그래파이트 새틴', () => {
-  assert.match(css, /\.panel\s*\{[^}]*linear-gradient[^}]*inset 0 1px 0 #fff/);
-  assert.match(css, /#search-form #submit\s*\{[^}]*linear-gradient[^}]*inset 0 1px 0 rgba\(255,255,255/);
+  assert.match(css, /@media \(forced-colors:\s*active\)\s*\{[^@]*\.tier-title\s*\{[^}]*color:\s*CanvasText\s*!important/);
 });
 
 test('디자인 점검: 접근성 기본기(포커스 링, 움직임 줄이기, 보조 글자색 대비, 큰 목록 렌더 비용)', () => {
@@ -194,9 +189,4 @@ test('디자인 점검: 출발 월 선택 상자가 다른 선택 상자와 같�
   assert.match(m, /border:1\.5px solid var\(--edge\)/);
   assert.match(m, /border-radius:12px/);
   assert.match(css, /\.official-link\s*\{[^}]*min-height:\s*44px/);
-});
-
-test('질감 보정: 좁은 화면에서는 울트라 선택 칩의 그림자를 줄이고, 고대비 모드에서는 등급 제목 색을 시스템 글자색으로 고정한다', () => {
-  assert.match(css, /@media \(max-width:720px\)\s*\{[^@]*\.tier\[data-tier="ultra"\] \.chip input:checked \+ span\s*\{[^}]*0 2px 5px -2px rgba\(var\(--tier-rgb\),\.5\)/);
-  assert.match(css, /@media \(forced-colors:\s*active\)\s*\{[^@]*\.tier-title\s*\{[^}]*color:\s*CanvasText\s*!important/);
 });
