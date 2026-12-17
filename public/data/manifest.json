@@ -1,31 +1,31 @@
 {
  "brands": {
   "pg": {
-   "generatedAt": "2026-12-16T09:00:43.007Z",
+   "generatedAt": "2026-12-17T01:10:53.664Z",
    "okMonths": 18,
    "failedMonths": 0,
    "results": 47
   },
   "ponant": {
-   "generatedAt": "2026-12-16T09:00:43.007Z",
+   "generatedAt": "2026-12-17T01:10:53.664Z",
    "okMonths": 18,
    "failedMonths": 0,
    "results": 398
   },
   "sbn": {
-   "generatedAt": "2026-12-16T09:00:43.007Z",
+   "generatedAt": "2026-12-17T01:10:53.664Z",
    "okMonths": 18,
    "failedMonths": 0,
    "results": 408
   },
   "hal": {
-   "generatedAt": "2026-12-16T09:00:43.007Z",
+   "generatedAt": "2026-12-17T01:10:53.664Z",
    "okMonths": 18,
    "failedMonths": 0,
-   "results": 989
+   "results": 990
   }
  },
- "generatedAt": "2026-12-16T09:00:43.007Z",
+ "generatedAt": "2026-12-17T01:10:53.664Z",
  "months": [
   "2026-12",
   "2027-01",
