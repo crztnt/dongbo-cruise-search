@@ -122,6 +122,15 @@ export function renderItinerary(it, doc = document, opts = {}) {
  * @param {import('../src/types.js').CruiseResult} r
  * @param {{loadItinerary?: (r:object)=>Promise<object|null>}} [opts]
  */
+// 할인가 옆의 작은 배지: 얼리 부킹은 "EB 25%", 스페셜 오퍼는 "특가 10%". 정상가는 마우스를 올리면 알려 준다.
+function discountBadge(dc, currency, doc) {
+  const eb = dc.kind === 'EB';
+  const badge = el(doc, 'span', 'dep-discount', `${eb ? 'EB' : '특가'} ${dc.pct}%`);
+  const orig = dc.original ? ` (정상가 ${formatPrice(dc.original, currency)})` : '';
+  badge.title = `${eb ? '얼리 부킹 보너스' : '스페셜 오퍼'} ${dc.pct}% 할인이 적용된 요금입니다${orig}`;
+  return badge;
+}
+
 export function renderCard(r, doc = document, opts = {}) {
   const card = el(doc, 'article', 'card');
   const tier = tierKeyOf(r.brand);
@@ -176,7 +185,9 @@ export function renderCard(r, doc = document, opts = {}) {
   for (const d of r.departures) {
     const li = el(doc, 'li', d.price === null ? 'departure no-price' : 'departure');
     li.appendChild(el(doc, 'span', 'dep-date', d.ship ? `${formatDateWithDay(d.date)} · ${d.ship}` : formatDateWithDay(d.date)));
-    li.appendChild(el(doc, 'span', 'dep-price', formatPrice(d.price, r.currency)));
+    const priceEl = el(doc, 'span', 'dep-price', formatPrice(d.price, r.currency));
+    if (d.discount && d.price !== null) priceEl.prepend(discountBadge(d.discount, r.currency, doc));
+    li.appendChild(priceEl);
     list.appendChild(li);
   }
   // 출발일/요금은 접힌 박스로 묶어 두고, 누르면 펼쳐서 나열한다.
@@ -197,7 +208,7 @@ export function renderCard(r, doc = document, opts = {}) {
   depBox.append(depToggle, depPanel);
   card.appendChild(depBox);
 
-  const lowest = r.brand === 'ponant' || r.brand === 'pg' ? ' 예약 가능한 객실 중 최저 요금입니다.' : '';
+  const lowest = r.brand === 'ponant' || r.brand === 'pg' ? ' 예약 가능한 객실 중 최저 요금이며, 얼리 부킹 등 할인이 적용된 경우 할인가로 표시하고 요금 옆에 할인율(예: EB 25%)을 붙입니다.' : '';
   const note = `요금은 공식 사이트 기준 2인 1실 기준 1인 요금(${r.currency})이며 변동될 수 있습니다.${lowest}`;
   card.appendChild(el(doc, 'p', 'card-note', note));
   const link = officialLink(doc, r.url, '공식 사이트에서 보기');

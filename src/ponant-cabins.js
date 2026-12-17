@@ -5,7 +5,8 @@ const PRICE_NOTE = '요금 확인 필요';
  * 상세 페이지 HTML -> 객실별 요금과 최저 예약 가능 요금. 객실 구역이 없으면 null.
  * 객실 카드의 "Sold out" 배지는 해당 객실 사진 바로 앞에 붙어 있고, 요금은 "AU$14,250 /person" 형태의 1인 요금이다.
  * @param {string} html
- * @returns {{cabins:{name:string, price:number|null, soldOut:boolean}[], lowestAvailable:number|null}|null}
+ * 얼리 부킹/스페셜 오퍼 객실은 "-30% Early Booking Bonus" 배지와 "Original price: 정상가 할인가" 로 나오며, price 는 할인가, discount 에 { pct, kind:'EB'|'SP', original } 를 담는다.
+ * @returns {{cabins:{name:string, price:number|null, soldOut:boolean, discount:{pct:number,kind:'EB'|'SP',original:number}|null}[], lowestAvailable:number|null, lowestDiscount:{pct:number,kind:'EB'|'SP',original:number}|null}|null}
  */
 export function parseCabinPrices(html) {
   const marker = String(html).indexOf('id="staterooms-and-suites"');
@@ -22,19 +23,38 @@ export function parseCabinPrices(html) {
 
   const cabins = [];
   let pendingSold = false;
+  let pendingBadge = null; // "-30% Early Booking Bonus" 배지는 해당 객실 사진 앞에 붙는다
   let cur = null;
+  let prices = [];
+  let original = false; // "Original price:" 뒤에는 정상가, 할인가 순서로 두 요금이 나온다
+  const close = () => {
+    if (!cur) return;
+    if (prices.length) cur.price = prices[prices.length - 1]; // 할인 객실은 마지막 요금이 실제 예약 요금
+    if (cur.badge && prices.length > 1) cur.discount = { ...cur.badge, original: prices[0] };
+    delete cur.badge;
+  };
   for (const t of tokens) {
     const m = /^@@CABIN:(.*)@@$/.exec(t);
     if (t === 'Sold out') { pendingSold = true; continue; }
-    if (m) { cur = { name: m[1], price: null, soldOut: pendingSold }; pendingSold = false; cabins.push(cur); continue; }
-    if (cur && cur.price === null) {
-      const p = /^[A-Z]{0,3}\$\s*([\d,]+(?:\.\d+)?)$/.exec(t);
-      if (p) cur.price = Number(p[1].replace(/,/g, ''));
+    const b = /^-(\d+)%\s+(Early Booking Bonus|Special Offer)$/i.exec(t);
+    if (b) { pendingBadge = { pct: Number(b[1]), kind: /early/i.test(b[2]) ? 'EB' : 'SP' }; continue; }
+    if (m) {
+      close();
+      cur = { name: m[1], price: null, soldOut: pendingSold, discount: null, badge: pendingBadge };
+      pendingSold = false; pendingBadge = null; prices = []; original = false;
+      cabins.push(cur);
+      continue;
     }
+    if (!cur) continue;
+    if (/^Original price:?$/i.test(t)) { original = true; continue; }
+    const p = /^[A-Z]{0,3}\$\s*([\d,]+(?:\.\d+)?)$/.exec(t);
+    if (p && prices.length < (original ? 2 : 1)) prices.push(Number(p[1].replace(/,/g, '')));
   }
+  close();
   if (!cabins.length) return null;
-  const open = cabins.filter((c) => !c.soldOut && c.price !== null).map((c) => c.price);
-  return { cabins, lowestAvailable: open.length ? Math.min(...open) : null };
+  const open = cabins.filter((c) => !c.soldOut && c.price !== null);
+  const lowest = open.length ? open.reduce((a, c) => (c.price < a.price ? c : a)) : null;
+  return { cabins, lowestAvailable: lowest ? lowest.price : null, lowestDiscount: lowest ? lowest.discount : null };
 }
 
 /**
@@ -72,6 +92,7 @@ export async function enrichPonantPrices(data, { fetchHtml, concurrency = 3, pau
         const parsed = await cache.get(d.url);
         if (!parsed) { failed++; continue; }
         d.price = parsed.lowestAvailable;
+        if (parsed.lowestDiscount) d.discount = parsed.lowestDiscount; else delete d.discount;
         if (d.price === null) r.priceNote = PRICE_NOTE;
         updated++;
       } catch {
