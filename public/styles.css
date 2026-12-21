@@ -105,8 +105,8 @@ footer { max-width:1840px; margin:40px auto; padding:0 16px; color:var(--muted);
 .month-year { display:none; margin-bottom:0; }
 .month-year.current { display:block; }
 .month-year-title { display:none; }
-.month-grid { grid-template-columns:repeat(4,1fr); gap:6px; }
-.month-grid .chip span { padding:12px 2px; font-size:.95rem; }
+.month-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px; }
+.month-grid .chip span { display:block; width:100%; padding:12px 0; font-size:.95rem; text-align:center; white-space:nowrap; }
 .chip-empty { display:block; }
 .month-done { display:block; width:100%; margin-top:10px; padding:10px; font-size:.95rem; }
 @media (min-width:700px) {
@@ -115,7 +115,7 @@ footer { max-width:1840px; margin:40px auto; padding:0 16px; color:var(--muted);
 }
 /* 넓은 화면: 조회 조건은 왼쪽 패널, 결과는 가운데 영역 */
 @media (min-width:900px) {
-  .month-grid { gap:4px; }
+  .month-grid { gap:5px; }
   .month-grid .chip span { padding:7px 2px; font-size:.85rem; }
   .layout { display:grid; grid-template-columns:340px minmax(0,1fr); gap:40px; align-items:start; }
   .row { grid-template-columns:1fr; }

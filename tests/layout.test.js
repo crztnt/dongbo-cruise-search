@@ -151,7 +151,7 @@ test('조회 컬럼: 여백·칩·월 격자를 줄여 세로로 덜 길다', ()
   assert.ok(px(/\.panel fieldset\s*\{[^}]*margin:0 0 (\d+)px/) <= 16, '구역 간격');
   assert.ok(px(/\.panel fieldset\s*\{[^}]*padding-bottom:(\d+)px/) <= 16, '구역 아래 여백');
   assert.ok(px(/\.chip span\s*\{[^}]*padding:(\d+)px/) <= 6, '칩 높이');
-  assert.match(css, /\.month-grid\s*\{[^}]*repeat\(4,1fr\)/, '월 격자 4열');
+  assert.match(css, /\.month-grid\s*\{[^}]*repeat\(6,minmax\(0,1fr\)\)/, '월 격자 6열(한 줄에 6개, 칸 크기 동일)');
   assert.ok(px(/\.row\s*\{[^}]*margin-bottom:(\d+)px/) <= 16, '선택 상자 줄 간격');
   assert.ok(px(/select\s*\{[^}]*padding:(\d+)px/) <= 9, '선택 상자 높이');
 });
