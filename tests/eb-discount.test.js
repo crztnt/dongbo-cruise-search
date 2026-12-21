@@ -75,5 +75,5 @@ test('renderCard: 할인가는 요금 옆에 작은 "EB 25%" 배지와 정상가
   assert.match(badge.title, /4,000/);
   assert.equal(rows[1].querySelector('.dep-discount'), null);
   assert.equal(rows[2].querySelector('.dep-discount').textContent, '특가 10%');
-  assert.match(card.querySelector('.card-note').textContent, /할인/);
+  assert.doesNotMatch(card.querySelector('.card-note').textContent, /할인|붙입니다/, '기능 설명 문장은 화면에 쓰지 않는다');
 });

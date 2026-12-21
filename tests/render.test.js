@@ -305,3 +305,14 @@ test('renderCard: 선사 등급을 data-tier 로 달아 CSS 가 등급별 위쪽
   assert.equal(renderCard({ ...base, brand: 'sbn' }, doc).dataset.tier, 'ultra');
   assert.equal(renderCard({ ...base, brand: 'zzz' }, doc).dataset.tier, undefined);
 });
+
+test('안내문: 최저 요금까지만 안내하고 할인 기능 설명은 화면에 쓰지 않으며, 할인이 있는 출발일에는 할인가와 배지가 실제로 표시된다', () => {
+  const none = renderCard({ ...base, brand: 'ponant', currency: 'AUD', departures: [{ date: '2027-07-24', price: 13130 }] }, doc);
+  const noteText = none.querySelector('.card-note').textContent;
+  assert.match(noteText, /예약 가능한 객실 중 최저 요금입니다\./);
+  assert.doesNotMatch(noteText, /할인|EB|붙입니다/);
+  const withDc = renderCard({ ...base, brand: 'ponant', currency: 'AUD', departures: [{ date: '2027-07-24', price: 10000, discount: { kind: 'EB', pct: 25, original: 13333 } }] }, doc);
+  assert.doesNotMatch(withDc.querySelector('.card-note').textContent, /할인|EB|붙입니다/);
+  assert.equal(withDc.querySelector('.dep-discount').textContent, 'EB 25%');
+  assert.match(withDc.querySelector('.dep-price').textContent, /10,000/);
+});
