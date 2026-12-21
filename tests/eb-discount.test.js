@@ -77,3 +77,12 @@ test('renderCard: 할인가는 요금 옆에 작은 "EB 25%" 배지와 정상가
   assert.equal(rows[2].querySelector('.dep-discount').textContent, '특가 10%');
   assert.doesNotMatch(card.querySelector('.card-note').textContent, /할인|붙입니다/, '기능 설명 문장은 화면에 쓰지 않는다');
 });
+
+test('화면 하단 안내에도 할인 기능 설명 문장은 쓰지 않는다(최저 요금 안내와 공식 사이트 확인 안내만)', async () => {
+  const fs = await import('node:fs');
+  const html = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  const foot = /<footer[\s\S]*?<\/footer>/.exec(html)[0];
+  assert.doesNotMatch(foot, /얼리 부킹|할인율을 함께/);
+  assert.match(foot, /최저 요금입니다/);
+  assert.match(foot, /공식 사이트에서 확인/);
+});
