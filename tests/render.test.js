@@ -39,7 +39,7 @@ test('renderCard shows a price for each departure and a note when missing', () =
 });
 
 test('renderCard links to the official page safely', () => {
-  const a = renderCard(base, doc).querySelector('a');
+  const a = renderCard(base, doc).querySelector('a.official-link');
   assert.equal(a.getAttribute('href'), base.url);
   assert.equal(a.getAttribute('target'), '_blank');
   assert.match(a.getAttribute('rel'), /noopener/);
@@ -47,7 +47,7 @@ test('renderCard links to the official page safely', () => {
 
 test('renderCard refuses non-https links', () => {
   const card = renderCard({ ...base, url: 'javascript:alert(1)' }, doc);
-  assert.equal(card.querySelector('a'), null);
+  assert.equal(card.querySelector('a.official-link'), null);
 });
 
 test('renderCard states that prices follow the official site and vary', () => {

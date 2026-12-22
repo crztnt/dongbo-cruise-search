@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>크루즈 예약 신청</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="reserve.css">
+</head>
+<body class="reserve-page">
+  <header class="top">
+    <p class="eyebrow">DONGBO CRUISE.</p>
+    <h1>크루즈 예약 신청</h1>
+    <p class="sub">신청 내용을 보내 주시면 담당자가 확인 후 연락드립니다.</p>
+  </header>
+
+  <main class="reserve-main">
+    <a class="reserve-back" id="back" href="index.html">← 검색 결과로 돌아가기</a>
+
+    <section id="done" class="reserve-done" hidden aria-live="polite" tabindex="-1">
+      <h2>신청이 접수되었습니다</h2>
+      <p>접수번호 <strong id="done-no"></strong></p>
+      <p>입력하신 연락처와 이메일로 담당자가 확인 후 연락드립니다. 신청 접수는 예약 확정이 아니며, 요금과 객실 상황은 상담 시 다시 안내드립니다.</p>
+      <p><a class="reserve-back" id="done-back" href="index.html">다른 일정 더 보기</a></p>
+    </section>
+
+    <form id="reserve-form" class="reserve-form" novalidate>
+      <section class="reserve-sec" aria-labelledby="h-sailing">
+        <h2 id="h-sailing">선택한 일정</h2>
+        <dl id="sailing-summary" class="sailing-summary"></dl>
+        <p id="sailing-missing" class="form-error" hidden>선택한 일정 정보가 없습니다. 검색 화면에서 출발일의 "예약하기"를 눌러 다시 들어와 주세요.</p>
+      </section>
+
+      <section class="reserve-sec" aria-labelledby="h-applicant">
+        <h2 id="h-applicant">신청자 정보</h2>
+        <div class="field">
+          <label for="applicantName">신청자 성명 <b class="req" aria-hidden="true">필수</b></label>
+          <input id="applicantName" name="applicantName" type="text" autocomplete="name" maxlength="60" required>
+          <p class="field-error" data-for="applicantName" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="applicantPhone">신청자 연락처 <b class="req" aria-hidden="true">필수</b></label>
+          <input id="applicantPhone" name="applicantPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="010-1234-5678" required>
+          <p class="field-error" data-for="applicantPhone" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="applicantEmail">신청자 이메일 <b class="req" aria-hidden="true">필수</b></label>
+          <input id="applicantEmail" name="applicantEmail" type="email" autocomplete="email" maxlength="120" required>
+          <p class="field-error" data-for="applicantEmail" role="alert"></p>
+        </div>
+      </section>
+
+      <section class="reserve-sec" aria-labelledby="h-pax">
+        <h2 id="h-pax">탑승 승객 정보</h2>
+        <p class="hint">여권에 적힌 대로 입력해 주세요. 승객이 여러 명이면 "승객 추가"를 눌러 한 명씩 입력합니다.</p>
+        <div id="passengers"></div>
+        <p class="field-error" data-for="passengers" role="alert"></p>
+        <button type="button" id="add-passenger" class="btn-secondary">+ 승객 추가</button>
+      </section>
+
+      <section class="reserve-sec" aria-labelledby="h-consent">
+        <h2 id="h-consent">개인정보 수집·이용 동의</h2>
+        <p class="hint consent-text">수집 항목: 신청자 성명·연락처·이메일, 탑승 승객의 여권 영문 성명·성별·생년월일<br>이용 목적: 크루즈 예약 상담 및 예약 진행<br>여권번호, 카드 등 결제 정보는 이 화면에서 받지 않습니다.</p>
+        <label class="check"><input type="checkbox" id="consent" name="consent" required> 위 내용을 확인했으며 개인정보 수집·이용에 동의합니다. <b class="req" aria-hidden="true">필수</b></label>
+        <p class="field-error" data-for="consent" role="alert"></p>
+      </section>
+
+      <div class="hp" aria-hidden="true"><label>웹사이트<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+
+      <p id="form-error" class="form-error" role="alert" hidden></p>
+      <button type="submit" id="submit" class="btn-primary">신청 접수</button>
+    </form>
+  </main>
+
+  <template id="passenger-tpl">
+    <fieldset class="pax-card">
+      <legend class="pax-title">승객 <span class="pax-no"></span></legend>
+      <button type="button" class="pax-remove" aria-label="이 승객 삭제">삭제</button>
+      <div class="pax-grid">
+        <div class="field">
+          <label data-label="passportName">탑승 승객 여권 영문 성명 <b class="req" aria-hidden="true">필수</b></label>
+          <input type="text" data-f="passportName" autocapitalize="characters" autocomplete="off" maxlength="60" placeholder="HONG GILDONG" required>
+          <p class="field-error" data-err="passportName" role="alert"></p>
+        </div>
+        <div class="field">
+          <span class="label" data-label="gender">탑승 승객 성별 <b class="req" aria-hidden="true">필수</b></span>
+          <div class="radios" role="radiogroup">
+            <label class="radio"><input type="radio" data-f="gender" value="M" required> 남</label>
+            <label class="radio"><input type="radio" data-f="gender" value="F"> 여</label>
+          </div>
+          <p class="field-error" data-err="gender" role="alert"></p>
+        </div>
+        <div class="field">
+          <label data-label="birthDate">탑승 승객 생년월일 <b class="req" aria-hidden="true">필수</b></label>
+          <input type="text" data-f="birthDate" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="1980-05-17" required>
+          <p class="field-error" data-err="birthDate" role="alert"></p>
+        </div>
+      </div>
+    </fieldset>
+  </template>
+
+  <script src="embed.js"></script>
+  <script type="module" src="reserve.js"></script>
+</body>
+</html>

@@ -1,5 +1,6 @@
 import { tierKeyOf } from './brand-tiers.js';
 import { placeLabel } from './place-display.js';
+import { reserveUrl } from './reserve-core.js';
 // 결과 화면 렌더링. 외부 사이트에서 온 문자열은 textContent 로만 넣는다(HTML 로 해석하지 않음).
 
 const NO_PRICE = '요금 확인 필요';
@@ -188,6 +189,11 @@ export function renderCard(r, doc = document, opts = {}) {
     const priceEl = el(doc, 'span', 'dep-price', formatPrice(d.price, r.currency));
     if (d.discount && d.price !== null) priceEl.prepend(discountBadge(d.discount, r.currency, doc));
     li.appendChild(priceEl);
+    const href = reserveUrl(r, d) + (doc.body && doc.body.classList.contains('embed') ? '&embed=1' : '');
+    const reserve = el(doc, 'a', 'dep-reserve', '예약하기');
+    reserve.href = href;
+    reserve.setAttribute('aria-label', `${formatDateWithDay(d.date)} 출발 예약하기`);
+    li.appendChild(reserve);
     list.appendChild(li);
   }
   // 출발일/요금은 접힌 박스로 묶어 두고, 누르면 펼쳐서 나열한다.
