@@ -27,7 +27,11 @@ test('placeLabel: 국가 없이 지역만 있는 경우(플로리다·알래스�
   assert.equal(placeLabel(undefined), '');
 });
 
-test('placeLabel: 수집된 모든 출발·도착지가 괄호 없이 "도시, 국가" (또는 싱가포르) 로 나온다', () => {
+test('placeLabel: 국가 없이 "파페에테" 만 수집돼도 국가를 붙인다', () => {
+  assert.equal(placeLabel('파페에테'), '파페에테, 프랑스령 폴리네시아');
+});
+
+test('placeLabel: 수집된 모든 출발·도착지가 괄호 없이 "도시, 국가" (또는 싱가포르) 로 나온다', (t) => {
   const all = new Set();
   for (const b of ['hal', 'sbn', 'ponant', 'pg']) {
     const d = JSON.parse(fs.readFileSync(new URL(`../public/data/${b}.json`, import.meta.url), 'utf8'));
@@ -35,12 +39,18 @@ test('placeLabel: 수집된 모든 출발·도착지가 괄호 없이 "도시, �
   }
   assert.ok(all.size > 100);
   const bad = [];
+  const unknown = []; // 국가 사전에 없는 새 도시: 도시명만 보이므로 배포를 막지 않고 경고만 남긴다
   for (const v of all) {
     const out = placeLabel(v);
     const parts = out.split(', ');
-    if (/[()]/.test(out) || /플로리다|알래스카/.test(out) || (parts.length !== 2 && out !== '싱가포르')) bad.push(`${v} -> ${out}`);
+    if (/[()]/.test(out) || /플로리다|알래스카/.test(out) || parts.length > 2) bad.push(`${v} -> ${out}`);
+    else if (parts.length === 1 && out !== '싱가포르') unknown.push(out);
   }
   assert.deepEqual(bad, []);
+  if (unknown.length) {
+    t.diagnostic(`국가를 모르는 도시: ${unknown.join(', ')}`);
+    console.log(`::warning::public/place-display.js 의 CITY_COUNTRY 에 추가해 주세요: ${unknown.join(', ')}`);
+  }
 });
 
 test('renderCard: 카드의 출발→도착 줄은 도시와 국가만 보여 준다', () => {
