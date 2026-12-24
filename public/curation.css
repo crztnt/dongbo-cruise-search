@@ -218,3 +218,6 @@ body:has(.layout.curating) main { padding-top:16px; }
   .cur-tier-name { border-right:0; border-bottom:1px solid rgba(234,244,246,.13); margin-bottom:20px; padding:0 0 16px; }
 }
 @media (min-width:641px) { .cur .cur-cards { grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; } .cur .cur-card[data-reveal] { padding:28px 20px 22px; } }
+
+/* 다음 질문으로 올라갈 때, 사이트의 고정 머리글에 제목이 가려지지 않게 여유를 둔다 */
+.cur .cur-title { scroll-margin-top:110px; }

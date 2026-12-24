@@ -10,6 +10,7 @@ export function mountCuration(root, { core, options, months: available, loadBran
   const doc = root.ownerDocument;
   let state;
   let results = null;
+  let shown = false;
 
   const el = (tag, className, text) => {
     const n = doc.createElement(tag);
@@ -36,8 +37,12 @@ export function mountCuration(root, { core, options, months: available, loadBran
   const show = (title, ...children) => {
     const box = el('div', 'cur');
     const past = trail();
-    box.append(...(past ? [past] : []), el('h2', 'cur-title', title), ...children);
+    const heading = el('h2', 'cur-title', title);
+    box.append(...(past ? [past] : []), heading, ...children);
     root.replaceChildren(box);
+    // 아래쪽 버튼을 누른 뒤에도 새 질문이 보이게 한다. 아임웹 안(iframe)에서는 바깥 페이지까지 올라간다.
+    if (shown) heading.scrollIntoView?.({ block: 'nearest' });
+    shown = true;
   };
   const toggle = (list, key, b) => {
     const i = list.indexOf(key);

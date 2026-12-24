@@ -20,6 +20,8 @@ async function setup(months = ['2027-07', '2027-08']) {
   const dom = new JSDOM('<!doctype html><div id="c"></div>');
   const root = dom.window.document.querySelector('#c');
   let searches = 0;
+  const scrolled = [];
+  dom.window.Element.prototype.scrollIntoView = function into(opts) { scrolled.push([this.textContent, opts.block]); };
   mountCuration(root, {
     core, onSearch: () => { searches += 1; }, options, months, now: new Date('2026-12-24'),
     loadBrand: async (id) => ({ months: { m: { results: DATA[id] } } }),
@@ -36,7 +38,7 @@ async function setup(months = ['2027-07', '2027-08']) {
     for (const n of names) await click(n);
     await click('다음');
   };
-  return { root, click, month, text: () => root.textContent, searches: () => searches };
+  return { scrolled, root, click, month, text: () => root.textContent, searches: () => searches };
 }
 
 test('예 → 월 → 지역 → 기간 → 정리 → 꿀팁 → 선사 → 결과', async () => {
@@ -122,4 +124,13 @@ test('달력은 2027년부터 2029년까지만 해마다 나란히 보여 준다
   await s.click('예');
   assert.deepEqual([...s.root.querySelectorAll('.cur-years > .cur-year > h3')].map((h) => h.textContent), ['2027년', '2028년', '2029년']);
   assert.equal(s.root.querySelectorAll('.cur-month:not(:disabled)').length, 3);
+});
+
+test('다음 질문으로 넘어가면 질문 제목이 보이도록 올려 주고, 처음 열 때는 화면을 움직이지 않는다', async () => {
+  const s = await setup();
+  assert.deepEqual(s.scrolled, []);
+  await s.click('예');
+  assert.deepEqual(s.scrolled, [['여행 출발일에 해당하는 월은 언제인가요?', 'nearest']]);
+  await s.click('7월');
+  assert.equal(s.scrolled.length, 1, '같은 질문 안에서 고를 때는 움직이지 않는다');
 });
