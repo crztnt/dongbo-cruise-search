@@ -42,10 +42,6 @@ export function mountScene(canvas, host, win = window) {
     const x = w * 0.86, y = horizon - 26;
     const sweep = -Math.PI / 2 + Math.sin(t / 3600) * 1.35 - 0.2;
     angle += ((target ?? sweep) - angle) * 0.04;
-    ctx.globalCompositeOperation = 'lighter';
-    beam(x, y, angle, 0.16, 0.2);
-    beam(x, y, angle, 0.05, 0.22);
-    ctx.globalCompositeOperation = 'source-over';
     // 등대
     ctx.fillStyle = '#04121b';
     ctx.beginPath(); ctx.moveTo(x - 11, horizon); ctx.lineTo(x - 6, y); ctx.lineTo(x + 6, y); ctx.lineTo(x + 11, horizon); ctx.fill();
@@ -63,6 +59,13 @@ export function mountScene(canvas, host, win = window) {
       }
       ctx.stroke();
     }
+    // 빛줄기는 마지막에 그려 등대와 물결 앞으로 비치게 한다
+    ctx.globalCompositeOperation = 'lighter';
+    beam(x, y, angle, 0.16, 0.2);
+    beam(x, y, angle, 0.05, 0.22);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = '#fff1d6';
+    ctx.beginPath(); ctx.arc(x, y - 3, 3, 0, 7); ctx.fill();
   }
 
   host.addEventListener('pointermove', (e) => {
