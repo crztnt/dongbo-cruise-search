@@ -12,6 +12,7 @@ import { enhanceSelect } from './dropdown.js';
 import { regionsForBrands } from './brand-options.js';
 import { mountCuration } from './curation.js';
 import { mountScene } from './curation-scene.js';
+import { mountHover } from './curation-hover.js';
 import * as curationCore from './src/curation.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -243,6 +244,7 @@ async function init() {
   refreshRegions();
   embarkReady = refreshEmbarks();
   mountScene($('.cur-scene'), $('#curation'));
+  mountHover($('#curation'));
   mountCuration($('#curation-body'), {
     core: curationCore, options, months: manifest.months, loadItinerary, loadBrand: getJson, onSearch: openSearch,
   });

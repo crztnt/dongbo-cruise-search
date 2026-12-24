@@ -76,3 +76,17 @@ body:has(.layout.curating) main { padding-top:16px; }
   .cur-scene { display:none; }
   .cur .cur-chip[aria-pressed="true"], .cur .cur-brand[aria-pressed="true"] { background:Highlight !important; color:HighlightText !important; }
 }
+
+/* 커서 반응(curation-hover.js 가 --dx, --dy 를 넣는다) */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .cur-row > * { animation-fill-mode:backwards; }
+  .cur .cur-btn, .cur .cur-chip, .cur .cur-send, .cur .cur-brand { translate:calc(var(--dx,0) * 10px) calc(var(--dy,0) * 8px); transition:translate .18s ease-out, transform .18s, border-color .2s, box-shadow .2s, background .2s; }
+  .cur .cur-btn:active, .cur .cur-chip:active, .cur .cur-send:active, .cur .cur-brand:active { scale:.96; }
+  .cur .cur-btn:disabled, .cur .cur-chip:disabled { translate:none; }
+  /* 카드: 커서 쪽으로 기울고, 그 자리에 빛이 비친다 */
+  .cur-card, .cur .cur-brand, .cur .brand .card { position:relative; transform:perspective(900px) rotateX(calc(var(--dy,0) * -5deg)) rotateY(calc(var(--dx,0) * 5deg)); transition:transform .18s ease-out, box-shadow .25s, translate .18s ease-out; }
+  .cur-card:hover, .cur .brand .card:hover { box-shadow:0 18px 44px rgba(111,227,210,.28); }
+  .cur-card::after, .cur-tier::after, .cur .brand .card::after { content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:0; background:radial-gradient(240px circle at calc((var(--dx,0) + .5) * 100%) calc((var(--dy,0) + .5) * 100%), rgba(111,227,210,.2), transparent 70%); transition:opacity .25s; }
+  .cur-tier { position:relative; }
+  .cur-card:hover::after, .cur-tier:hover::after, .cur .brand .card:hover::after { opacity:1; }
+}
