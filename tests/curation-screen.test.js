@@ -100,7 +100,8 @@ test('결과 맨 위의 두 버튼과 아니오 화면에서 조건 검색 화�
 
 test('모든 질문에서 입력창에 적어서 답할 수 있고, 지금까지의 답이 위에 보인다', async () => {
   const s = await setup();
-  await s.type('네');
+  assert.equal(s.root.querySelector('form'), null, '첫 질문에는 입력창이 없다');
+  await s.click('예');
   await s.type('7월');
   await s.type('알레스카요');
   assert.match(s.text(), /알아듣지 못했습니다/);
@@ -117,7 +118,6 @@ test('모든 질문에서 입력창에 적어서 답할 수 있고, 지금까지
 test('답 입력창은 선택지와 결과 아래에 놓인다', async () => {
   const s = await setup();
   const barIsLast = () => assert.equal(s.root.querySelector('.cur > :nth-last-child(2)').className, 'cur-form');
-  barIsLast();
   await s.click('예'); await s.type('7월'); barIsLast();
   await s.click('알래스카'); await s.click('다음'); barIsLast();
   await s.click('1~7박'); await s.click('큐레이션 계속하기'); barIsLast();

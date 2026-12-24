@@ -70,7 +70,7 @@ export function mountCuration(root, { core, options, months: available, loadBran
     const box = el('div', 'cur');
     const past = trail();
     box.append(...(past ? [past] : []), el('h2', 'cur-title', title), ...children);
-    if (!box.querySelector('form')) {
+    if (!box.querySelector('form') && !box.querySelector('.cur-yesno')) {
       const bar = promptBar('답 입력', '답을 적거나 골라 주세요', (value, error) => {
         if (!answer(box, value)) error.textContent = '알아듣지 못했습니다. 아래 보기의 이름을 적거나 눌러 주세요.';
       });
@@ -107,7 +107,9 @@ export function mountCuration(root, { core, options, months: available, loadBran
 
   function start() {
     state = { months: [], regions: [], nights: null, brands: [], editing: false };
-    show('여행 일정이 정해져 있나요?', row(button('예', () => askMonth()), button('아니오', undecided)));
+    const choices = row(button('예', () => askMonth()), button('아니오', undecided));
+    choices.classList.add('cur-yesno');
+    show('여행 일정이 정해져 있나요?', choices);
   }
 
   function undecided() {

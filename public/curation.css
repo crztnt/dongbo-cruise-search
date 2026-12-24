@@ -135,7 +135,12 @@ body:has(.layout.curating) main { padding-top:16px; }
 
 /* 상단 제목: 한글 제목과 영어 병기. 넉넉한 여백과 짧은 빛 선 하나만 둔다 */
 .cur-masthead { margin:clamp(12px,3vh,32px) auto clamp(56px,11vh,112px); text-align:center; }
-.cur-masthead h1 { margin:0; font-size:clamp(1.15rem,2.4vw,1.7rem); font-weight:600; line-height:1.5; letter-spacing:.04em; word-break:keep-all; text-wrap:balance; color:var(--moon); }
-.cur-masthead p { margin:10px 0 0; font-size:clamp(.82rem,1.4vw,.95rem); font-weight:300; letter-spacing:.22em; color:var(--beam); }
+.cur-masthead h1 { margin:0; font-size:clamp(1.3rem,3.4vw,2.5rem); font-weight:800; line-height:1.3; letter-spacing:.14em; text-wrap:balance; color:var(--moon); text-shadow:0 0 30px rgba(111,227,210,.35); }
+.cur-masthead p { margin:12px 0 0; font-size:clamp(.82rem,1.3vw,.98rem); font-weight:400; letter-spacing:.06em; word-break:keep-all; color:var(--beam); }
 .cur-masthead::after { content:''; display:block; width:48px; height:1px; margin:26px auto 0; background:linear-gradient(90deg,transparent,var(--beam),transparent); }
-@media (max-width:600px) { .cur-masthead p { letter-spacing:.1em; } }
+@media (max-width:600px) { .cur-masthead h1 { letter-spacing:.08em; } }
+
+/* 첫 질문: 예·아니오를 질문에 가깝게, 같은 크기로 */
+.cur > .cur-title:has(+ .cur-yesno) { margin-bottom:24px; }
+.cur .cur-yesno { gap:12px; }
+.cur .cur-yesno .cur-btn { width:150px; }
