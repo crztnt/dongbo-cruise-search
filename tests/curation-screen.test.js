@@ -97,3 +97,19 @@ test('결과 맨 위의 두 버튼과 아니오 화면에서 조건 검색 화�
   await no.click('조건 검색으로 찾기');
   assert.equal(no.searches(), 1);
 });
+
+test('모든 질문에서 입력창에 적어서 답할 수 있고, 지금까지의 답이 위에 보인다', async () => {
+  const s = await setup();
+  await s.type('네');
+  await s.type('7월');
+  await s.type('알레스카요');
+  assert.match(s.text(), /알아듣지 못했습니다/);
+  await s.type('알래스카');
+  await s.type('1~7박');
+  assert.match(s.text(), /2027년 7월에 출발하는 알래스카 지역의 1~7박 여행/);
+  assert.deepEqual([...s.root.querySelectorAll('.cur-trail span')].map((x) => x.textContent), ['2027년 7월', '알래스카', '1~7박']);
+  await s.type('계속');
+  await s.type('선사 선택');
+  await s.type('홀랜드');
+  assert.equal(s.root.querySelectorAll('article.card').length, 1);
+});

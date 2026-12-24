@@ -11,6 +11,7 @@ import { selectionSummary } from './summary.js';
 import { enhanceSelect } from './dropdown.js';
 import { regionsForBrands } from './brand-options.js';
 import { mountCuration } from './curation.js';
+import { mountScene } from './curation-scene.js';
 import * as curationCore from './src/curation.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -241,7 +242,8 @@ async function init() {
   $('#year-next').addEventListener('click', () => showYear(shownYear + 1));
   refreshRegions();
   embarkReady = refreshEmbarks();
-  mountCuration($('#curation'), {
+  mountScene($('.cur-scene'), $('#curation'));
+  mountCuration($('#curation-body'), {
     core: curationCore, options, months: manifest.months, loadItinerary, loadBrand: getJson, onSearch: openSearch,
   });
   showCuration(true);
