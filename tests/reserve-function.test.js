@@ -122,3 +122,18 @@ test('접수: 개인정보(여권 이름·생년월일)를 로그로 남기지 �
   } finally { Object.assign(console, orig); }
   assert.ok(!logs.join('\n').match(/HONG|1980|010-1234|hong@example/), logs.join('\n'));
 });
+
+test('접수: 객실 수·객실 타입(선택)은 메일에 담고, 비었거나 이상한 값은 "선택 안 함"', async () => {
+  const f = okFetch();
+  const res = await handleRequest(req({ ...body(), rooms: '2', roomType: 'balcony' }, { ip: '6.6.6.1' }), env(), { fetchImpl: f, now });
+  assert.equal(res.status, 200);
+  const text = JSON.parse(f.calls[0].init.body).text;
+  assert.ok(text.includes('객실 수: 2실'), text);
+  assert.ok(text.includes('객실 타입: 발코니'), text);
+  const f2 = okFetch();
+  const res2 = await handleRequest(req({ ...body(), rooms: '99', roomType: '<b>' }, { ip: '6.6.6.2' }), env(), { fetchImpl: f2, now });
+  assert.equal(res2.status, 200, '선택 항목이라 접수를 막지 않는다');
+  const sent = JSON.parse(f2.calls[0].init.body);
+  assert.ok(sent.text.includes('객실 수: 선택 안 함') && sent.text.includes('객실 타입: 선택 안 함'));
+  assert.ok(!sent.html.includes('<b>'));
+});

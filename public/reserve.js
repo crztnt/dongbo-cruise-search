@@ -69,7 +69,7 @@ phone.addEventListener('change', () => { phone.value = formatPhone(phone.value);
 function collect() {
   const f = $('#reserve-form');
   return {
-    applicantName: f.applicantName.value, applicantPhone: formatPhone(f.applicantPhone.value), applicantEmail: f.applicantEmail.value, consent: f.consent.checked, website: f.website.value,
+    applicantName: f.applicantName.value, applicantPhone: formatPhone(f.applicantPhone.value), applicantEmail: f.applicantEmail.value, consent: f.consent.checked, rooms: f.rooms.value, roomType: f.roomType.value, website: f.website.value,
     sailing,
     passengers: [...list.children].map((c) => ({
       passportName: $('[data-f=passportName]', c).value,

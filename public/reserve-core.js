@@ -53,6 +53,8 @@ export function normalizeReservation(d) {
     applicantPhone: clean(x.applicantPhone),
     applicantEmail: clean(x.applicantEmail),
     consent: x.consent === true,
+    rooms: /^[1-8]$/.test(clean(x.rooms)) ? clean(x.rooms) : '', // 선택 항목
+    roomType: ['inside', 'oceanview', 'balcony', 'suite'].includes(x.roomType) ? x.roomType : '',
     passengers: (Array.isArray(x.passengers) ? x.passengers : []).map((p) => ({
       passportName: clean(p?.passportName).toUpperCase(),
       gender: p?.gender === 'M' || p?.gender === 'F' ? p.gender : '',

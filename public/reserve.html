@@ -51,6 +51,36 @@
         </div>
       </section>
 
+      <section class="reserve-sec" aria-labelledby="h-room">
+        <h2 id="h-room">객실 정보 <span class="opt">선택</span></h2>
+        <div class="room-grid">
+          <div class="field">
+            <label for="rooms">객실 수</label>
+            <select id="rooms" name="rooms">
+              <option value="">선택 안 함</option>
+              <option value="1">1실</option>
+              <option value="2">2실</option>
+              <option value="3">3실</option>
+              <option value="4">4실</option>
+              <option value="5">5실</option>
+              <option value="6">6실</option>
+              <option value="7">7실</option>
+              <option value="8">8실</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="roomType">객실 타입</label>
+            <select id="roomType" name="roomType">
+              <option value="">선택 안 함 (상담 후 결정)</option>
+              <option value="inside">인사이드</option>
+              <option value="oceanview">오션뷰</option>
+              <option value="balcony">발코니</option>
+              <option value="suite">스위트</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
       <section class="reserve-sec" aria-labelledby="h-pax">
         <h2 id="h-pax">탑승 승객 정보</h2>
         <p class="hint">여권에 적힌 대로 입력해 주세요. 승객이 여러 명이면 "승객 추가"를 눌러 한 명씩 입력합니다.</p>
@@ -61,7 +91,7 @@
 
       <section class="reserve-sec" aria-labelledby="h-consent">
         <h2 id="h-consent">개인정보 수집·이용 동의</h2>
-        <p class="hint consent-text">수집 항목: 신청자 성명·연락처·이메일, 탑승 승객의 여권 영문 성명·성별·생년월일<br>이용 목적: 크루즈 예약 상담 및 예약 진행<br>여권번호, 카드 등 결제 정보는 이 화면에서 받지 않습니다.</p>
+        <p class="hint consent-text">수집 항목: 신청자 성명·연락처·이메일, 희망 객실(선택), 탑승 승객의 여권 영문 성명·성별·생년월일<br>이용 목적: 크루즈 예약 상담 및 예약 진행<br>여권번호, 카드 등 결제 정보는 이 화면에서 받지 않습니다.</p>
         <label class="check"><input type="checkbox" id="consent" name="consent" required> 위 내용을 확인했으며 개인정보 수집·이용에 동의합니다. <b class="req" aria-hidden="true">필수</b></label>
         <p class="field-error" data-for="consent" role="alert"></p>
       </section>

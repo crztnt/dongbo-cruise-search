@@ -138,3 +138,21 @@ test('생년월일: 칸 아래에 "생년월일 8자리" 부가 설명이 있고
   assert.match(hint.textContent, /생년월일 8자리/);
   assert.match(fs.readFileSync(new URL('../public/reserve.js', import.meta.url), 'utf8'), /aria-describedby/);
 });
+
+test('객실: 객실 수·객실 타입 선택칸이 있고 필수가 아니다', () => {
+  const d = new JSDOM(page).window.document;
+  for (const [id, label] of [['rooms', /객실 수/], ['roomType', /객실 타입/]]) {
+    const el = d.querySelector('select#' + id);
+    assert.ok(el, id);
+    assert.equal(el.required, false);
+    assert.equal(el.options[0].value, '', '처음에는 선택 안 함');
+    assert.match(d.querySelector(`label[for="${id}"]`).textContent, label);
+  }
+  assert.equal(d.querySelectorAll('select#rooms option').length, 9);
+  assert.deepEqual([...d.querySelectorAll('select#roomType option')].map((o) => o.value), ['', 'inside', 'oceanview', 'balcony', 'suite']);
+  const js = fs.readFileSync(new URL('../public/reserve.js', import.meta.url), 'utf8');
+  assert.match(js, /rooms: f\.rooms\.value/);
+  assert.match(js, /roomType: f\.roomType\.value/);
+  assert.deepEqual([...d.querySelectorAll('select#roomType option')].slice(1).map((o) => o.textContent.trim()), ['인사이드', '오션뷰', '발코니', '스위트']);
+  assert.doesNotMatch(js, /option\[value=inside\]/, '네 가지를 모든 선사에 그대로 보여 준다');
+});

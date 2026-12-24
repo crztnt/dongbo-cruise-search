@@ -38,6 +38,8 @@ export function normalizeReservation(d) {
     applicantPhone: clean(x.applicantPhone),
     applicantEmail: clean(x.applicantEmail),
     consent: x.consent === true,
+    rooms: /^[1-8]$/.test(clean(x.rooms)) ? clean(x.rooms) : '', // 선택 항목
+    roomType: ['inside', 'oceanview', 'balcony', 'suite'].includes(x.roomType) ? x.roomType : '',
     passengers: (Array.isArray(x.passengers) ? x.passengers : []).map((p) => ({
       passportName: clean(p?.passportName).toUpperCase(),
       gender: p?.gender === 'M' || p?.gender === 'F' ? p.gender : '',
@@ -73,6 +75,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const lim = (s, n = 200) => clean(s).slice(0, n);
 const dotted = (d) => (/^\d{4}-\d{2}-\d{2}$/.test(d) ? d.replace(/-/g, '.') : d);
 const GENDER = { M: '남', F: '여' };
+const ROOM_TYPE = { inside: '인사이드', oceanview: '오션뷰', balcony: '발코니', suite: '스위트' };
 
 function sailingOf(s) {
   const x = s && typeof s === 'object' ? s : {};
@@ -100,11 +103,12 @@ function buildMail(no, app, passengers, s, now) {
     ['선사', s.brand], ['상품', s.name], ['출발일', dotted(s.date)], ['박수', s.nights ? `${s.nights}박` : ''], ['선박', s.ship],
     ['출발지', s.embark], ['도착지', s.disembark], ['표시 요금(2인 1실 기준 1인)', price], ['공식 사이트', s.url],
   ].filter(([, v]) => v);
+  const room = [['객실 수', app.rooms ? `${app.rooms}실` : '선택 안 함'], ['객실 타입', ROOM_TYPE[app.roomType] || '선택 안 함']];
   const pax = passengers.map((p, i) => [`승객 ${i + 1}`, `${p.passportName} / ${GENDER[p.gender]} / ${p.birthDate}`]);
   const txt = (title, r) => `■ ${title}\n${r.map(([k, v]) => `${k}: ${v}`).join('\n')}`;
-  const text = [txt('신청자', rows), txt('선택한 일정', sail), txt(`탑승 승객 (${passengers.length}명)`, pax)].join('\n\n');
+  const text = [txt('신청자', rows), txt('선택한 일정', sail), txt('객실', room), txt(`탑승 승객 (${passengers.length}명)`, pax)].join('\n\n');
   const tbl = (title, r) => `<h3 style="margin:18px 0 6px;font-size:15px">${esc(title)}</h3><table style="border-collapse:collapse;font-size:14px">${r.map(([k, v]) => `<tr><td style="padding:4px 14px 4px 0;color:#666;white-space:nowrap;vertical-align:top">${esc(k)}</td><td style="padding:4px 0">${esc(v)}</td></tr>`).join('')}</table>`;
-  const html = `<div style="font-family:Segoe UI,Malgun Gothic,sans-serif;color:#14181d"><h2 style="margin:0 0 4px">크루즈 예약 신청 ${esc(no)}</h2>${tbl('신청자', rows)}${tbl('선택한 일정', sail)}${tbl(`탑승 승객 (${passengers.length}명)`, pax)}<p style="color:#666;font-size:12px;margin-top:20px">결제 정보·여권번호는 받지 않습니다. 신청 접수는 예약 확정이 아니며, 고객에게 연락해 진행합니다.</p></div>`;
+  const html = `<div style="font-family:Segoe UI,Malgun Gothic,sans-serif;color:#14181d"><h2 style="margin:0 0 4px">크루즈 예약 신청 ${esc(no)}</h2>${tbl('신청자', rows)}${tbl('선택한 일정', sail)}${tbl('객실', room)}${tbl(`탑승 승객 (${passengers.length}명)`, pax)}<p style="color:#666;font-size:12px;margin-top:20px">결제 정보·여권번호는 받지 않습니다. 신청 접수는 예약 확정이 아니며, 고객에게 연락해 진행합니다.</p></div>`;
   return { text, html };
 }
 
