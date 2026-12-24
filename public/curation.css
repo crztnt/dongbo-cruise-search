@@ -149,3 +149,8 @@ body:has(.layout.curating) main { padding-top:16px; }
 #direct-search { min-width:0; max-width:100%; min-height:60px; padding:14px 34px; border-color:#fff; background:#fff; color:#04202a; font-size:1.12rem; letter-spacing:-.01em; word-break:keep-all; box-shadow:0 8px 34px rgba(234,244,246,.28); }
 #direct-search:hover { background:#fff; border-color:var(--lamp); color:#04202a; box-shadow:0 10px 44px rgba(242,183,107,.6); }
 @media (forced-colors:active) { #direct-search { border-color:ButtonText; } }
+
+/* GSAP 가 등장 움직임을 맡으면 CSS 쪽 등장 효과는 끄고, 등장하는 동안에는 전환 효과가 끼어들지 않게 한다 */
+#curation.gsap .cur-title, #curation.gsap .cur-row > * { animation:none; }
+#curation .cur-entering * { transition:none !important; }
+.cur-scene.cur-fade { -webkit-mask-image:linear-gradient(#000 70%, transparent); mask-image:linear-gradient(#000 70%, transparent); }
