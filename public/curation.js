@@ -184,7 +184,7 @@ export function mountCuration(root, { core, options, months: available, loadBran
     state.editing = false;
     state.brands = [];
     const text = `${state.months.map(monthLabel).join(', ')}에 출발하는 ${regionNames().join(' · ')} 지역의 ${nightsName()} 여행`;
-    show('고객님이 찾으시는 크루즈 여행은', el('p', 'cur-summary', `${text}입니다.`),
+    show('내가 찾는 크루즈 여행은', el('p', 'cur-summary', `${text}입니다.`),
       row(button('큐레이션 계속하기', tips, 'cur-btn cur-primary'), button('조건 수정하기', edit)));
   }
 
