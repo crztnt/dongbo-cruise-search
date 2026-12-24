@@ -162,3 +162,15 @@ test('객실: 섹션에 최종 요금 변동 안내 문구가 있다', () => {
   const sec = d.querySelector('#h-room').closest('section');
   assert.match(sec.textContent, /최종 요금은 객실 타입 \/ 객실 수 확정 요건에 따라 변경됩니다/);
 });
+
+test('생년월일: 없는 날짜(99월 99일)나 덜 입력한 값은 바로 알려 주고, 올바르거나 비어 있으면 알림이 없다', async () => {
+  const { birthError } = await import('../public/reserve-core.js');
+  const today = new Date('2026-12-24T00:00:00Z');
+  for (const v of ['1999년 99월 99일', '19999999', '2001년 02월 29일', '2030년 01월 01일', '1850년 01월 01일', '199905']) assert.match(birthError(v, today), /생년월일/, v);
+  for (const v of ['', '2000년 03월 31일', '20000229', '1980-05-17']) assert.equal(birthError(v, today), '', v);
+  assert.match(fs.readFileSync(new URL('../public/reserve.js', import.meta.url), 'utf8'), /birthError\(/);
+});
+
+test('생년월일: 칸이 "YYYY년 MM월 DD일" 전체를 담을 만큼 넓다', () => {
+  assert.match(css, /\.pax-grid\s*\{[^}]*minmax\(12em/);
+});

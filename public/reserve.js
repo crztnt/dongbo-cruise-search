@@ -1,4 +1,4 @@
-import { validateReservation, sailingFromQuery, formatBirth, birthToIso, formatPhone, MAX_PASSENGERS } from './reserve-core.js';
+import { validateReservation, sailingFromQuery, formatBirth, birthToIso, birthError, formatPhone, MAX_PASSENGERS } from './reserve-core.js';
 import { formatPrice, formatDateWithDay } from './render.js';
 
 // 접수 함수(Supabase Edge Function). 받은 내용은 이메일로만 전달되고 저장되지 않는다.
@@ -51,7 +51,17 @@ function addPassenger() {
   hint.id = `p${id}-birth-hint`;
   birth.setAttribute('aria-describedby', hint.id);
   // 치는 중에는 숫자 8자리가 다 찼을 때만 바꾼다(바꾼 뒤 지우는 것을 막지 않게). 다른 표기는 칸을 벗어날 때.
-  birth.addEventListener('input', () => { if (/^\d{8}$/.test(birth.value)) birth.value = formatBirth(birth.value); });
+  const birthMsg = $('[data-err=birthDate]', node);
+  const checkBirth = () => {
+    const msg = birthError(birth.value);
+    birthMsg.textContent = msg;
+    if (msg) birth.setAttribute('aria-invalid', 'true'); else birth.removeAttribute('aria-invalid');
+  };
+  birth.addEventListener('input', () => {
+    if (/^\d{8}$/.test(birth.value)) { birth.value = formatBirth(birth.value); checkBirth(); }
+    else { birthMsg.textContent = ''; birth.removeAttribute('aria-invalid'); } // 고치는 동안에는 알림을 걷는다
+  });
+  birth.addEventListener('blur', checkBirth);
   birth.addEventListener('change', () => { birth.value = formatBirth(birth.value); });
   list.append(node);
   renumber();

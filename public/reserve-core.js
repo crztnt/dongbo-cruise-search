@@ -46,6 +46,15 @@ function realDate(s) {
   return d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3] ? d : null;
 }
 
+/** 생년월일 칸 하나만 바로 검사한다. 비어 있으면(아직 안 씀) 알리지 않는다. */
+export function birthError(value, today = new Date()) {
+  const v = String(value ?? '').trim();
+  if (!v) return '';
+  const bd = realDate(birthToIso(v));
+  const t = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
+  return !bd || bd.getUTCFullYear() < 1900 || bd.getTime() > t ? '생년월일이 올바르지 않습니다. 숫자 8자리로 다시 입력해 주세요. 예: 19800517' : '';
+}
+
 export function normalizeReservation(d) {
   const x = d && typeof d === 'object' ? d : {};
   return {

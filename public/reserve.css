@@ -32,7 +32,8 @@ body.embed .reserve-main { max-width:760px; padding-left:var(--embed-gutter,16px
 .pax-title { padding:0 6px; font-weight:800; }
 .pax-remove { position:absolute; top:8px; right:10px; min-height:36px; padding:0 10px; border:0; background:none; color:var(--muted); font:inherit; font-size:.85rem; cursor:pointer; text-decoration:underline; }
 .pax-remove[hidden] { display:none; }
-.pax-grid { display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:0 16px; }
+.pax-grid { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,.9fr) minmax(12em,1.1fr); gap:0 14px; }
+.pax-grid input[data-f=birthDate] { padding:0 10px; }
 .radios { display:flex; gap:10px; }
 .field label.radio, .radio { display:inline-flex; flex-direction:row; flex:1; justify-content:center; align-items:center; gap:8px; min-height:48px; margin:0; padding:0 14px; border:1px solid var(--line); border-radius:10px; background:#fff; font-weight:600; cursor:pointer; white-space:nowrap; }
 .radio input { margin:0; width:18px; height:18px; accent-color:var(--accent); }
