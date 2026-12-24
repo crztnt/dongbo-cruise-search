@@ -67,6 +67,12 @@ function mapImage(it, doc) {
   img.setAttribute('alt', '항해 지도');
   img.setAttribute('loading', 'lazy');
   img.setAttribute('referrerpolicy', 'no-referrer');
+  // 공식 사이트에 지도 그림이 없는 상품(404)이 있다. 깨진 그림 대신 그 자리를 없앤다.
+  img.addEventListener('error', () => {
+    const box = img.parentElement;
+    img.remove();
+    if (box && box.classList.contains('card-map')) box.remove();
+  });
   return img;
 }
 
@@ -156,7 +162,7 @@ export function renderCard(r, doc = document, opts = {}) {
 
     const mapBox = el(doc, 'div', 'card-map');
     card.appendChild(mapBox);
-    ensure().then((it) => { const img = mapImage(it, doc); if (img) mapBox.appendChild(img); });
+    ensure().then((it) => { const img = mapImage(it, doc); if (img) mapBox.appendChild(img); else mapBox.remove(); });
 
     const box = el(doc, 'div', 'itin-box');
     const toggle = el(doc, 'button', 'itin-toggle');
