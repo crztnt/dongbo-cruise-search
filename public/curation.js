@@ -2,6 +2,7 @@
 import { TIPS_TITLE, TIERS } from './curation-content.js';
 import { renderCard, formatPrice } from './render.js';
 import { appendPaged } from './paging.js';
+import { mountReveal } from './curation-reveal.js';
 
 const monthLabel = (m) => `${m.slice(0, 4)}년 ${Number(m.slice(5))}월`;
 
@@ -20,42 +21,8 @@ export function mountCuration(root, { core, options, months: available, loadBran
     const b = el('button', className, text);
     b.type = 'button';
     b.addEventListener('click', onClick);
-    b.dataset.label = text;
     return b;
   };
-  const SAME = { 네: '예', 응: '예', 아니: '아니오', 아니요: '아니오' };
-  const plain = (t) => t.replace(/[\s?·]/g, '');
-  // 입력한 말에 이름이 들어 있는 보기를 눌러 준다. 여러 개를 고르는 질문은 고른 뒤 다음으로 넘어간다.
-  function answer(box, value) {
-    const words = value.split(/[\s,]+/).filter(Boolean).map((w) => SAME[w] ?? w);
-    const all = plain(words.join(''));
-    const found = [...box.querySelectorAll('button[data-label]')].filter((b) => {
-      const name = plain(b.dataset.label);
-      if (b.disabled && !b.dataset.next) return false;
-      return words.includes(name) || (name.length > 1 && all.includes(name)) || words.some((w) => w.length > 1 && name.includes(plain(w)));
-    });
-    if (!found.length) return false;
-    const many = found.filter((b) => b.hasAttribute('aria-pressed'));
-    if (!many.length) { found[0].click(); return true; }
-    for (const b of many) if (b.getAttribute('aria-pressed') !== 'true') b.click();
-    box.querySelector('button[data-next]')?.click();
-    return true;
-  }
-  function promptBar(label, placeholder, onSubmit) {
-    const form = el('form', 'cur-form');
-    const input = el('input', 'cur-input');
-    input.type = 'text';
-    input.autocomplete = 'off';
-    input.placeholder = placeholder;
-    input.setAttribute('aria-label', label);
-    const send = el('button', 'cur-send', '보내기');
-    send.type = 'submit';
-    form.append(input, send);
-    const error = el('p', 'cur-error');
-    error.setAttribute('role', 'alert');
-    form.addEventListener('submit', (e) => { e.preventDefault(); onSubmit(input.value, error); });
-    return { form, input, error };
-  }
   function trail() {
     const items = [state.months.map(monthLabel).join(', '), regionNames().join(', '), nightsName(),
       state.brands.map((id) => options.brands.find((b) => b.id === id)?.label).join(', ')].filter(Boolean);
@@ -70,12 +37,6 @@ export function mountCuration(root, { core, options, months: available, loadBran
     const box = el('div', 'cur');
     const past = trail();
     box.append(...(past ? [past] : []), el('h2', 'cur-title', title), ...children);
-    if (!box.querySelector('form') && !box.querySelector('.cur-yesno')) {
-      const bar = promptBar('답 입력', '답을 적거나 골라 주세요', (value, error) => {
-        if (!answer(box, value)) error.textContent = '알아듣지 못했습니다. 아래 보기의 이름을 적거나 눌러 주세요.';
-      });
-      box.append(bar.form, bar.error);
-    }
     root.replaceChildren(box);
   };
   const toggle = (list, key, b) => {
@@ -118,23 +79,34 @@ export function mountCuration(root, { core, options, months: available, loadBran
       row(button('조건 검색으로 찾기', onSearch, 'cur-btn cur-primary'), button('처음으로', start)));
   }
 
-  function askMonth() {
-    const { form, input, error } = promptBar('여행 출발 월', '예: 2027년 7월', async (value, error) => {
-      const parsed = core.parseMonths(value, { now, available });
-      if (parsed.invalid.length || (!parsed.months.length && !parsed.outOfRange.length)) {
-        error.textContent = '월을 알아듣지 못했습니다. 예: 2027년 7월 처럼 적어 주세요.';
-        return;
+  // 항차가 있는 해를 달력처럼 펼친다. 항차가 없는 달은 흐리게 두고 누를 수 없다.
+  async function askMonth() {
+    try { await loadAll(); } catch {
+      show('일정 데이터를 불러오지 못했습니다.', row(button('다시 시도', askMonth, 'cur-btn cur-primary'), button('처음으로', start)));
+      return;
+    }
+    const thisMonth = now.toISOString().slice(0, 7);
+    const open = new Set(available.filter((m) => m >= thisMonth));
+    const picked = state.months.filter((m) => open.has(m));
+    const next = button('다음', () => { state.months = [...picked].sort(); advance(); }, 'cur-btn cur-primary');
+    next.disabled = !picked.length;
+    const years = [...new Set([...open].sort().map((m) => m.slice(0, 4)))].map((year) => {
+      const block = el('div', 'cur-year');
+      const grid = el('div', 'cur-months');
+      for (let n = 1; n <= 12; n += 1) {
+        const key = `${year}-${String(n).padStart(2, '0')}`;
+        const b = button(`${n}월`, () => { toggle(picked, key, b); next.disabled = !picked.length; }, 'cur-month');
+        b.setAttribute('aria-label', monthLabel(key));
+        b.setAttribute('aria-pressed', String(picked.includes(key)));
+        b.disabled = !open.has(key);
+        grid.append(b);
       }
-      if (!parsed.months.length) {
-        error.textContent = `${parsed.outOfRange.map(monthLabel).join(', ')}은 아직 일정이 없습니다. ${monthLabel(available[0])}~${monthLabel(available.at(-1))} 사이로 적어 주세요.`;
-        return;
-      }
-      try { await loadAll(); } catch { error.textContent = '일정 데이터를 불러오지 못했습니다. 다시 시도해 주세요.'; return; }
-      state.months = parsed.months;
-      advance();
+      block.append(el('h3', '', `${year}년`), grid);
+      return block;
     });
-    show('여행 출발일에 해당하는 월은 언제인가요?', form, error);
-    input.focus?.();
+    show('여행 출발일에 해당하는 월은 언제인가요?',
+      el('p', 'cur-note', '출발할 달을 골라 주세요. 여러 달을 고를 수 있습니다.'),
+      ...years, row(next, button('처음으로', start)));
   }
 
   // 아직 답하지 않았거나 더는 맞지 않는 질문으로 간다. 모두 맞으면 중간 정리(수정 중이면 수정 화면).
@@ -157,10 +129,8 @@ export function mountCuration(root, { core, options, months: available, loadBran
     const list = core.regionOptions(results, state.months, options.regions);
     const next = button('다음', () => advance(), 'cur-btn cur-primary');
     next.disabled = !state.regions.length;
-    next.dataset.next = '1';
     const chips = list.map((r) => {
       const b = button(`${r.ko} ${r.count}`, () => { toggle(state.regions, r.key, b); next.disabled = !state.regions.length; }, 'cur-chip');
-      b.dataset.label = r.ko;
       b.setAttribute('aria-pressed', String(state.regions.includes(r.key)));
       return b;
     });
@@ -173,7 +143,6 @@ export function mountCuration(root, { core, options, months: available, loadBran
   function askNights(notice) {
     const chips = core.nightsOptions(results, state, options.nights).map((n) => {
       const b = button(`${n.ko} ${n.count}`, () => { state.nights = n.key; advance(); }, 'cur-chip');
-      b.dataset.label = n.ko;
       b.disabled = !n.count;
       return b;
     });
@@ -211,36 +180,49 @@ export function mountCuration(root, { core, options, months: available, loadBran
     const texts = TIERS.map((t) => {
       const sec = el('section', 'cur-tier');
       sec.dataset.tier = t.key;
+      sec.dataset.reveal = '';
+      const words = (className, text) => { const p = el('p', className, text); p.dataset.words = ''; return p; };
       const more = el('details');
-      more.append(el('summary', '', '더 보기'), el('p', '', fill(t.more)));
-      sec.append(el('h3', '', t.name), el('p', '', t.lead), more);
-      if (!t.brands.some((id) => open[id])) sec.append(el('p', 'cur-error', '선택하신 조건에는 상품이 없습니다.'));
+      more.append(el('summary', '', '더 보기'), words('cur-tier-more', fill(t.more)));
+      const head = el('div', 'cur-tier-name');
+      const en = el('span', 'cur-tier-en', t.en);
+      en.lang = 'en';
+      head.append(en, el('h3', '', t.name));
+      const body = el('div', 'cur-tier-body');
+      body.append(words('cur-tier-lead', t.lead), more);
+      sec.append(head, body);
+      if (!t.brands.some((id) => open[id])) body.append(el('p', 'cur-error', '선택하신 조건에는 상품이 없습니다.'));
       return sec;
     });
     const cards = el('div', 'cur-cards');
     for (const t of TIERS) {
       const card = el('div', 'cur-card');
       card.dataset.tier = t.key;
+      card.dataset.reveal = '';
       const { headline, ...facts } = t.card;
       const dl = el('dl');
-      for (const [k, v] of Object.entries(facts)) dl.append(el('dt', '', k), el('dd', '', fill(v)));
+      Object.entries(facts).forEach(([k, v], i) => {
+        const fact = el('div', 'cur-fact');
+        fact.style.setProperty('--i', String(i));
+        fact.append(el('dt', '', k), el('dd', '', fill(v)));
+        dl.append(fact);
+      });
       card.append(el('p', 'cur-card-name', t.name), el('p', 'cur-card-head', headline), dl);
       cards.append(card);
     }
     show(TIPS_TITLE, ...texts, cards,
       row(button('선사 선택하기', askBrands, 'cur-btn cur-primary'), button('조건 수정하기', edit)));
+    mountReveal(root, doc.defaultView);
   }
 
   function askBrands() {
     const found = core.brandSummaries(results, state);
     const next = button('결과 보기', showResults, 'cur-btn cur-primary');
     next.disabled = !state.brands.length;
-    next.dataset.next = '1';
     const groups = TIERS.map((t) => {
       const chips = t.brands.filter((id) => found[id]).map((id) => {
         const s = found[id];
         const b = button('', () => { toggle(state.brands, id, b); next.disabled = !state.brands.length; }, 'cur-brand');
-        b.dataset.label = options.brands.find((x) => x.id === id)?.label ?? id;
         b.setAttribute('aria-pressed', String(state.brands.includes(id)));
         b.append(el('strong', '', options.brands.find((x) => x.id === id)?.label ?? id),
           el('span', '', s.minPrice === null ? '요금 확인 필요' : `1인 ${formatPrice(s.minPrice, s.currency)}부터`),

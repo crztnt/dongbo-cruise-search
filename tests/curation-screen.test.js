@@ -30,21 +30,25 @@ async function setup() {
     assert.ok(b, `버튼 없음: ${text}`);
     b.click(); await tick();
   };
-  const type = async (value) => {
-    root.querySelector('input').value = value;
-    root.querySelector('form').dispatchEvent(new dom.window.Event('submit', { cancelable: true, bubbles: true }));
-    await tick();
+  // 달력에서 달을 누르고 다음으로 넘어간다
+  const month = async (...names) => {
+    for (const b of root.querySelectorAll('.cur-month[aria-pressed="true"]')) b.click();
+    for (const n of names) await click(n);
+    await click('다음');
   };
-  return { root, click, type, text: () => root.textContent, searches: () => searches };
+  return { root, click, month, text: () => root.textContent, searches: () => searches };
 }
 
 test('예 → 월 → 지역 → 기간 → 정리 → 꿀팁 → 선사 → 결과', async () => {
   const s = await setup();
   assert.match(s.text(), /여행 일정이 정해져 있나요/);
   await s.click('예');
-  await s.type('여름쯤');
-  assert.match(s.text(), /예: 2027년 7월/);
-  await s.type('7월');
+  const cells = [...s.root.querySelectorAll('.cur-month')];
+  assert.equal(cells.length, 12, '항차가 있는 해의 열두 달을 펼친다');
+  assert.deepEqual(cells.filter((b) => !b.disabled).map((b) => b.textContent), ['7월', '8월']);
+  assert.match(s.text(), /2027년/);
+  assert.equal([...s.root.querySelectorAll('button')].find((b) => b.textContent === '다음').disabled, true);
+  await s.month('7월');
   assert.match(s.text(), /2027년 7월에는 이런 지역의 상품이 선택 가능합니다/);
   assert.doesNotMatch(s.text(), /북유럽/, '그 달에 없는 지역은 보이지 않는다');
   await s.click('알래스카');
@@ -65,10 +69,10 @@ test('예 → 월 → 지역 → 기간 → 정리 → 꿀팁 → 선사 → 결
 
 test('조건 수정에서 달을 바꾸면 맞지 않는 지역을 다시 묻는다', async () => {
   const s = await setup();
-  await s.click('예'); await s.type('7월'); await s.click('알래스카'); await s.click('다음'); await s.click('1~7박');
+  await s.click('예'); await s.month('7월'); await s.click('알래스카'); await s.click('다음'); await s.click('1~7박');
   await s.click('조건 수정하기');
   await s.click('출발 월 수정');
-  await s.type('8월');
+  await s.month('8월');
   assert.match(s.text(), /다시 골라 주세요/);
   await s.click('북유럽'); await s.click('다음'); await s.click('8~10박');
   await s.click('수정 완료');
@@ -85,7 +89,7 @@ test('아니오는 준비 중 안내를 보여 주고 처음으로 돌아갈 수
 
 test('결과 맨 위의 두 버튼과 아니오 화면에서 조건 검색 화면으로 넘어간다', async () => {
   const s = await setup();
-  await s.click('예'); await s.type('7월'); await s.click('알래스카'); await s.click('다음'); await s.click('1~7박');
+  await s.click('예'); await s.month('7월'); await s.click('알래스카'); await s.click('다음'); await s.click('1~7박');
   await s.click('큐레이션 계속하기'); await s.click('선사 선택하기'); await s.click('홀랜드'); await s.click('결과 보기');
   const first = s.root.querySelector('.cur > .cur-title + .cur-row');
   assert.deepEqual([...first.querySelectorAll('button')].map((b) => b.textContent), ['다른 선사로 찾아볼까요?', '다른 조건으로 찾아볼까요?']);
@@ -98,28 +102,17 @@ test('결과 맨 위의 두 버튼과 아니오 화면에서 조건 검색 화�
   assert.equal(no.searches(), 1);
 });
 
-test('모든 질문에서 입력창에 적어서 답할 수 있고, 지금까지의 답이 위에 보인다', async () => {
+test('글로 적는 칸 없이 모두 눌러서 답한다', async () => {
   const s = await setup();
-  assert.equal(s.root.querySelector('form'), null, '첫 질문에는 입력창이 없다');
+  const noInput = () => assert.equal(s.root.querySelector('input'), null, s.text().slice(0, 40));
+  noInput();
   await s.click('예');
-  await s.type('7월');
-  await s.type('알레스카요');
-  assert.match(s.text(), /알아듣지 못했습니다/);
-  await s.type('알래스카');
-  await s.type('1~7박');
-  assert.match(s.text(), /2027년 7월에 출발하는 알래스카 지역의 1~7박 여행/);
+  noInput();
+  await s.month('7월'); noInput();
+  await s.click('알래스카'); await s.click('다음'); noInput();
+  await s.click('1~7박'); noInput();
   assert.deepEqual([...s.root.querySelectorAll('.cur-trail span')].map((x) => x.textContent), ['2027년 7월', '알래스카', '1~7박']);
-  await s.type('계속');
-  await s.type('선사 선택');
-  await s.type('홀랜드');
-  assert.equal(s.root.querySelectorAll('article.card').length, 1);
-});
-
-test('답 입력창은 선택지와 결과 아래에 놓인다', async () => {
-  const s = await setup();
-  const barIsLast = () => assert.equal(s.root.querySelector('.cur > :nth-last-child(2)').className, 'cur-form');
-  await s.click('예'); await s.type('7월'); barIsLast();
-  await s.click('알래스카'); await s.click('다음'); barIsLast();
-  await s.click('1~7박'); await s.click('큐레이션 계속하기'); barIsLast();
-  await s.click('선사 선택하기'); await s.click('홀랜드'); await s.click('결과 보기'); barIsLast();
+  await s.click('큐레이션 계속하기'); noInput();
+  await s.click('선사 선택하기'); noInput();
+  await s.click('홀랜드'); await s.click('결과 보기'); noInput();
 });

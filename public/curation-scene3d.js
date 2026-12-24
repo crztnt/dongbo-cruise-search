@@ -25,9 +25,28 @@ void main(){
     float tw = 0.55 + 0.45 * sin(time * (0.6 + r * 1.8) + r * 40.0);
     col += step(0.72, r) * tw * up * smoothstep(1.8, 0.0, length(p - star)) * vec3(0.85,0.93,0.97);
     col += (fbm(p * 0.004 + vec2(time * 0.012, 0.0)) - 0.45) * 0.09 * (1.0 - up) * vec3(0.4,0.9,0.85);
-    float d = length(p - moon);
-    col += smoothstep(19.0, 17.0, d) * vec3(0.90,0.93,0.88) * (0.82 + 0.18 * noise(p * 0.18));
-    col += exp(-d / 55.0) * 0.16 * vec3(0.6,0.8,0.85);
+    // 달: 둥근 면에 빛이 비스듬히 비치는 구. 바다 얼룩, 분화구, 가장자리 어두움, 겹친 달무리
+    float R = res.x > 700.0 ? 30.0 : 23.0;
+    vec2 m = (p - moon) / R;
+    float r2 = dot(m, m), d = length(p - moon);
+    col += exp(-max(d - R, 0.0) / (R * 0.55)) * 0.20 * vec3(0.75,0.88,0.95);
+    col += exp(-max(d - R, 0.0) / (R * 2.8)) * 0.11 * vec3(0.45,0.70,0.85);
+    col += exp(-pow((d - R * 2.3) / (R * 0.22), 2.0)) * 0.025 * vec3(0.7,0.9,0.9);
+    if (r2 < 1.3) {
+      vec3 n = vec3(m, sqrt(max(1.0 - r2, 0.0)));
+      vec2 uv = n.xy / (n.z + 0.65);                    // 구면을 따라 휘는 무늬 좌표
+      float seas = smoothstep(0.42, 0.68, fbm(uv * 2.6 + 4.0));
+      float rough = fbm(uv * 9.0 + 11.0);
+      float crater = smoothstep(0.62, 0.80, noise(uv * 6.5 + 2.0)) - 0.6 * smoothstep(0.66, 0.84, noise(uv * 6.5 + vec2(2.18, 1.86)));
+      vec3 face = mix(vec3(0.97,0.95,0.87), vec3(0.62,0.65,0.68), seas) * (0.86 + 0.28 * rough) + crater * 0.16;
+      float lit = smoothstep(-0.12, 0.75, dot(n, normalize(vec3(0.55, 0.30, 0.62))));
+      face *= (0.10 + 0.98 * lit) * (0.62 + 0.38 * n.z);
+      face += vec3(0.05,0.09,0.13) * (1.0 - lit);        // 그늘진 쪽의 옅은 지구빛
+      col = mix(col, face, smoothstep(R + 0.9, R - 0.9, d));
+    }
+    // 달 앞을 지나는 옅은 구름
+    float veil = smoothstep(0.52, 0.85, fbm(vec2(p.x * 0.011 - time * 0.035, p.y * 0.035)));
+    col = mix(col, vec3(0.10,0.20,0.27), veil * exp(-d / (R * 2.6)) * 0.45);
   } else {
     float depth = (horizon - p.y) / horizon;           // 0 수평선, 1 화면 아래
     float scale = 1.0 / (depth + 0.06);
@@ -61,13 +80,14 @@ void main(){
   vec2 p = gl_FragCoord.xy / ratio - lamp;
   float len = length(p), a = atan(p.y, p.x);
   float fade = exp(-len / (res.x * 0.62));
-  float dust = 0.55 + 0.9 * fbm(vec2(len * 0.009 - time * 0.55, a * 14.0));
+  // 각도 a 는 왼쪽 수평선에서 +180°↔-180°로 튀므로, 무늬에는 끊기지 않는 sin 값을 쓴다
+  float dust = 0.55 + 0.9 * fbm(vec2(len * 0.009 - time * 0.55, sin(a - angle) * 14.0));
   float main_ = cone(a, angle, 0.115) * 0.40 + cone(a, angle, 0.034) * 0.42;
   float back = cone(a, angle + 3.14159, 0.09) * 0.11;
   vec3 col = (main_ + back) * fade * dust * smoothstep(3.0, 30.0, len) * vec3(0.66,1.0,0.92);
   col += exp(-len / 9.0) * vec3(1.0,0.93,0.78) * 1.2;
   col += exp(-len / 46.0) * (0.32 + flare * 0.5) * vec3(1.0,0.72,0.42);
-  col += flare * exp(-abs(p.y) / 2.2) * exp(-abs(p.x) / 150.0) * vec3(1.0,0.9,0.75) * 0.8;
+  col += flare * exp(-length(p * vec2(0.5, 2.2)) / 14.0) * vec3(1.0,0.9,0.75) * 0.6;  // 번쩍임은 등불 주위에만
   gl_FragColor = vec4(col * power, 1.0);
 }`;
 

@@ -99,8 +99,7 @@ body:has(.layout.curating) main { padding-top:16px; }
 .cur-row { gap:18px 16px; margin-top:28px; }
 .cur > .cur-title + .cur-row { margin-top:0; }
 .cur .cur-chip, .cur .cur-btn { min-height:56px; padding:14px 30px; font-size:1.08rem; }
-.cur > .cur-row:has(+ .cur-form) { margin-top:52px; }
-.cur > .cur-title + .cur-row:has(+ .cur-form) { margin-top:0; }
+.cur > .cur-row + .cur-row, .cur > .cur-year + .cur-row { margin-top:52px; }
 .cur-form { margin-top:64px; }
 .cur-tier { margin-top:24px; padding:26px 30px; }
 .cur-tier h3 { margin-bottom:12px; font-size:1.2rem; }
@@ -152,5 +151,68 @@ body:has(.layout.curating) main { padding-top:16px; }
 
 /* GSAP 가 등장 움직임을 맡으면 CSS 쪽 등장 효과는 끄고, 등장하는 동안에는 전환 효과가 끼어들지 않게 한다 */
 #curation.gsap .cur-title, #curation.gsap .cur-row > * { animation:none; }
-#curation .cur-entering * { transition:none !important; }
+#curation .cur-entering *:not(.reveal, .w, .cur-fact) { transition:none !important; }
 .cur-scene.cur-fade { -webkit-mask-image:linear-gradient(#000 70%, transparent); mask-image:linear-gradient(#000 70%, transparent); }
+
+/* 출발 월 달력: 해마다 6칸씩 두 줄 */
+.cur-year + .cur-year { margin-top:30px; }
+.cur-year h3 { margin:0 0 14px; font-size:1.1rem; color:var(--beam); }
+.cur-months { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px; max-width:640px; margin:0 auto; }
+.cur button.cur-month { width:100%; min-height:58px; padding:0; border:1px solid rgba(234,244,246,.28); border-radius:14px; background:rgba(10,39,53,.72); color:var(--moon); font-size:1.02rem; font-weight:700; }
+.cur button.cur-month:hover:not(:disabled) { border-color:var(--beam); box-shadow:0 0 20px rgba(111,227,210,.35); }
+.cur button.cur-month[aria-pressed="true"] { border-color:var(--beam); background:var(--beam); color:#04202a; box-shadow:0 0 26px rgba(111,227,210,.45); }
+.cur button.cur-month:disabled { border-style:dashed; border-color:rgba(234,244,246,.12); background:transparent; color:rgba(234,244,246,.28); cursor:default; }
+@media (max-width:560px) { .cur-months { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+@media (forced-colors:active) { .cur button.cur-month[aria-pressed="true"] { background:Highlight; color:HighlightText; } }
+.cur .cur-note { word-break:keep-all; }
+
+/* ── 카테고리 소개: 짙은 유리판에 카테고리마다 다른 금속빛(청옥 · 샴페인 · 백금) ── */
+.cur [data-tier="premium"] { --metal:#9fd8cb; --metal-2:#e6fbf5; }
+.cur [data-tier="luxury"] { --metal:#d9bd82; --metal-2:#fbefd2; }
+.cur [data-tier="ultra"] { --metal:#c3bbe0; --metal-2:#f6f3ff; }
+.cur .cur-tier[data-reveal], .cur .cur-card[data-reveal] { border:1px solid transparent; background:linear-gradient(158deg,rgba(13,40,55,.95),rgba(4,17,27,.95)) padding-box, linear-gradient(135deg,var(--metal-2),rgba(255,255,255,.07) 30%,rgba(255,255,255,.07) 68%,var(--metal)) border-box; color:var(--moon); box-shadow:0 24px 60px rgba(0,0,0,.42); }
+.cur .cur-tier[data-reveal] { display:grid; grid-template-columns:190px minmax(0,1fr); gap:34px; margin-top:26px; padding:36px 38px; border-radius:22px; text-align:left; }
+.cur-tier-name { border-right:1px solid rgba(234,244,246,.13); padding-right:20px; }
+.cur-tier-en { display:block; margin-bottom:10px; font-family:'Bodoni MT','Didot','Cormorant Garamond',Georgia,serif; font-style:italic; font-size:2rem; line-height:1.1; color:var(--metal); }
+.cur .cur-tier[data-reveal] h3 { margin:0; font-size:1.18rem; font-weight:700; letter-spacing:.02em; color:var(--moon); }
+.cur .cur-tier[data-reveal] p { margin:0; word-break:keep-all; overflow-wrap:break-word; }
+.cur-tier-lead { font-size:1.16rem; font-weight:600; line-height:1.85; color:var(--moon); }
+.cur .cur-tier[data-reveal] .cur-tier-more { margin-top:18px; font-size:1rem; line-height:2; color:rgba(234,244,246,.8); }
+.cur .cur-tier[data-reveal] summary { display:inline-flex; align-items:center; gap:10px; margin-top:20px; padding:9px 20px; border:1px solid var(--metal); border-radius:999px; list-style:none; font-size:.9rem; font-weight:700; color:var(--metal-2); cursor:pointer; transition:background .25s, color .25s; }
+.cur-tier summary::-webkit-details-marker { display:none; }
+.cur-tier summary::after { content:'＋'; transition:rotate .3s; }
+.cur-tier details[open] summary::after { rotate:45deg; }
+.cur .cur-tier[data-reveal] summary:hover { background:var(--metal); color:#04202a; }
+.cur .cur-tier[data-reveal] .cur-error { margin-top:16px; color:var(--lamp); }
+.cur .cur-cards { gap:20px; margin-top:52px; }
+.cur .cur-card[data-reveal] { overflow:hidden; padding:30px 26px 26px; border-radius:22px; }
+.cur-card[data-reveal] .cur-card-name { font-size:.92rem; color:var(--metal); }
+.cur-card[data-reveal] .cur-card-head { margin:8px 0 22px; font-size:1.3rem; font-weight:800; line-height:1.45; word-break:keep-all; background:linear-gradient(100deg,var(--metal-2),var(--metal) 60%,var(--metal-2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.cur-card[data-reveal] dl { display:block; }
+.cur-fact { padding:13px 0; border-top:1px solid rgba(234,244,246,.11); }
+.cur-card[data-reveal] dt { margin-bottom:3px; font-size:.76rem; color:var(--metal); }
+.cur-card[data-reveal] dd { font-size:.97rem; line-height:1.55; word-break:keep-all; }
+.cur .cur-card[data-reveal]::after, .cur .cur-tier[data-reveal]::after { background:radial-gradient(260px circle at calc((var(--dx,0) + .5) * 100%) calc((var(--dy,0) + .5) * 100%), color-mix(in srgb,var(--metal) 24%,transparent), transparent 70%); }
+.cur .cur-card[data-reveal]:hover { box-shadow:0 26px 60px color-mix(in srgb,var(--metal) 26%,transparent); }
+
+/* 차례로 나타나기: 판 → 이름 → 낱말, 카드는 항목 순서대로 */
+.cur .reveal { opacity:0; translate:0 34px; transition:opacity .7s ease, translate .9s cubic-bezier(.2,.8,.2,1), transform .18s ease-out, box-shadow .25s; }
+.cur .reveal.in { opacity:1; translate:0 0; }
+.cur-card.reveal:nth-child(2) { transition-delay:.14s; }
+.cur-card.reveal:nth-child(3) { transition-delay:.28s; }
+.reveal .w { opacity:0; filter:blur(6px); transition:opacity .5s ease, filter .5s ease; transition-delay:calc(var(--i) * 26ms + .35s); }
+.reveal.in .w { opacity:1; filter:none; }
+.reveal .cur-tier-more .w { transition-delay:calc(var(--i) * 7ms); }
+.reveal.in details:not([open]) .w { opacity:0; }
+.reveal .cur-fact { opacity:0; translate:-14px 0; transition:opacity .5s ease, translate .6s ease; transition-delay:calc(var(--i) * .13s + .45s); }
+.reveal.in .cur-fact { opacity:1; translate:0 0; }
+/* 처음 나타날 때 금속빛이 한 번 훑고 지나간다 */
+.cur-tier[data-reveal]::before, .cur-card[data-reveal]::before { content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none; background:linear-gradient(105deg,transparent 40%,color-mix(in srgb,var(--metal-2) 17%,transparent) 50%,transparent 60%) no-repeat; background-size:250% 100%; background-position:150% 0; }
+.cur .cur-tier.in::before, .cur .cur-card.in::before { animation:cur-sheen 1.5s ease-out .3s 1; }
+.cur-card[data-reveal] { position:relative; }
+@keyframes cur-sheen { from { background-position:150% 0; } to { background-position:-80% 0; } }
+@media (max-width:640px) {
+  .cur .cur-tier[data-reveal] { display:block; padding:28px 22px; }
+  .cur-tier-name { border-right:0; border-bottom:1px solid rgba(234,244,246,.13); margin-bottom:20px; padding:0 0 16px; }
+}
+@media (min-width:641px) { .cur .cur-cards { grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; } .cur .cur-card[data-reveal] { padding:28px 20px 22px; } }
