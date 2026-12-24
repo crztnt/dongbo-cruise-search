@@ -156,3 +156,9 @@ test('객실: 객실 수·객실 타입 선택칸이 있고 필수가 아니다'
   assert.deepEqual([...d.querySelectorAll('select#roomType option')].slice(1).map((o) => o.textContent.trim()), ['인사이드', '오션뷰', '발코니', '스위트']);
   assert.doesNotMatch(js, /option\[value=inside\]/, '네 가지를 모든 선사에 그대로 보여 준다');
 });
+
+test('객실: 섹션에 최종 요금 변동 안내 문구가 있다', () => {
+  const d = new JSDOM(page).window.document;
+  const sec = d.querySelector('#h-room').closest('section');
+  assert.match(sec.textContent, /최종 요금은 객실 타입 \/ 객실 수 확정 요건에 따라 변경됩니다/);
+});
