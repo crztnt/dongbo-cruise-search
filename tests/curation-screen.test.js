@@ -16,12 +16,12 @@ const options = {
   brands: [{ id: 'hal', label: '홀랜드' }, { id: 'sbn', label: '씨번' }],
 };
 
-async function setup() {
+async function setup(months = ['2027-07', '2027-08']) {
   const dom = new JSDOM('<!doctype html><div id="c"></div>');
   const root = dom.window.document.querySelector('#c');
   let searches = 0;
   mountCuration(root, {
-    core, onSearch: () => { searches += 1; }, options, months: ['2027-07', '2027-08'], now: new Date('2026-12-24'),
+    core, onSearch: () => { searches += 1; }, options, months, now: new Date('2026-12-24'),
     loadBrand: async (id) => ({ months: { m: { results: DATA[id] } } }),
   });
   const tick = () => new Promise((r) => setTimeout(r, 0));
@@ -115,4 +115,11 @@ test('글로 적는 칸 없이 모두 눌러서 답한다', async () => {
   await s.click('큐레이션 계속하기'); noInput();
   await s.click('선사 선택하기'); noInput();
   await s.click('홀랜드'); await s.click('결과 보기'); noInput();
+});
+
+test('달력은 2027년부터 2029년까지만 해마다 나란히 보여 준다', async () => {
+  const s = await setup(['2026-12', '2027-07', '2028-03', '2029-11', '2030-01']);
+  await s.click('예');
+  assert.deepEqual([...s.root.querySelectorAll('.cur-years > .cur-year > h3')].map((h) => h.textContent), ['2027년', '2028년', '2029년']);
+  assert.equal(s.root.querySelectorAll('.cur-month:not(:disabled)').length, 3);
 });

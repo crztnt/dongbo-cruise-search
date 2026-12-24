@@ -99,7 +99,7 @@ body:has(.layout.curating) main { padding-top:16px; }
 .cur-row { gap:18px 16px; margin-top:28px; }
 .cur > .cur-title + .cur-row { margin-top:0; }
 .cur .cur-chip, .cur .cur-btn { min-height:56px; padding:14px 30px; font-size:1.08rem; }
-.cur > .cur-row + .cur-row, .cur > .cur-year + .cur-row { margin-top:52px; }
+.cur > .cur-row + .cur-row, .cur > .cur-years + .cur-row { margin-top:52px; }
 .cur-form { margin-top:64px; }
 .cur-tier { margin-top:24px; padding:26px 30px; }
 .cur-tier h3 { margin-bottom:12px; font-size:1.2rem; }
@@ -154,15 +154,17 @@ body:has(.layout.curating) main { padding-top:16px; }
 #curation .cur-entering *:not(.reveal, .w, .cur-fact) { transition:none !important; }
 .cur-scene.cur-fade { -webkit-mask-image:linear-gradient(#000 70%, transparent); mask-image:linear-gradient(#000 70%, transparent); }
 
-/* 출발 월 달력: 해마다 6칸씩 두 줄 */
-.cur-year + .cur-year { margin-top:30px; }
-.cur-year h3 { margin:0 0 14px; font-size:1.1rem; color:var(--beam); }
-.cur-months { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px; max-width:640px; margin:0 auto; }
-.cur button.cur-month { width:100%; min-height:58px; padding:0; border:1px solid rgba(234,244,246,.28); border-radius:14px; background:rgba(10,39,53,.72); color:var(--moon); font-size:1.02rem; font-weight:700; }
-.cur button.cur-month:hover:not(:disabled) { border-color:var(--beam); box-shadow:0 0 20px rgba(111,227,210,.35); }
-.cur button.cur-month[aria-pressed="true"] { border-color:var(--beam); background:var(--beam); color:#04202a; box-shadow:0 0 26px rgba(111,227,210,.45); }
+/* 출발 월 달력: 검색 칸처럼 작은 6칸 달력을 해마다 가로로 나란히 */
+.cur:has(.cur-years) { max-width:960px; }
+.cur-years { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.cur-year { padding:14px 12px; border:1px solid rgba(234,244,246,.13); border-radius:16px; background:rgba(6,26,38,.72); }
+.cur-year h3 { margin:0 0 10px; font-size:.95rem; color:var(--beam); }
+.cur-months { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:5px; }
+.cur button.cur-month { width:100%; min-height:38px; padding:0; border:1px solid rgba(234,244,246,.26); border-radius:9px; background:rgba(10,39,53,.8); color:var(--moon); font-size:.82rem; font-weight:700; }
+.cur button.cur-month:hover:not(:disabled) { border-color:var(--beam); box-shadow:0 0 14px rgba(111,227,210,.35); }
+.cur button.cur-month[aria-pressed="true"] { border-color:var(--beam); background:var(--beam); color:#04202a; box-shadow:0 0 18px rgba(111,227,210,.45); }
 .cur button.cur-month:disabled { border-style:dashed; border-color:rgba(234,244,246,.12); background:transparent; color:rgba(234,244,246,.28); cursor:default; }
-@media (max-width:560px) { .cur-months { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+@media (max-width:860px) { .cur-years { grid-template-columns:minmax(0,1fr); max-width:380px; margin:0 auto; gap:10px; } }
 @media (forced-colors:active) { .cur button.cur-month[aria-pressed="true"] { background:Highlight; color:HighlightText; } }
 .cur .cur-note { word-break:keep-all; }
 

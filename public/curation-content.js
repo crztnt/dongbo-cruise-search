@@ -1,6 +1,9 @@
 // 큐레이션 화면에 보이는 문구. 문구만 바꿀 때는 이 파일만 고친다. {maxDays} 는 씨번의 최장 일정(일)으로 바뀐다.
 export const TIPS_TITLE = '동보항공 크루즈 TMI가 드리는 크루즈 여행 선택 꿀팁';
 
+// 출발 월 달력에 보여 주는 해
+export const CALENDAR_YEARS = ['2027', '2028', '2029'];
+
 export const TIERS = [
   {
     key: 'premium', name: '프리미엄', en: 'Premium', brands: ['hal'],

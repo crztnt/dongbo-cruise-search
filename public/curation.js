@@ -1,5 +1,5 @@
 // 질문에 답하면서 조건을 좁혀 가는 큐레이션 화면. 조건 계산(core)은 app.js 가 넣어 준다.
-import { TIPS_TITLE, TIERS } from './curation-content.js';
+import { TIPS_TITLE, TIERS, CALENDAR_YEARS } from './curation-content.js';
 import { renderCard, formatPrice } from './render.js';
 import { appendPaged } from './paging.js';
 import { mountReveal } from './curation-reveal.js';
@@ -86,7 +86,7 @@ export function mountCuration(root, { core, options, months: available, loadBran
       return;
     }
     const thisMonth = now.toISOString().slice(0, 7);
-    const open = new Set(available.filter((m) => m >= thisMonth));
+    const open = new Set(available.filter((m) => m >= thisMonth && CALENDAR_YEARS.includes(m.slice(0, 4))));
     const picked = state.months.filter((m) => open.has(m));
     const next = button('다음', () => { state.months = [...picked].sort(); advance(); }, 'cur-btn cur-primary');
     next.disabled = !picked.length;
@@ -104,9 +104,11 @@ export function mountCuration(root, { core, options, months: available, loadBran
       block.append(el('h3', '', `${year}년`), grid);
       return block;
     });
+    const calendar = el('div', 'cur-years');
+    calendar.append(...years);
     show('여행 출발일에 해당하는 월은 언제인가요?',
       el('p', 'cur-note', '출발할 달을 골라 주세요. 여러 달을 고를 수 있습니다.'),
-      ...years, row(next, button('처음으로', start)));
+      calendar, row(next, button('처음으로', start)));
   }
 
   // 아직 답하지 않았거나 더는 맞지 않는 질문으로 간다. 모두 맞으면 중간 정리(수정 중이면 수정 화면).
