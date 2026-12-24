@@ -122,3 +122,14 @@ body:has(.layout.curating) main { padding-top:16px; }
   .cur .cur-chip, .cur .cur-btn { min-height:48px; padding:10px 20px; font-size:1rem; }
   .cur-tier { padding:20px 18px; }
 }
+
+/* 질문을 건너뛰고 조건 검색으로 바로 가는 버튼. 화면 아래쪽에 크게 둔다 */
+#curation { display:flex; flex-direction:column; padding-bottom:56px; }
+#curation[hidden] { display:none; }
+#curation-body { width:100%; }
+#direct-search { display:block; width:auto; min-width:min(360px,100%); min-height:64px; margin:auto auto 0; padding:16px 40px; border:2px solid var(--lamp); border-radius:999px; background:rgba(6,26,38,.78); color:var(--moon); font:inherit; font-size:1.2rem; font-weight:800; cursor:pointer; backdrop-filter:blur(8px); box-shadow:0 0 28px rgba(242,183,107,.25); transition:background .2s, color .2s, box-shadow .2s, transform .2s; }
+#curation-body + #direct-search { margin-top:auto; }
+#curation-body { margin-bottom:56px; }
+#direct-search:hover { background:var(--lamp); color:#04202a; box-shadow:0 0 44px rgba(242,183,107,.55); transform:translateY(-2px); filter:none; }
+#direct-search:focus-visible { outline:2px solid var(--beam); outline-offset:3px; }
+@media (prefers-reduced-motion:reduce) { #direct-search:hover { transform:none; } }

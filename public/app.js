@@ -249,6 +249,7 @@ async function init() {
     core: curationCore, options, months: manifest.months, loadItinerary, loadBrand: getJson, onSearch: openSearch,
   });
   showCuration(true);
+  $('#direct-search').addEventListener('click', openSearch);
   const form = $('#search-form');
   const run = () => startSearch(new FormData(form)).catch(() => showMessage('검색 중 문제가 생겼습니다. 새로고침 후 다시 시도해 주세요.'));
   form.addEventListener('submit', (e) => { e.preventDefault(); run(); scrollToTop(); });
