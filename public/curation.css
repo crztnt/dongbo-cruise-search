@@ -144,3 +144,8 @@ body:has(.layout.curating) main { padding-top:16px; }
 .cur > .cur-title:has(+ .cur-yesno) { margin-bottom:24px; }
 .cur .cur-yesno { gap:12px; }
 .cur .cur-yesno .cur-btn { width:150px; }
+
+/* 검색 조건 직접 설정하기: 어두운 화면에서 바로 눈에 띄도록 밝은 바탕, 글자 길이에 맞춘 너비 */
+#direct-search { min-width:0; max-width:100%; min-height:60px; padding:14px 34px; border-color:#fff; background:#fff; color:#04202a; font-size:1.12rem; letter-spacing:-.01em; word-break:keep-all; box-shadow:0 8px 34px rgba(234,244,246,.28); }
+#direct-search:hover { background:#fff; border-color:var(--lamp); color:#04202a; box-shadow:0 10px 44px rgba(242,183,107,.6); }
+@media (forced-colors:active) { #direct-search { border-color:ButtonText; } }
