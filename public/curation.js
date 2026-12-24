@@ -70,11 +70,11 @@ export function mountCuration(root, { core, options, months: available, loadBran
     const box = el('div', 'cur');
     const past = trail();
     box.append(...(past ? [past] : []), el('h2', 'cur-title', title), ...children);
-    if (!box.querySelector('form') && !box.querySelector('.brand')) {
+    if (!box.querySelector('form')) {
       const bar = promptBar('답 입력', '답을 적거나 골라 주세요', (value, error) => {
         if (!answer(box, value)) error.textContent = '알아듣지 못했습니다. 아래 보기의 이름을 적거나 눌러 주세요.';
       });
-      box.querySelector('.cur-title').after(bar.form, bar.error);
+      box.append(bar.form, bar.error);
     }
     root.replaceChildren(box);
   };
@@ -184,7 +184,7 @@ export function mountCuration(root, { core, options, months: available, loadBran
     state.editing = false;
     state.brands = [];
     const text = `${state.months.map(monthLabel).join(', ')}에 출발하는 ${regionNames().join(' · ')} 지역의 ${nightsName()} 여행`;
-    show('고객님이 선택하신 크루즈 여행은', el('p', 'cur-summary', `${text}입니다.`),
+    show('고객님이 찾으시는 크루즈 여행은', el('p', 'cur-summary', `${text}입니다.`),
       row(button('큐레이션 계속하기', tips, 'cur-btn cur-primary'), button('조건 수정하기', edit)));
   }
 

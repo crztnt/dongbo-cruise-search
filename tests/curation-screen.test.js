@@ -113,3 +113,13 @@ test('모든 질문에서 입력창에 적어서 답할 수 있고, 지금까지
   await s.type('홀랜드');
   assert.equal(s.root.querySelectorAll('article.card').length, 1);
 });
+
+test('답 입력창은 선택지와 결과 아래에 놓인다', async () => {
+  const s = await setup();
+  const barIsLast = () => assert.equal(s.root.querySelector('.cur > :nth-last-child(2)').className, 'cur-form');
+  barIsLast();
+  await s.click('예'); await s.type('7월'); barIsLast();
+  await s.click('알래스카'); await s.click('다음'); barIsLast();
+  await s.click('1~7박'); await s.click('큐레이션 계속하기'); barIsLast();
+  await s.click('선사 선택하기'); await s.click('홀랜드'); await s.click('결과 보기'); barIsLast();
+});

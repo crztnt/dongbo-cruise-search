@@ -31,12 +31,12 @@ body.embed #curation { min-height:680px; }
 
 /* 가운데 입력창: 테두리를 따라 빛이 돈다 */
 @property --turn { syntax:'<angle>'; initial-value:0deg; inherits:false; }
-.cur-form { display:flex; align-items:center; gap:8px; max-width:640px; margin:0 auto; padding:7px 7px 7px 22px; border:2px solid transparent; border-radius:999px; background:linear-gradient(#0a2735,#0a2735) padding-box, conic-gradient(from var(--turn),rgba(111,227,210,.18),#6fe3d2,#f2b76b,rgba(111,227,210,.18) 55%,rgba(111,227,210,.18)) border-box; box-shadow:0 0 44px rgba(111,227,210,.22); animation:cur-turn 5s linear infinite; }
-.cur-form:focus-within { box-shadow:0 0 70px rgba(111,227,210,.45); }
+.cur-form { display:flex; align-items:center; gap:6px; max-width:440px; margin:28px auto 0; padding:4px 4px 4px 16px; border:2px solid transparent; border-radius:999px; background:linear-gradient(#0a2735,#0a2735) padding-box, conic-gradient(from var(--turn),rgba(111,227,210,.18),#6fe3d2,#f2b76b,rgba(111,227,210,.18) 55%,rgba(111,227,210,.18)) border-box; box-shadow:0 0 28px rgba(111,227,210,.18); animation:cur-turn 5s linear infinite; }
+.cur-form:focus-within { box-shadow:0 0 40px rgba(111,227,210,.4); }
 @keyframes cur-turn { to { --turn:360deg; } }
-.cur-input { flex:1; min-width:0; min-height:46px; border:0; background:none; color:var(--moon); font:inherit; font-size:1.08rem; outline:none; }
+.cur-input { flex:1; min-width:0; min-height:36px; border:0; background:none; color:var(--moon); font:inherit; font-size:1rem; outline:none; }
 .cur-input::placeholder { color:rgba(234,244,246,.55); }
-.cur .cur-send { flex:none; padding:0 22px; border:0; border-radius:999px; background:var(--moon); color:#04202a; font-size:.95rem; font-weight:800; }
+.cur .cur-send { flex:none; min-height:36px; padding:0 16px; border:0; border-radius:999px; background:var(--moon); color:#04202a; font-size:.85rem; font-weight:800; }
 
 .cur-edit { display:grid; grid-template-columns:6em minmax(0,1fr) auto; gap:12px; align-items:center; padding:10px 0; border-bottom:1px solid rgba(234,244,246,.18); text-align:left; }
 .cur .cur-edit button { min-height:40px; padding:6px 14px; border:1px solid rgba(234,244,246,.3); border-radius:999px; background:none; color:var(--moon); font-size:.88rem; }
@@ -89,4 +89,36 @@ body:has(.layout.curating) main { padding-top:16px; }
   .cur-card::after, .cur-tier::after, .cur .brand .card::after { content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:0; background:radial-gradient(240px circle at calc((var(--dx,0) + .5) * 100%) calc((var(--dy,0) + .5) * 100%), rgba(111,227,210,.2), transparent 70%); transition:opacity .25s; }
   .cur-tier { position:relative; }
   .cur-card:hover::after, .cur-tier:hover::after, .cur .brand .card:hover::after { opacity:1; }
+}
+
+/* 여백: 질문 · 선택지 · 입력창이 서로 떨어져 한눈에 구분되게 한다 */
+.cur { max-width:880px; }
+.cur-trail { gap:10px; margin-bottom:28px; }
+.cur-title { margin-bottom:44px; line-height:1.38; }
+.cur-note { margin:0 0 28px; font-size:1.05rem; }
+.cur-summary { margin-bottom:40px; line-height:1.9; }
+.cur-row { gap:18px 16px; margin-top:28px; }
+.cur > .cur-title + .cur-row { margin-top:0; }
+.cur .cur-chip, .cur .cur-btn { min-height:56px; padding:14px 30px; font-size:1.08rem; }
+.cur > .cur-row:has(+ .cur-form) { margin-top:52px; }
+.cur > .cur-title + .cur-row:has(+ .cur-form) { margin-top:0; }
+.cur-form { margin-top:64px; }
+.cur-tier { margin-top:24px; padding:26px 30px; }
+.cur-tier h3 { margin-bottom:12px; font-size:1.2rem; }
+.cur-tier p { line-height:1.85; }
+.cur-tier .cur-row { margin-top:18px; }
+.cur-cards { gap:22px; margin:44px 0 12px; }
+.cur-card { padding:26px 24px; }
+.cur-card-head { margin-bottom:20px; }
+.cur-card dl { gap:14px 16px; line-height:1.6; }
+.cur .cur-brand { min-width:240px; gap:8px; padding:22px 26px; }
+.cur-edit { padding:20px 0; gap:18px; }
+.cur .brand { margin-top:52px; }
+.cur .brand h2 { margin-bottom:24px; }
+.cur .brand-body { gap:26px; }
+@media (max-width:600px) {
+  .cur-title { margin-bottom:30px; }
+  .cur-row { gap:12px 10px; }
+  .cur .cur-chip, .cur .cur-btn { min-height:48px; padding:10px 20px; font-size:1rem; }
+  .cur-tier { padding:20px 18px; }
 }
