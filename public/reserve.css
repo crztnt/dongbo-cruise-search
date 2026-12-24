@@ -34,7 +34,7 @@ body.embed .reserve-main { max-width:760px; padding-left:var(--embed-gutter,16px
 .pax-remove[hidden] { display:none; }
 .pax-grid { display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:0 16px; }
 .radios { display:flex; gap:10px; }
-.radio { display:inline-flex; align-items:center; gap:8px; min-height:48px; padding:0 18px; border:1px solid var(--line); border-radius:10px; background:#fff; font-weight:600; cursor:pointer; margin:0; }
+.field label.radio, .radio { display:inline-flex; flex-direction:row; flex:1; justify-content:center; align-items:center; gap:8px; min-height:48px; margin:0; padding:0 14px; border:1px solid var(--line); border-radius:10px; background:#fff; font-weight:600; cursor:pointer; white-space:nowrap; }
 .radio input { margin:0; width:18px; height:18px; accent-color:var(--accent); }
 .check { display:flex; gap:10px; align-items:flex-start; font-weight:600; line-height:1.5; }
 .check input { flex:none; margin-top:3px; width:20px; height:20px; accent-color:var(--accent); }
@@ -55,3 +55,4 @@ body.reserve-page.embed .top { display:none; }
   .sailing-summary dt { margin-top:8px; font-size:.82rem; }
   .dep-reserve { min-height:44px; padding:0 16px; }
 }
+.field-hint { margin:6px 0 0; font-size:.8rem; }

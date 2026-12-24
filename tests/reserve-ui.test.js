@@ -85,3 +85,56 @@ test('예약 신청 스크립트: 접수 주소는 Supabase cruise-reserve 함�
   assert.match(js, /fetch\(/);
   assert.match(js, /res\.ok|\.ok\b/);
 });
+
+test('성별 선택: "남/여" 는 동그라미와 글자가 한 줄에 놓이고(.field label 규칙에 덮이지 않게), 입력칸과 같은 높이를 쓴다', () => {
+  const dom = new JSDOM(page);
+  const d = dom.window.document;
+  const style = d.createElement('style'); style.textContent = css; d.head.append(style);
+  d.querySelector('form').append(d.querySelector('template#passenger-tpl').content.cloneNode(true));
+  for (const el of d.querySelectorAll('form .radio')) {
+    const s = dom.window.getComputedStyle(el);
+    assert.match(s.display, /^(inline-)?flex$/); // 부모가 flex 라 inline-flex 는 flex 로 계산된다
+    assert.equal(s.flexDirection, 'row');
+    assert.equal(s.marginBottom, '0px');
+    assert.equal(s.minHeight, '48px');
+  }
+});
+
+test('생년월일: 숫자 8자리를 치면 "YYYY년 MM월 DD일" 로 바꾸고, 접수할 때는 YYYY-MM-DD 로 보낸다', async () => {
+  const { formatBirth, birthToIso } = await import('../public/reserve-core.js');
+  for (const v of ['20000331', '2000-03-31', '2000.03.31', '2000/03/31', '2000년 3월 31일', '2000년 03월 31']) assert.equal(formatBirth(v), '2000년 03월 31일', v);
+  for (const v of ['', '2000', '200003', '2000년 03월', '000331', 'abc']) assert.equal(formatBirth(v), v, '덜 입력했거나 알 수 없는 값은 그대로: ' + v);
+  assert.equal(birthToIso('2000년 03월 31일'), '2000-03-31');
+  assert.equal(birthToIso('20000331'), '2000-03-31');
+  assert.equal(birthToIso('000331'), '000331', '모르는 값은 그대로 보내 검사에서 걸리게');
+  const js = fs.readFileSync(new URL('../public/reserve.js', import.meta.url), 'utf8');
+  assert.match(js, /birth\.addEventListener\('input'/);
+  assert.match(js, /birthToIso\(/);
+  assert.match(js, /\^\\d\{8\}\$/, '치는 중 자동 변환은 숫자 8자리일 때만(지우기가 막히지 않게)');
+  const tpl = new JSDOM(page).window.document.querySelector('template#passenger-tpl').content;
+  assert.ok(Number(tpl.querySelector('[data-f=birthDate]').getAttribute('maxlength')) >= 14);
+});
+
+test('연락처: 숫자만 입력하면 010-0000-0000 형식으로 바꾼다(국제번호 등 다른 입력은 그대로)', async () => {
+  const { formatPhone } = await import('../public/reserve-core.js');
+  assert.equal(formatPhone('01011112323'), '010-1111-2323');
+  assert.equal(formatPhone('010'), '010');
+  assert.equal(formatPhone('0101111'), '010-1111');
+  assert.equal(formatPhone('010111123'), '010-1111-23');
+  assert.equal(formatPhone('010-1111-2323'), '010-1111-2323');
+  assert.equal(formatPhone('010-1111-232'), '010-1111-232', '지우는 중에도 자연스럽게');
+  assert.equal(formatPhone('0212345678'), '02-1234-5678');
+  assert.equal(formatPhone('021234567'), '02-123-4567');
+  assert.equal(formatPhone('0311234567'), '031-123-4567');
+  assert.equal(formatPhone('+82 10 1111 2323'), '+82 10 1111 2323');
+  assert.equal(formatPhone('010111123234444'), '010111123234444', '너무 긴 값은 건드리지 않고 검사에서 걸리게');
+  assert.match(fs.readFileSync(new URL('../public/reserve.js', import.meta.url), 'utf8'), /formatPhone\(/);
+});
+
+test('생년월일: 칸 아래에 "생년월일 8자리" 부가 설명이 있고 입력칸에 연결된다', () => {
+  const tpl = new JSDOM(page).window.document.querySelector('template#passenger-tpl').content;
+  const hint = tpl.querySelector('.field-hint');
+  assert.ok(hint);
+  assert.match(hint.textContent, /생년월일 8자리/);
+  assert.match(fs.readFileSync(new URL('../public/reserve.js', import.meta.url), 'utf8'), /aria-describedby/);
+});

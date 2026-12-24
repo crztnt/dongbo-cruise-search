@@ -4,6 +4,41 @@
 export const MAX_PASSENGERS = 8;
 const clean = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
 
+/** 숫자만 입력한 국내 전화번호에 하이픈을 넣는다(010-0000-0000). 국제번호 등 다른 표기는 그대로 둔다. */
+export function formatPhone(s) {
+  const v = String(s ?? '').trim();
+  if (!/^0[0-9-]*$/.test(v)) return v;
+  const d = v.replace(/-/g, '');
+  const seoul = d.startsWith('02');
+  if (d.length > (seoul ? 10 : 11)) return v;
+  const head = seoul ? 2 : 3;
+  if (d.length <= head) return d;
+  const rest = d.slice(head);
+  const four = d.startsWith('010') || rest.length >= 8; // 가운데 자리가 4자리인 번호
+  const mid = four ? 4 : 3;
+  if (rest.length <= (d.startsWith('010') ? 4 : 3)) return `${d.slice(0, head)}-${rest}`;
+  return `${d.slice(0, head)}-${rest.slice(0, mid)}-${rest.slice(mid)}`;
+}
+
+// 8자리 숫자, 2000-03-31, 2000.3.31, 2000년 3월 31일 등 "연·월·일"이 다 있는 표기를 나눈다
+function birthParts(v) {
+  return /^(\d{4})(\d{2})(\d{2})$/.exec(v) || /^(\d{4})\s*[-./년 ]\s*(\d{1,2})\s*[-./월 ]\s*(\d{1,2})\s*일?$/.exec(v);
+}
+
+/** 생년월일 표시: "YYYY년 MM월 DD일". 덜 입력한 값은 그대로 둔다. */
+export function formatBirth(s) {
+  const v = String(s ?? '').trim();
+  const m = birthParts(v);
+  return m ? `${m[1]}년 ${m[2].padStart(2, '0')}월 ${m[3].padStart(2, '0')}일` : v;
+}
+
+/** 접수·검사에 쓰는 YYYY-MM-DD. 알 수 없는 값은 그대로 돌려 검사에서 걸리게 한다. */
+export function birthToIso(s) {
+  const v = String(s ?? '').trim();
+  const m = birthParts(v);
+  return m ? `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}` : v;
+}
+
 function realDate(s) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
   if (!m) return null;
@@ -42,7 +77,7 @@ export function validateReservation(data, today = new Date()) {
       if (!/^[A-Z][A-Z .'\-\/]*$/.test(p.passportName) || p.passportName.replace(/[^A-Z]/g, '').length < 2 || p.passportName.length > 60) errors[`passengers.${i}.passportName`] = '여권에 적힌 영문 성명을 입력해 주세요. 예: HONG GILDONG';
       if (!p.gender) errors[`passengers.${i}.gender`] = '성별을 선택해 주세요.';
       const bd = realDate(p.birthDate);
-      if (!bd || bd.getUTCFullYear() < 1900 || bd.getTime() > t) errors[`passengers.${i}.birthDate`] = '생년월일을 올바르게 입력해 주세요. 예: 1980-05-17';
+      if (!bd || bd.getUTCFullYear() < 1900 || bd.getTime() > t) errors[`passengers.${i}.birthDate`] = '생년월일을 숫자 8자리로 입력해 주세요. 예: 19800517';
     });
   }
   return { ok: Object.keys(errors).length === 0, errors };

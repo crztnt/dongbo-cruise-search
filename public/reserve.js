@@ -1,4 +1,4 @@
-import { validateReservation, sailingFromQuery, MAX_PASSENGERS } from './reserve-core.js';
+import { validateReservation, sailingFromQuery, formatBirth, birthToIso, formatPhone, MAX_PASSENGERS } from './reserve-core.js';
 import { formatPrice, formatDateWithDay } from './render.js';
 
 // 접수 함수(Supabase Edge Function). 받은 내용은 이메일로만 전달되고 저장되지 않는다.
@@ -46,6 +46,13 @@ function addPassenger() {
   }
   for (const l of node.querySelectorAll('label[data-label]')) l.htmlFor = `p${id}-${l.dataset.label}`;
   $('.pax-remove', node).addEventListener('click', () => { node.remove(); renumber(); });
+  const birth = $('[data-f=birthDate]', node);
+  const hint = $('.field-hint', node);
+  hint.id = `p${id}-birth-hint`;
+  birth.setAttribute('aria-describedby', hint.id);
+  // 치는 중에는 숫자 8자리가 다 찼을 때만 바꾼다(바꾼 뒤 지우는 것을 막지 않게). 다른 표기는 칸을 벗어날 때.
+  birth.addEventListener('input', () => { if (/^\d{8}$/.test(birth.value)) birth.value = formatBirth(birth.value); });
+  birth.addEventListener('change', () => { birth.value = formatBirth(birth.value); });
   list.append(node);
   renumber();
   return node;
@@ -53,16 +60,21 @@ function addPassenger() {
 $('#add-passenger').addEventListener('click', () => addPassenger().querySelector('input').focus());
 addPassenger();
 
+// ---- 연락처 자동 하이픈: 끝에서 입력하는 동안 바로, 중간을 고친 경우에는 칸을 벗어날 때 정리한다.
+const phone = $('#applicantPhone');
+phone.addEventListener('input', () => { if (phone.selectionStart === phone.value.length) phone.value = formatPhone(phone.value); });
+phone.addEventListener('change', () => { phone.value = formatPhone(phone.value); });
+
 // ---- 읽기·오류 표시
 function collect() {
   const f = $('#reserve-form');
   return {
-    applicantName: f.applicantName.value, applicantPhone: f.applicantPhone.value, applicantEmail: f.applicantEmail.value, consent: f.consent.checked, website: f.website.value,
+    applicantName: f.applicantName.value, applicantPhone: formatPhone(f.applicantPhone.value), applicantEmail: f.applicantEmail.value, consent: f.consent.checked, website: f.website.value,
     sailing,
     passengers: [...list.children].map((c) => ({
       passportName: $('[data-f=passportName]', c).value,
       gender: $('[data-f=gender]:checked', c)?.value ?? '',
-      birthDate: $('[data-f=birthDate]', c).value,
+      birthDate: birthToIso($('[data-f=birthDate]', c).value),
     })),
   };
 }
