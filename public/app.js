@@ -10,6 +10,8 @@ import { groupBrandsByTier } from './brand-tiers.js';
 import { selectionSummary } from './summary.js';
 import { enhanceSelect } from './dropdown.js';
 import { regionsForBrands } from './brand-options.js';
+import { mountCuration } from './curation.js';
+import * as curationCore from './src/curation.js';
 
 const $ = (sel) => document.querySelector(sel);
 let options = null;
@@ -17,6 +19,12 @@ const cache = new Map();
 let manifest = null;
 let searched = false;
 let runId = 0;
+
+// 질문 화면은 검색 전의 빈 결과 자리에만 보인다.
+function showCuration(on) {
+  $('#curation').hidden = !on;
+  $('.layout').classList.toggle('curating', on);
+}
 
 const getJson = async (name) => {
   if (!cache.has(name)) cache.set(name, fetch(`data/${name}.json`).then((r) => { if (!r.ok) throw new Error(name); return r.json(); }));
@@ -233,12 +241,23 @@ async function init() {
   $('#year-next').addEventListener('click', () => showYear(shownYear + 1));
   refreshRegions();
   embarkReady = refreshEmbarks();
+  mountCuration($('#curation'), {
+    core: curationCore, options, months: manifest.months, loadItinerary, loadBrand: getJson, onSearch: openSearch,
+  });
+  showCuration(true);
   const form = $('#search-form');
   const run = () => startSearch(new FormData(form)).catch(() => showMessage('검색 중 문제가 생겼습니다. 새로고침 후 다시 시도해 주세요.'));
   form.addEventListener('submit', (e) => { e.preventDefault(); run(); scrollToTop(); });
   // 검색 결과가 한 번 표시된 뒤에는 조건을 바꾸는 즉시 결과를 다시 보여 준다(검색 버튼 불필요).
   form.addEventListener('change', () => { if (searched) embarkReady.then(run); }); // 출발지 목록이 갱신된 뒤에 검색한다
   $('#reset')?.addEventListener('click', resetAll);
+}
+
+/** 질문 화면을 닫고 조건 검색 화면을 연다. */
+function openSearch() {
+  showCuration(false);
+  showMessage('조건을 고르고 검색을 눌러 주세요.');
+  scrollToTop();
 }
 
 /** 검색 결과가 바로 보이도록 맨 위로 올린다. 아임웹 iframe 안에서는 바깥 페이지도 함께 올라가게 한다. */
@@ -279,6 +298,7 @@ export async function startSearch(formData) {
   if (!brands.length) { showMessage('선사를 하나 이상 선택해 주세요.'); return; }
   showMessage('');
   searched = true;
+  showCuration(false);
   const bar = $('#result-bar'); if (bar) bar.hidden = false;
   const myRun = ++runId;
 

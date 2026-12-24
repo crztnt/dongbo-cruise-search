@@ -1,0 +1,99 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { JSDOM } from 'jsdom';
+import * as core from '../src/curation.js';
+import { mountCuration } from '../public/curation.js';
+
+const item = (brand, id, nights, regions, date) =>
+  ({ brand, id, name: id, ship: 'S', embark: '시애틀', disembark: '시애틀', nights, regions, currency: 'USD', url: 'https://example.com/' + id, departures: [{ date, price: 1000 }] });
+const DATA = {
+  hal: [item('hal', 'a', 7, ['alaska'], '2027-07-01'), item('hal', 'b', 9, ['northern-europe'], '2027-08-02')],
+  sbn: [item('sbn', 'c', 138, ['alaska'], '2027-07-05')],
+};
+const options = {
+  regions: [{ key: 'alaska', ko: '알래스카' }, { key: 'northern-europe', ko: '북유럽' }],
+  nights: [{ key: 'N1_7', ko: '1~7박' }, { key: 'N8_10', ko: '8~10박' }, { key: 'N14_PLUS', ko: '14박 이상' }],
+  brands: [{ id: 'hal', label: '홀랜드' }, { id: 'sbn', label: '씨번' }],
+};
+
+async function setup() {
+  const dom = new JSDOM('<!doctype html><div id="c"></div>');
+  const root = dom.window.document.querySelector('#c');
+  let searches = 0;
+  mountCuration(root, {
+    core, onSearch: () => { searches += 1; }, options, months: ['2027-07', '2027-08'], now: new Date('2026-12-24'),
+    loadBrand: async (id) => ({ months: { m: { results: DATA[id] } } }),
+  });
+  const tick = () => new Promise((r) => setTimeout(r, 0));
+  const click = async (text) => {
+    const b = [...root.querySelectorAll('button')].find((x) => x.textContent.startsWith(text));
+    assert.ok(b, `버튼 없음: ${text}`);
+    b.click(); await tick();
+  };
+  const type = async (value) => {
+    root.querySelector('input').value = value;
+    root.querySelector('form').dispatchEvent(new dom.window.Event('submit', { cancelable: true, bubbles: true }));
+    await tick();
+  };
+  return { root, click, type, text: () => root.textContent, searches: () => searches };
+}
+
+test('예 → 월 → 지역 → 기간 → 정리 → 꿀팁 → 선사 → 결과', async () => {
+  const s = await setup();
+  assert.match(s.text(), /여행 일정이 정해져 있나요/);
+  await s.click('예');
+  await s.type('여름쯤');
+  assert.match(s.text(), /예: 2027년 7월/);
+  await s.type('7월');
+  assert.match(s.text(), /2027년 7월에는 이런 지역의 상품이 선택 가능합니다/);
+  assert.doesNotMatch(s.text(), /북유럽/, '그 달에 없는 지역은 보이지 않는다');
+  await s.click('알래스카');
+  await s.click('다음');
+  assert.equal([...s.root.querySelectorAll('button')].find((b) => b.textContent.startsWith('8~10박')).disabled, true);
+  await s.click('1~7박');
+  assert.match(s.text(), /2027년 7월에 출발하는 알래스카 지역의 1~7박 여행/);
+  await s.click('큐레이션 계속하기');
+  assert.match(s.text(), /동보항공 크루즈 TMI가 드리는 크루즈 여행 선택 꿀팁/);
+  assert.match(s.text(), /최장 139일/);
+  assert.equal(s.root.querySelectorAll('.cur-card').length, 3);
+  await s.click('선사 선택하기');
+  assert.ok(![...s.root.querySelectorAll('button')].some((b) => b.textContent.startsWith('씨번')), '조건에 상품이 없는 선사는 숨긴다');
+  await s.click('홀랜드');
+  await s.click('결과 보기');
+  assert.equal(s.root.querySelectorAll('article.card').length, 1);
+});
+
+test('조건 수정에서 달을 바꾸면 맞지 않는 지역을 다시 묻는다', async () => {
+  const s = await setup();
+  await s.click('예'); await s.type('7월'); await s.click('알래스카'); await s.click('다음'); await s.click('1~7박');
+  await s.click('조건 수정하기');
+  await s.click('출발 월 수정');
+  await s.type('8월');
+  assert.match(s.text(), /다시 골라 주세요/);
+  await s.click('북유럽'); await s.click('다음'); await s.click('8~10박');
+  await s.click('수정 완료');
+  assert.match(s.text(), /2027년 8월에 출발하는 북유럽 지역의 8~10박 여행/);
+});
+
+test('아니오는 준비 중 안내를 보여 주고 처음으로 돌아갈 수 있다', async () => {
+  const s = await setup();
+  await s.click('아니오');
+  assert.match(s.text(), /준비 중/);
+  await s.click('처음으로');
+  assert.match(s.text(), /여행 일정이 정해져 있나요/);
+});
+
+test('결과 맨 위의 두 버튼과 아니오 화면에서 조건 검색 화면으로 넘어간다', async () => {
+  const s = await setup();
+  await s.click('예'); await s.type('7월'); await s.click('알래스카'); await s.click('다음'); await s.click('1~7박');
+  await s.click('큐레이션 계속하기'); await s.click('선사 선택하기'); await s.click('홀랜드'); await s.click('결과 보기');
+  const first = s.root.querySelector('.cur > .cur-title + .cur-row');
+  assert.deepEqual([...first.querySelectorAll('button')].map((b) => b.textContent), ['다른 선사로 찾아볼까요?', '다른 조건으로 찾아볼까요?']);
+  await s.click('다른 선사로');
+  await s.click('다른 조건으로');
+  assert.equal(s.searches(), 2);
+  const no = await setup();
+  await no.click('아니오');
+  await no.click('조건 검색으로 찾기');
+  assert.equal(no.searches(), 1);
+});

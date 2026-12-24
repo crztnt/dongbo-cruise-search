@@ -1,0 +1,41 @@
+/* 큐레이션 질문 화면. 색은 styles.css 의 변수를 쓴다. */
+#curation[hidden] { display:none; }
+.cur { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:clamp(18px,3vw,36px); }
+.cur-title { margin:0 0 18px; font-size:clamp(1.25rem,2.4vw,1.8rem); line-height:1.35; }
+.cur-note { margin:0 0 14px; color:var(--muted); }
+.cur-error { margin:8px 0; color:var(--warn); font-weight:600; }
+.cur-summary { margin:0 0 20px; font-size:clamp(1.1rem,2vw,1.4rem); line-height:1.7; }
+.cur-row { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+.cur button { width:auto; font:inherit; cursor:pointer; min-height:48px; }
+.cur .cur-btn, .cur .cur-chip { padding:10px 22px; border:1.5px solid var(--edge); border-radius:999px; background:#fff; color:var(--ink); font-weight:600; }
+.cur .cur-primary { background:var(--ink); border-color:var(--ink); color:#fff; }
+.cur .cur-chip[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:#fff; }
+.cur button:disabled { opacity:.4; cursor:default; }
+.cur button:focus-visible, .cur-input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.cur-form { display:flex; flex-wrap:wrap; gap:10px; }
+.cur-input { flex:1 1 220px; min-height:48px; padding:10px 14px; border:1.5px solid var(--edge); border-radius:12px; font:inherit; font-size:1.05rem; }
+.cur-edit { display:grid; grid-template-columns:6em minmax(0,1fr) auto; gap:12px; align-items:center; padding:10px 0; border-bottom:1px solid var(--line); }
+.cur-edit button { min-height:40px; padding:6px 14px; border:1.5px solid var(--edge); border-radius:999px; background:#fff; }
+.cur [data-tier="premium"] { --tier:#6a6560; --tier-soft:#edebe9; }
+.cur [data-tier="luxury"] { --tier:#1f3a5c; --tier-soft:#e5ebf3; }
+.cur [data-tier="ultra"] { --tier:#1b1c20; --tier-soft:#e7e7ea; }
+.cur-tier { margin:0 0 14px; padding:14px 16px; border-left:4px solid var(--tier); background:var(--tier-soft); border-radius:0 12px 12px 0; }
+.cur-tier h3 { margin:0 0 6px; color:var(--tier); }
+.cur-tier p { margin:6px 0; }
+.cur-tier summary { cursor:pointer; font-weight:600; color:var(--tier); }
+.cur-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px; margin:20px 0 8px; }
+.cur-card { border:1px solid var(--edge); border-top:4px solid var(--tier); border-radius:14px; padding:16px; background:#fff; }
+.cur-card-name { margin:0; font-weight:800; color:var(--tier); }
+.cur-card-head { margin:4px 0 12px; font-weight:600; }
+.cur-card dl { display:grid; grid-template-columns:auto minmax(0,1fr); gap:6px 12px; margin:0; font-size:.9rem; }
+.cur-card dt { color:var(--muted); white-space:nowrap; }
+.cur-card dd { margin:0; }
+.cur .cur-brand { display:flex; flex-direction:column; align-items:flex-start; gap:2px; min-width:200px; padding:14px 18px; border:1.5px solid var(--edge); border-radius:14px; background:#fff; color:var(--ink); text-align:left; }
+.cur .cur-brand[aria-pressed="true"] { background:var(--tier); border-color:var(--tier); color:#fff; }
+.cur .brand { margin-top:22px; }
+/* 질문에 답하는 동안에는 조건 검색 메뉴를 감춘다 */
+.layout.curating, body.embed .layout.curating { display:block; }
+.layout.curating .sidebar { display:none; }
+@media (forced-colors:active) {
+  .cur .cur-chip[aria-pressed="true"], .cur .cur-brand[aria-pressed="true"] { background:Highlight !important; color:HighlightText !important; }
+}
