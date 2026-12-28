@@ -21,7 +21,7 @@ async function setup(months = ['2027-07', '2027-08']) {
   const root = dom.window.document.querySelector('#c');
   let searches = 0;
   const scrolled = [];
-  dom.window.Element.prototype.scrollIntoView = function into(opts) { scrolled.push([this.textContent, opts.block]); };
+  dom.window.Element.prototype.scrollIntoView = function into(opts) { scrolled.push([this.className, this.parentElement.textContent, opts.block]); };
   mountCuration(root, {
     core, onSearch: () => { searches += 1; }, options, months, now: new Date('2026-12-24'),
     loadBrand: async (id) => ({ months: { m: { results: DATA[id] } } }),
@@ -130,7 +130,8 @@ test('다음 질문으로 넘어가면 질문 제목이 보이도록 올려 주�
   const s = await setup();
   assert.deepEqual(s.scrolled, []);
   await s.click('예');
-  assert.deepEqual(s.scrolled, [['여행 출발일에 해당하는 월은 언제인가요?', 'nearest']]);
+  // 바깥(아임웹) 페이지에는 scroll-margin 이 전해지지 않아, 제목보다 위에 둔 표시점으로 올린다
+  assert.deepEqual(s.scrolled, [['cur-anchor', '여행 출발일에 해당하는 월은 언제인가요?', 'nearest']]);
   await s.click('7월');
   assert.equal(s.scrolled.length, 1, '같은 질문 안에서 고를 때는 움직이지 않는다');
 });

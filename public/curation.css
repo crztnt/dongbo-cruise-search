@@ -219,5 +219,7 @@ body:has(.layout.curating) main { padding-top:16px; }
 }
 @media (min-width:641px) { .cur .cur-cards { grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; } .cur .cur-card[data-reveal] { padding:28px 20px 22px; } }
 
-/* 다음 질문으로 올라갈 때, 사이트의 고정 머리글에 제목이 가려지지 않게 여유를 둔다 */
-.cur .cur-title { scroll-margin-top:110px; }
+/* 다음 질문으로 올라갈 때의 기준점: 제목보다 위에 두어 사이트의 고정 머리글에 가려지지 않게 한다.
+   (scroll-margin 은 아임웹 같은 바깥 페이지의 스크롤에는 적용되지 않는다) */
+.cur .cur-title { position:relative; }
+.cur-anchor { position:absolute; left:0; top:-120px; width:1px; height:1px; pointer-events:none; }
