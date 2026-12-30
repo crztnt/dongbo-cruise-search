@@ -119,6 +119,15 @@ test('한 문장에서 선사와 지역을 함께 물을 수 있고, 테마 이�
   assert.equal(read('결혼기념일 여행').theme, 'honeymoon');
 });
 
+test('디즈니는 허니문과 미성년 자녀 가족 여행에만 추천한다', () => {
+  const has = (t) => read(t).brands.includes('disney');
+  assert.deepEqual(['신혼여행', '아이와 함께', '부부 여행'].map(has), [true, true, true]);
+  assert.deepEqual(['부모님과 여행', '은퇴 여행', '친구들과 여행', '프리미엄 은퇴 여행'].map(has), [false, false, false, false]);
+  assert.deepEqual(read('디즈니로 은퇴 여행').brands, ['disney'], '직접 말하면 보여 준다');
+  const none = recommend([r('disney', 'only', 4, ['caribbean'], '마이애미', [['2027-07-20', 1200]])], read('은퇴 여행 카리브해'), ctx);
+  assert.deepEqual(none.list, [], '조건을 풀 때도 다시 넣지 않는다');
+});
+
 test('아무 조건도 읽지 못하면 empty', () => {
   assert.equal(read('안녕하세요').empty, true);
   assert.equal(read('').empty, true);

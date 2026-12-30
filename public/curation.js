@@ -91,10 +91,12 @@ export function mountCuration(root, { core, options, months: available, loadBran
     const thisMonth = now.toISOString().slice(0, 7);
     return available.filter((m) => m >= thisMonth && CALENDAR_YEARS.includes(m.slice(0, 4)));
   }
+  // 테마에서 뺀 선사(예: 은퇴 여행의 디즈니)는 직접 말한 때가 아니면 질문과 결과에 나오지 않는다
+  const pickable = () => (state.theme?.without && !state.fixedBrands ? results.filter((r) => !state.theme.without.includes(r.brand)) : results);
   const themeBrands = () => state.fixedBrands ?? TIERS.filter((t) => state.theme?.tiers.includes(t.key)).flatMap((t) => t.brands);
   // 시기와 지역은 기간·선사를 고르기 전이므로 모든 상품으로 센다
   const themeScope = () => ({ months: calendarMonths() });
-  const openSeasons = () => SEASONS.filter((x) => core.matching(results, { ...themeScope(), regions: state.editing ? [] : state.regions, ranges: [x.range] }).length);
+  const openSeasons = () => SEASONS.filter((x) => core.matching(pickable(), { ...themeScope(), regions: state.editing ? [] : state.regions, ranges: [x.range] }).length);
   const directSearch = () => button('검색 조건 직접 설정하기', onSearch, 'cur-btn cur-direct');
   const badge = () => el('span', 'cur-badge', '추천');
 
@@ -199,15 +201,15 @@ export function mountCuration(root, { core, options, months: available, loadBran
       state.months = calendarMonths();
       state.ranges = seasons.map((x) => x.range);
     }
-    const open = core.regionOptions(results, { months: state.months, ranges: state.ranges }, options.regions).map((r) => r.key);
+    const open = core.regionOptions(pickable(), { months: state.months, ranges: state.ranges }, options.regions).map((r) => r.key);
     const kept = state.regions.filter((k) => open.includes(k));
     const lost = kept.length !== state.regions.length;
     state.regions = kept;
     if (!kept.length) return askThemeRegions(lost);
     // 추천 선사의 상품만 보여 준다. 고른 지역에 추천 선사가 가지 않으면 모든 선사에서 찾는다.
     const { months, regions, ranges } = state;
-    state.pool = core.matching(results, { months, regions, ranges, brands: themeBrands() }).length ? themeBrands() : [];
-    if (!core.nightsOptions(results, state, options.nights).find((n) => n.key === state.nights)?.count) {
+    state.pool = core.matching(pickable(), { months, regions, ranges, brands: themeBrands() }).length ? themeBrands() : [];
+    if (!core.nightsOptions(pickable(), state, options.nights).find((n) => n.key === state.nights)?.count) {
       const had = state.nights !== null;
       state.nights = null;
       return askNights(had);
@@ -218,7 +220,7 @@ export function mountCuration(root, { core, options, months: available, loadBran
   function showThemeResults() {
     state.editing = false;
     const { months, regions, ranges, nights, pool } = state;
-    const found = new Set(core.matching(results, { months, regions, ranges, nights, brands: pool }).map((r) => r.brand));
+    const found = new Set(core.matching(pickable(), { months, regions, ranges, nights, brands: pool }).map((r) => r.brand));
     state.brands = TIERS.flatMap((t) => t.brands).filter((id) => found.has(id));
     show('고객님께 맞는 크루즈 일정입니다',
       ...(pool.length || !state.theme ? [] : [el('p', 'cur-note', '추천 선사에는 이 지역 상품이 없어 다른 선사의 상품을 보여 드립니다.')]),
@@ -248,11 +250,11 @@ export function mountCuration(root, { core, options, months: available, loadBran
   function askThemeRegions(notice) {
     const { theme } = state;
     const scope = { months: state.months, ranges: state.ranges };
-    const ours = new Map(core.regionOptions(results, { ...scope, brands: themeBrands() }, options.regions).map((r) => [r.key, r.count]));
+    const ours = new Map(core.regionOptions(pickable(), { ...scope, brands: themeBrands() }, options.regions).map((r) => [r.key, r.count]));
     // 건수는 추천 선사 기준. 추천 선사가 가지 않는 지역은 전체 건수를 적는다.
-    const list = core.regionOptions(results, scope, options.regions).map((r) => ({ ...r, count: ours.get(r.key) ?? r.count }))
+    const list = core.regionOptions(pickable(), scope, options.regions).map((r) => ({ ...r, count: ours.get(r.key) ?? r.count }))
       .sort((x, y) => y.count - x.count);
-    const suits = new Set(core.regionOptions(results, { ...scope, brands: themeBrands(), span: theme?.span }, options.regions)
+    const suits = new Set(core.regionOptions(pickable(), { ...scope, brands: themeBrands(), span: theme?.span }, options.regions)
       .map((r) => r.key).filter((k) => theme?.regions?.includes(k)));
     const picked = [...state.regions];
     const next = button('다음', () => { state.regions = picked; advance(); }, 'cur-btn cur-primary');
@@ -297,8 +299,8 @@ export function mountCuration(root, { core, options, months: available, loadBran
     const { theme, months, regions, ranges } = state;
     // 테마의 추천 기간·추천 선사에 맞는 상품이 있는 보기에 추천을 붙인다
     const suits = (nights) => Boolean(theme?.span)
-      && core.matching(results, { months, regions, ranges, nights, span: theme.span, brands: themeBrands() }).length > 0;
-    const chips = core.nightsOptions(results, state, options.nights).map((n) => {
+      && core.matching(pickable(), { months, regions, ranges, nights, span: theme.span, brands: themeBrands() }).length > 0;
+    const chips = core.nightsOptions(pickable(), state, options.nights).map((n) => {
       const b = button(`${n.ko} ${n.count}`, () => { state.nights = n.key; advance(); }, 'cur-chip');
       if (suits(n.key)) b.append(badge());
       b.disabled = !n.count;

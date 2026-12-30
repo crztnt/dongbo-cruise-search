@@ -85,7 +85,7 @@ const rx = (word, tail = '') => new RegExp(word.replace(/[.*+?^${}()|[\]\\]/g, '
 export function interpret(text, ctx) {
   const q = {
     text: String(text ?? '').trim().slice(0, 200), months: [], ranges: [], nights: null, regions: [], places: [], anyPlace: false, embark: [],
-    brands: [], ships: [], price: null, discount: false, sort: 'date', theme: null, maybe: [], asks: [], notes: [], labels: {}, soft: [], empty: false,
+    brands: [], without: [], ships: [], price: null, discount: false, sort: 'date', theme: null, maybe: [], asks: [], notes: [], labels: {}, soft: [], empty: false,
   };
   let rest = ` ${q.text.replace(/[“”"'‘’]/g, ' ')} `;
   // 읽은 말은 지워서 뒤의 사전이 같은 말을 다시 읽지 않게 한다
@@ -112,7 +112,8 @@ export function interpret(text, ctx) {
   readEmbark(q, take, ctx);
   for (const [word, id] of BRAND_WORDS) if (ctx.brands.some((b) => b.id === id) && take(rx(word))) q.brands.push(id);
   const tierKeys = TIER_WORDS.filter(([re]) => take(re)).flatMap(([, keys]) => keys);
-  if (!q.brands.length && tierKeys.length) q.brands = brandsOf(tierKeys, ctx);
+  const byTier = !q.brands.length && tierKeys.length > 0;
+  if (byTier) q.brands = brandsOf(tierKeys, ctx);
 
   for (const [key, re] of THEME_WORDS) if (!q.theme && take(re)) q.theme = key;
   for (const [keys, re] of MAYBE_WORDS) if (!q.theme && take(re)) q.maybe = keys;
@@ -121,6 +122,10 @@ export function interpret(text, ctx) {
   for (const [word, keys] of REGION_WORDS) if (take(rx(word))) q.regions.push(...keys);
   q.regions = uniq(q.regions);
   readPlaces(q, take, ctx);
+
+  // 테마에서 뺀 선사는 고객이 선사 이름을 직접 말했을 때만 보여 준다
+  const without = ctx.themes.find((t) => t.key === q.theme)?.without ?? [];
+  if (byTier || !q.brands.length) { q.without = without; q.brands = q.brands.filter((id) => !without.includes(id)); }
 
   if (q.brands.length) q.labels.brands = uniq(q.brands).map((id) => ctx.brands.find((b) => b.id === id)?.label ?? id).join(', ');
   if (q.ships.length) q.labels.ships = q.ships.join(', ');
@@ -258,7 +263,7 @@ function applyTheme(q, ctx) {
   }
   q.labels.theme = t.name;
   const place = q.regions.length || q.places.length || q.embark.length;
-  if (!q.brands.length && !q.ships.length) { q.brands = t.brand ? [t.brand] : brandsOf(t.tiers, ctx); q.soft.push('brands'); }
+  if (!q.brands.length && !q.ships.length) { q.brands = t.brand ? [t.brand] : brandsOf(t.tiers, ctx).filter((id) => !q.without.includes(id)); q.soft.push('brands'); }
   if (!place && t.regions && !q.asks.includes('where')) { q.themeRegions = t.regions; q.soft.push('themeRegions'); }
   if (!q.nights && t.span) { q.nights = { min: t.span.min, max: t.span.max }; q.soft.push('nights'); }
 }
@@ -273,7 +278,7 @@ export function filterSailings(results, q, ctx) {
   const today = ctx.now.toISOString().slice(0, 10);
   const out = [];
   for (const r of results) {
-    if (q.brands.length && !q.brands.includes(r.brand)) continue;
+    if (q.brands.length ? !q.brands.includes(r.brand) : q.without?.includes(r.brand)) continue;
     const regions = q.regions.length ? q.regions : q.themeRegions ?? [];
     if (regions.length && !regions.some((k) => r.regions?.includes(k))) continue;
     if (q.nights && (r.nights < q.nights.min || r.nights > q.nights.max)) continue;

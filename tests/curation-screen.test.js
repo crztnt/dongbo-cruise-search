@@ -12,7 +12,7 @@ const DATA = {
   disney: [item('disney', 'd', 4, ['caribbean'], '2027-08-20'), { ...item('disney', 'd', 4, ['caribbean'], '2027-09-20'), fareAsOf: '2026-12-28' }],
 };
 const options = {
-  regions: [{ key: 'alaska', ko: '알래스카' }, { key: 'northern-europe', ko: '북유럽' }, { key: 'arctic', ko: '북극' }],
+  regions: [{ key: 'alaska', ko: '알래스카' }, { key: 'northern-europe', ko: '북유럽' }, { key: 'arctic', ko: '북극' }, { key: 'caribbean', ko: '카리브해' }],
   nights: [{ key: 'N1_7', ko: '1~7박' }, { key: 'N8_10', ko: '8~10박' }, { key: 'N14_PLUS', ko: '14박 이상' }],
   brands: [{ id: 'hal', label: '홀랜드' }, { id: 'sbn', label: '씨번' }, { id: 'disney', label: '디즈니크루즈라인' }],
 };
@@ -120,7 +120,7 @@ test('지역 페이지는 추천 지역을 먼저, 그 밖의 운항 지역을 �
   const s = await setup();
   await s.click('아니오'); await s.click('크루즈 허니문'); await s.click('여름');
   const groups = [...s.root.querySelectorAll('.cur-sail-group')].map((g) => [g.querySelector('h3').textContent, [...g.querySelectorAll('.cur-chip')].map((b) => b.textContent)]);
-  assert.deepEqual(groups, [['추천 지역', ['북유럽 1']], ['그 밖의 운항 지역', ['알래스카 1', '북극 1']]]);
+  assert.deepEqual(groups, [['추천 지역', ['북유럽 1']], ['그 밖의 운항 지역', ['알래스카 1', '북극 1', '카리브해 1']]]);
   await s.click('알래스카'); await s.click('북유럽'); await s.click('다음');
   assert.deepEqual(labels(s, '.cur-chip'), ['1~7박 1추천', '8~10박 1추천', '14박 이상 0']);
   await s.click('8~10박');
@@ -148,6 +148,14 @@ test('추천 선사가 가지 않는 지역을 고르면 다른 선사의 상품
   await s.click('아니오'); await s.click('부모님 동반 3대 가족 여행'); await s.click('여름'); await s.click('북극'); await s.click('다음'); await s.click('8~10박');
   assert.match(s.text(), /추천 선사에는 이 지역 상품이 없어 다른 선사의 상품을 보여 드립니다/);
   assert.deepEqual(labels(s, '.brand h2'), ['씨번']);
+});
+
+test('디즈니는 허니문에는 나오고 은퇴·친구·3대 가족 여행에는 나오지 않는다', async () => {
+  const s = await setup();
+  const regionsOf = async (theme) => { await s.click(theme); await s.click('여름'); const out = labels(s, '.cur-chip'); await s.click('이전'); await s.click('테마 다시'); return out; };
+  await s.click('아니오');
+  assert.ok((await regionsOf('크루즈 허니문')).includes('카리브해 1'));
+  for (const t of ['은퇴 기념 여행', '친구들의 즐거운 여행', '부모님 동반']) assert.ok(!(await regionsOf(t)).some((x) => x.startsWith('카리브해')), t);
 });
 
 test('추천 기간이 없는 테마는 추천 표시 없이 기간을 묻고, 처음으로 돌아가면 테마가 지워진다', async () => {
