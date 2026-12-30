@@ -97,7 +97,7 @@ test('아니오 → 테마 → 계절과 그 계절의 운항 지역 → 박수 
   assert.match(s.root.querySelector('[data-season="summer"]').textContent, /7월 첫째 주~9월 둘째 주/);
   assert.deepEqual(labels(s, '.cur-chip'), [], '계절 화면에는 지역이 없다');
   await s.click('여름');
-  assert.match(s.root.querySelector('.cur-title').textContent, /^여행하기 원하는 지역은 어디일까요\?$/);
+  assert.match(s.root.querySelector('.cur-title').textContent, /^여행하기 원하시는 지역은 어디일까요\?$/);
   assert.equal(s.root.querySelector('.cur-season'), null, '계절을 누르면 다음 페이지로 넘어간다');
   assert.deepEqual(labels(s, '.cur-chip'), ['알래스카', '북유럽', '북극']);
   const next = () => [...s.root.querySelectorAll('button')].find((b) => b.textContent === '다음');
@@ -109,8 +109,9 @@ test('아니오 → 테마 → 계절과 그 계절의 운항 지역 → 박수 
   assert.deepEqual(labels(s, '.cur-chip'), ['1~7박추천', '8~10박', '14박 이상'], '추천 선사의 상품으로 센다. 검색 조건의 박수를 보여 주고 추천 기간을 표시한다');
   await s.click('1~7박');
   assert.match(s.root.querySelector('.cur-title').textContent, /고객님께 맞는 크루즈 일정입니다/, '하나를 누르면 바로 결과가 나온다');
+  assert.match(s.root.querySelector('.cur-match').textContent, /^선택하신 조건\(여름, .+, 1~7박\)에 맞는 일정입니다\.$/);
   assert.deepEqual(labels(s, '.cur-trail span').slice(0, 4), ['부모님 동반 3대 가족 여행', '여름', '알래스카', '1~7박']);
-  assert.deepEqual(labels(s, '.cur > .cur-title + .cur-row button'), ['검색 조건 직접 설정하기', '조건 수정하기']);
+  assert.deepEqual(labels(s, '.cur > .cur-title + .cur-match + .cur-row button'), ['검색 조건 직접 설정하기', '조건 수정하기']);
   await s.click('검색 조건 직접 설정하기');
   assert.equal(s.searches(), 1);
   assert.deepEqual(labels(s, '.brand h2'), ['홀랜드'], '추천 선사 가운데 상품이 있는 선사만');
@@ -121,7 +122,7 @@ test('지역 페이지는 추천 지역을 먼저, 그 밖의 운항 지역을 �
   const s = await setup();
   await s.click('아니오'); await s.click('크루즈 허니문'); await s.click('여름');
   const groups = [...s.root.querySelectorAll('.cur-sail-group')].map((g) => [g.querySelector('h3').textContent, [...g.querySelectorAll('.cur-chip')].map((b) => b.textContent)]);
-  assert.deepEqual(groups, [['추천 지역', ['북유럽']], ['그 밖의 운항 지역', ['알래스카', '북극', '카리브해']]]);
+  assert.deepEqual(groups, [['여름 추천 지역', ['북유럽']], ['그 밖의 여름 운항 지역', ['알래스카', '북극', '카리브해']]]);
   await s.click('알래스카'); await s.click('북유럽'); await s.click('다음');
   assert.deepEqual(labels(s, '.cur-chip'), ['1~7박추천', '8~10박추천', '14박 이상']);
   await s.click('8~10박');
@@ -170,7 +171,8 @@ test('지역 질문: 추천 지역, 그 밖의 지역, 이동 버튼을 다른 �
   const s = await setup();
   await s.click('아니오'); await s.click('크루즈 허니문'); await s.click('여름');
   const groups = [...s.root.querySelectorAll('.cur-sail-group')];
-  assert.deepEqual(groups.map((g) => [g.dataset.kind, g.querySelector('h3').textContent]), [['best', '추천 지역'], ['rest', '그 밖의 운항 지역']]);
+  assert.deepEqual(groups.map((g) => [g.dataset.kind, g.querySelector('h3').textContent]), [['best', '여름 추천 지역'], ['rest', '그 밖의 여름 운항 지역']]);
+  assert.deepEqual(groups.map((g) => g.querySelector('p').textContent), ['크루즈 허니문에 어울리는 지역입니다.', '테마 추천에는 들지 않지만 여름에 출발하는 일정이 있는 지역입니다.']);
   assert.deepEqual(labels(s, '.cur-nav > button'), ['이전', '다음']);
   assert.equal(s.root.querySelectorAll('.cur-nav .cur-chip, .cur-sail .cur-btn').length, 0, '고르는 버튼과 이동 버튼을 섞지 않는다');
   assert.doesNotMatch(s.text(), /다른 지역 직접 조회하기/, '아래의 "검색 조건 직접 설정하기"와 같은 일을 하므로 두지 않는다');
@@ -203,7 +205,7 @@ test('결과 맨 위의 두 버튼과 아니오 화면에서 조건 검색 화�
   const s = await setup();
   await s.click('예'); await s.month('7월'); await s.click('알래스카'); await s.click('다음'); await s.click('1~7박');
   await s.click('큐레이션 계속하기'); await s.click('선사 선택하기'); await s.click('홀랜드'); await s.click('결과 보기');
-  const first = s.root.querySelector('.cur > .cur-title + .cur-row');
+  const first = s.root.querySelector('.cur > .cur-title + .cur-match + .cur-row');
   assert.deepEqual([...first.querySelectorAll('button')].map((b) => b.textContent), ['다른 선사로 찾아볼까요?', '다른 조건으로 찾아볼까요?']);
   await s.click('다른 선사로');
   await s.click('다른 조건으로');

@@ -58,7 +58,7 @@ test('"여름에 가면 좋은 지역은 어디야?": 지역을 답하고 여름
   await s.ask('여름에 가면 좋은 지역은 어디야?');
   assert.match(s.answer(), /추천 지역/);
   assert.match(s.answer(), /알래스카(?! ?\d)/);
-  assert.match(s.title(), /여행하기 원하는 지역은 어디일까요/);
+  assert.match(s.title(), /여행하기 원하시는 지역은 어디일까요/);
   assert.deepEqual(s.labels('#c .cur-trail span'), ['여름']);
   await s.click('북극'); await s.click('다음'); await s.click('8~10박');
   assert.deepEqual(s.labels('#c article.card h3'), ['c']);
@@ -95,7 +95,7 @@ test('부부: 추천 결과와 함께 테마 질문으로 가고 허니문과 �
   assert.deepEqual(s.labels('#c .cur-theme strong').slice(0, 2), ['크루즈 허니문추천', '은퇴 기념 여행추천']);
   assert.equal(s.labels('#c .cur-theme').length, 5, '다른 테마도 고를 수 있다');
   await s.click('은퇴 기념 여행');
-  assert.match(s.title(), /여행하기 원하는 지역은/, '말한 계절은 다시 묻지 않는다');
+  assert.match(s.title(), /여행하기 원하시는 지역은/, '말한 계절은 다시 묻지 않는다');
 });
 
 test('언제 가는 게 좋은지 물으면 계절별 일정을 답하고 계절 질문으로 간다', async () => {

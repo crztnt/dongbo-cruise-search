@@ -265,7 +265,9 @@ body:has(.layout.curating) main { padding-top:16px; }
 .cur-sail-group[data-kind="best"] { max-width:860px; margin:30px auto 0; padding:26px 28px 30px; border:1px solid rgba(111,227,210,.5); border-radius:24px; background:rgba(9,50,60,.82); }
 .cur-sail-group[data-kind="best"] h3 { font-size:1.18rem; font-weight:800; }
 .cur-sail-group[data-kind="best"] .cur-chip { border-color:rgba(111,227,210,.75); background:rgba(4,32,42,.6); font-weight:800; }
-.cur-sail-group[data-kind="rest"] { margin-top:34px; }
+.cur-sail-group[data-kind="rest"] { max-width:860px; margin:40px auto 0; padding:0 12px; }
+.cur-sail-note { margin:6px 0 0; font-size:.92rem; color:rgba(234,244,246,.8); word-break:keep-all; }
+.cur-sail-group[data-kind="best"] + .cur-sail-group { padding:24px 24px 28px; border:1px dashed rgba(234,244,246,.3); border-radius:24px; background:rgba(6,20,30,.5); }
 .cur-sail-group[data-kind="rest"] h3 { color:rgba(234,244,246,.78); font-weight:600; }
 .cur-sail-group[data-kind="rest"] .cur-chip { min-height:44px; padding:8px 18px; border-color:rgba(234,244,246,.2); background:transparent; font-size:.96rem; font-weight:500; }
 .cur-sail-group .cur-chip[aria-pressed="true"] { background:var(--beam); border-color:var(--beam); color:#04202a; font-weight:800; }

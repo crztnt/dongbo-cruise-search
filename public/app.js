@@ -7,7 +7,7 @@ import { monthWindow, groupByYear, monthSummary } from './months.js';
 import { groupEmbarks } from './src/embark-regions.js';
 import { embarkCity, embarkCitiesInRegion, shipsForSelection } from './src/snapshot.js';
 import { groupBrandsByTier } from './brand-tiers.js';
-import { selectionSummary } from './summary.js';
+import { selectionSummary, matchText } from './summary.js';
 import { enhanceSelect } from './dropdown.js';
 import { regionsForBrands } from './brand-options.js';
 import { mountCuration } from './curation.js';
@@ -298,7 +298,7 @@ async function openSearch({ without } = {}) {
   await fillForm(c);
   await startSearch(new FormData($('#search-form')));
   const left = [...c.left, ...(c.regions.length > 1 ? ['여러 지역(이 화면에서는 한 곳만 고를 수 있습니다)'] : [])];
-  showMessage(`지금까지 고른 조건을 넣어 두었습니다. 바꾼 뒤 검색을 눌러 주세요.${left.length ? ` 넣지 못한 조건: ${left.join(', ')}` : ''}`);
+  showMessage(`지금까지 고르신 조건을 넣어 두었습니다. 바꾼 뒤 검색을 눌러 주세요.${left.length ? ` 넣지 못한 조건: ${left.join(', ')}` : ''}`);
 }
 
 /** 큐레이션에서 넘어온 조건을 검색 메뉴에 채운다. 목록이 서로 영향을 주므로 선사 → 지역 → 출발지 → 선박 순서를 지킨다. */
@@ -377,6 +377,8 @@ export async function startSearch(formData) {
   const results = $('#results');
   results.replaceChildren();
   $('#result-count').textContent = '일정을 찾고 있습니다.';
+  $('#result-terms').textContent = '';
+  const terms = queryTerms(query);
   let total = 0;
   const submit = $('#submit');
   submit.disabled = true;
@@ -408,7 +410,17 @@ export async function startSearch(formData) {
   }
   if (myRun !== runId) return;
   submit.disabled = false;
-  $('#result-count').textContent = total ? `검색 결과 ${total.toLocaleString('ko-KR')}건` : '조건에 맞는 일정이 없습니다. 조건을 줄여 다시 검색해 주세요.';
+  $('#result-count').textContent = total ? `검색 결과 ${total.toLocaleString('ko-KR')}건` : '검색 결과 없음';
+  $('#result-terms').textContent = matchText(terms, total > 0) || '조건을 고르지 않아 모든 일정을 보여 드립니다.';
+}
+
+/** 고른 조건의 이름. 고르지 않은 항목과 모든 선사를 고른 경우는 적지 않는다. */
+function queryTerms(q) {
+  const picked = (id) => ($(id).value ? $(id).selectedOptions[0].textContent : '');
+  return [
+    q.months.length ? monthSummary(q.months) : '', picked('#region'), q.embark.length ? `${selectionSummary(q.embark)} 출발` : '', picked('#nights'), picked('#ship'),
+    q.brands.length < options.brands.length ? options.brands.filter((b) => q.brands.includes(b.id)).map((b) => b.label).join(', ') : '',
+  ];
 }
 
 function renderBrand(brand, data, query) {

@@ -1,4 +1,5 @@
 // 질문에 답하면서 조건을 좁혀 가는 큐레이션 화면. 조건 계산(core)은 app.js 가 넣어 준다.
+import { matchText } from './summary.js';
 import { TIPS_TITLE, TIERS, THEMES, SEASONS, CALENDAR_YEARS } from './curation-content.js';
 import { renderCard, formatPrice } from './render.js';
 import { appendPaged } from './paging.js';
@@ -73,6 +74,11 @@ export function mountCuration(root, { core, options, months: available, loadBran
   }
   const regionNames = () => options.regions.filter((r) => state.regions.includes(r.key)).map((r) => r.ko);
   // 추천 기간을 쓰는 동안에는 그 기간을, 예외 지역(아시아)을 함께 골랐으면 둘 다 적는다
+  // 결과 화면의 첫 줄: 고른 조건과, 위에 표시되지 않는 AI 검색의 조건(기항지·예산 등)
+  const matchNote = () => {
+    const l = state.asked?.labels ?? {};
+    return el('p', 'cur-note cur-match', matchText([whenText(), regionNames().join(', '), nightsName(), l.embark, l.places, l.ships, l.price, l.discount]));
+  };
   const nightsName = () => options.nights.find((n) => n.key === state.nights)?.ko;
 
   // 달력에 펼칠 수 있는 달(지난 달과 달력 밖의 해는 뺀다)
@@ -128,7 +134,7 @@ export function mountCuration(root, { core, options, months: available, loadBran
     const { brand, line } = state.theme;
     state.brands = [brand];
     if (!state.when) state.months = calendarMonths();
-    show(`${options.brands.find((x) => x.id === brand)?.label ?? brand}을 추천해 드립니다`, el('p', 'cur-note', `${line}입니다.`),
+    show(`${options.brands.find((x) => x.id === brand)?.label ?? brand}을 추천해 드립니다`, el('p', 'cur-note', `${line}입니다.`), ...(matchNote().textContent ? [matchNote()] : []),
       row(directSearch(), button('테마 다시 고르기', () => askTheme())), ...brandSections());
   }
 
@@ -211,7 +217,7 @@ export function mountCuration(root, { core, options, months: available, loadBran
     const { months, regions, ranges, nights, pool } = state;
     const found = new Set(core.matching(pickable(), { months, regions, ranges, nights, brands: pool }).map((r) => r.brand));
     state.brands = TIERS.flatMap((t) => t.brands).filter((id) => found.has(id));
-    show('고객님께 맞는 크루즈 일정입니다',
+    show('고객님께 맞는 크루즈 일정입니다', matchNote(),
       ...(pool.length || !state.theme ? [] : [el('p', 'cur-note', '추천 선사에는 이 지역 상품이 없어 다른 선사의 상품을 보여 드립니다.')]),
       row(directSearch(), button('조건 수정하기', edit)),
       ...brandSections());
@@ -248,10 +254,10 @@ export function mountCuration(root, { core, options, months: available, loadBran
     const picked = [...state.regions];
     const next = button('다음', () => { state.regions = picked; advance(); }, 'cur-btn cur-primary');
     next.disabled = !picked.length;
-    const group = (kind, title, items) => {
+    const group = (kind, title, items, note) => {
       const g = el('section', 'cur-sail-group');
       g.dataset.kind = kind;
-      g.append(el('h3', '', title), row(...items.map((r) => {
+      g.append(el('h3', '', title), ...(note ? [el('p', 'cur-sail-note', note)] : []), row(...items.map((r) => {
         const b = button(r.ko, () => { toggle(picked, r.key, b); next.disabled = !picked.length; }, 'cur-chip');
         b.setAttribute('aria-pressed', String(picked.includes(r.key)));
         return b;
@@ -261,9 +267,11 @@ export function mountCuration(root, { core, options, months: available, loadBran
     const best = list.filter((r) => suits.has(r.key));
     const rest = list.filter((r) => !suits.has(r.key));
     const area = el('div', 'cur-sail');
-    area.append(...(best.length ? [group('best', '추천 지역', best)] : []),
-      ...(rest.length ? [group('rest', theme?.regions ? '그 밖의 운항 지역' : '운항 지역', rest)] : []));
-    show('여행하기 원하는 지역은 어디일까요?',
+    area.append(...(best.length ? [group('best', `${whenText()} 추천 지역`, best, `${theme.name}에 어울리는 지역입니다.`)] : []),
+      ...(rest.length ? [theme?.regions
+        ? group('rest', `그 밖의 ${whenText()} 운항 지역`, rest, `테마 추천에는 들지 않지만 ${whenText()}에 출발하는 일정이 있는 지역입니다.`)
+        : group('rest', `${whenText()} 운항 지역`, rest)] : []));
+    show('여행하기 원하시는 지역은 어디일까요?',
       ...(notice ? [el('p', 'cur-error', '선택하셨던 지역에는 맞는 상품이 없어 다시 골라 주세요.')] : []),
       el('p', 'cur-note', `${whenText()}에 출발하는 상품의 운항 지역입니다. 여러 지역을 고를 수 있습니다.`),
       area, nav(button('이전', () => askSeason(false)), next));
@@ -385,12 +393,12 @@ export function mountCuration(root, { core, options, months: available, loadBran
       sec.append(el('h3', '', t.name), row(...chips));
       return sec;
     }).filter(Boolean);
-    show('원하는 선사를 골라 주세요', el('p', 'cur-note', '여러 곳을 고를 수 있습니다. 요금은 2인 1실 기준 1인 요금이며, 선사마다 통화가 달라 숫자만으로 비교할 수 없습니다.'),
+    show('원하시는 선사를 골라 주세요', el('p', 'cur-note', '여러 곳을 고를 수 있습니다. 요금은 2인 1실 기준 1인 요금이며, 선사마다 통화가 달라 숫자만으로 비교할 수 없습니다.'),
       ...groups, row(next, button('이전', tips)));
   }
 
   function showResults() {
-    show('고객님께 맞는 크루즈 일정입니다',
+    show('고객님께 맞는 크루즈 일정입니다', matchNote(),
       row(button('다른 선사로 찾아볼까요?', () => onSearch({ without: ['brands'] })), button('다른 조건으로 찾아볼까요?', onSearch)), ...brandSections());
   }
 

@@ -70,6 +70,9 @@ button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 #search-form #submit:hover { background:var(--accent); filter:none; }
 button:disabled { opacity:.6; cursor:progress; }
 .result-bar { position:relative; display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 12px; }
+.result-text { margin:0; min-width:0; }
+#result-terms { display:block; margin-top:4px; font-size:.92rem; line-height:1.5; word-break:keep-all; color:var(--muted, #5b6670); }
+.result-bar .reset { flex:none; }
 .result-bar[hidden] { display:none; }
 .result-bar .reset { width:auto; padding:8px 18px; background:#fff; color:var(--accent); border:1px solid var(--accent); font-size:.9rem; font-weight:600; }
 .result-bar .reset:hover { background:var(--accent-soft); filter:none; }
