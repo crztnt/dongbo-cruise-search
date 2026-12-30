@@ -16,6 +16,10 @@ const SHIPS = {
   'Le Boréal': '르 보레알', "L'Austral": '로스트랄', 'Le Bougainville': '르 부갱빌', 'Le Bellot': '르 벨로',
   'Le Soléal': '르 솔레알', 'Le Lyrial': '르 리리알', 'Le Commandant Charcot': '르 코망당 샤르코',
   'Le Jacques Cartier': '르 자크 카르티에', 'Le Ponant': '르 포낭', 'Le Paul Gauguin': '폴 고갱',
+  // 디즈니크루즈라인
+  'Disney Adventure': '디즈니 어드벤처', 'Disney Believe': '디즈니 빌리브', 'Disney Destiny': '디즈니 데스티니',
+  'Disney Dream': '디즈니 드림', 'Disney Fantasy': '디즈니 판타지', 'Disney Magic': '디즈니 매직',
+  'Disney Treasure': '디즈니 트레저', 'Disney Wish': '디즈니 위시', 'Disney Wonder': '디즈니 원더',
 };
 
 const SEARCH_PORTS = {
@@ -47,6 +51,15 @@ const SEARCH_PORTS = {
   'Tokyo, Japan': '도쿄(일본)',
   'Ushuaia (Argentina)': '우수아이아(아르헨티나)',
   'Vancouver, B.C., CA': '밴쿠버, 브리티시컬럼비아(캐나다)',
+  // 디즈니 일정의 항구명(국가 없이 도시만 표기됨)
+  'Port Canaveral': '포트커내버럴', 'Fort Lauderdale': '포트로더데일', Galveston: '갤버스턴', 'San Diego': '샌디에이고', Vancouver: '밴쿠버',
+  Southampton: '사우샘프턴', 'Castaway Cay': '캐스트어웨이 케이', 'Cozumel Island': '코수멜', 'Saint Johns': '세인트존스 또는 산후안(확인 필요)', 'San Juan': '산후안', Curacao: '퀴라소',
+  Aruba: '아루바', Philipsburg: '필립스버그', Castries: '캐스트리스', Dominica: '도미니카', Kralendijk: '크랄렌데이크', Progreso: '프로그레소',
+  'Saint Thomas': '세인트토머스', 'Tortola Island': '토르톨라', 'George Town': '조지타운', Falmouth: '팰머스', Langkawi: '랑카위',
+  Skagway: '스캐그웨이', 'Icy Strait Point': '아이시 스트레이트 포인트', Ketchikan: '케치칸', Sitka: '싯카', Juneau: '주노',
+  Ensenada: '엔세나다', 'Puerto Vallarta': '푸에르토바야르타', Mazatlan: '마사틀란', 'Catalina Island': '카탈리나섬',
+  Civitavecchia: '치비타베키아', 'La Coruna': '라코루냐', Vigo: '비고', Zeebrugge: '제브뤼허', Greenock: '그리녹', Liverpool: '리버풀',
+  Belfast: '벨파스트', 'Portland (GB)': '포틀랜드(영국)', Copenaghen: '코펜하겐',
 };
 
 // 검색 결과용으로 손으로 정리한 항구명이 일정표용 대량 사전보다 우선한다.
