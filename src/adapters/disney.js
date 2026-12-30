@@ -9,7 +9,7 @@ import { linkFor } from './linkout.js';
 // 디즈니 공식 사이트는 일반 브라우저 자동 접속을 403 으로 거절한다(2026-12-30 확인, 우회하지 않는다).
 // 그래서 크루즈 판매처 taoticket.com 의 공개 항로 페이지에서 일정을 읽는다.
 //  - robots.txt 가 막은 주소(검색 결과, 항차별 상세, 예약)는 열지 않는다.
-//  - 판매처 요금은 디즈니 공식 요금과 다르다(대조 결과 대체로 더 높음). price 는 null 로 두고 sellerPrice 로만 남긴다.
+//  - 운항 일정만 쓴다. 판매처 요금은 디즈니 공식 요금과 달라(대조 결과 대체로 더 높음) 읽지 않고 price 는 항상 null 이다.
 const ORIGIN = 'https://www.taoticket.com';
 const BASE = '/en_US/co/disney-cruise-line';
 const PRICE_NOTE = '요금 확인 필요';
@@ -104,8 +104,7 @@ export function parseDisneyItinerary(html, path, fetchedAt) {
   const dates = /Choose a departure date[\s\S]*$/.exec(html)?.[0] ?? '';
   for (const m of dates.matchAll(/<button[^>]*croc\/[\s\S]*?<\/button>/g)) {
     const date = isoDate(text(/<span>([^<]*)/.exec(m[0])?.[1]));
-    const amount = Number(/\$([\d,]+(?:\.\d+)?)/.exec(m[0])?.[1]?.replace(/,/g, ''));
-    if (date && !byDate.has(date)) byDate.set(date, { date, price: null, sellerPrice: amount > 0 ? amount : null });
+    if (date && !byDate.has(date)) byDate.set(date, { date, price: null });
   }
   const departures = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
   if (!departures.length || !stops.length) return null;
