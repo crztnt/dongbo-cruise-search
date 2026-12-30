@@ -109,7 +109,7 @@ export function mountAiSearch({ form, input, answer, core, regionOptions, option
     } catch {
       if (mine === run) show(el('p', 'ai-note', '일정 데이터를 불러오지 못했습니다. 잠시 후 다시 검색해 주세요.'));
     } finally {
-      if (mine === run) { working = false; form.scrollIntoView?.({ block: 'nearest' }); }
+      if (mine === run) { working = false; form.scrollIntoView?.({ block: 'center' }); }
     }
   }
 

@@ -294,7 +294,8 @@ function openSearch() {
 /** 검색 결과가 바로 보이도록 맨 위로 올린다. 아임웹 iframe 안에서는 바깥 페이지도 함께 올라가게 한다. */
 function scrollToTop() {
   window.scrollTo({ top: 0 });
-  document.body.scrollIntoView({ block: 'start' });
+  // 맨 위 검색창을 가운데에 맞추면 바깥 페이지가 끝까지 올라가고, 아임웹의 고정 메뉴에 가리지 않는다
+  $('#ai-form').scrollIntoView({ block: 'center' });
 }
 
 /** 조건을 처음 상태로 되돌리고 결과 화면을 비운다. */

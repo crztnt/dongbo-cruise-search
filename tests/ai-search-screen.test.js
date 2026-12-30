@@ -136,6 +136,12 @@ test('첫 화면에는 질문 창만 있고, 질문을 보내면 창이 위로 �
   assert.match(css, /#curation\.home #curation-body[^{]*\{ display:none; \}/);
 });
 
+test('화면을 옮길 때 검색창을 가운데로 맞춘다(맨 위에 맞추면 아임웹 상단 메뉴가 가린다)', () => {
+  const read = (f) => fs.readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8');
+  assert.match(read('app.js'), /\$\('#ai-form'\)\.scrollIntoView\(\{ block: 'center' \}\)/);
+  assert.match(read('ai-panel.js'), /form\.scrollIntoView\?\.\(\{ block: 'center' \}\)/);
+});
+
 test('검색창은 모든 페이지 위에 있다', () => {
   for (const f of ['index', 'reserve']) {
     const doc = new JSDOM(fs.readFileSync(new URL(`../public/${f}.html`, import.meta.url), 'utf8')).window.document;
