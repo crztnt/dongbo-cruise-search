@@ -6,6 +6,8 @@ import { toKoPortLoose } from '../ko.js';
 import { ITINERARY_VERSION, localizeItinerary } from '../itinerary.js';
 import { linkFor } from './linkout.js';
 
+/** @typedef {[number, number]} LonLat */
+
 // 디즈니 공식 사이트는 일반 브라우저 자동 접속을 403 으로 거절한다(2026-12-30 확인, 우회하지 않는다).
 // 그래서 크루즈 판매처 taoticket.com 의 공개 항로 페이지에서 일정을 읽는다.
 //  - robots.txt 가 막은 주소(검색 결과, 항차별 상세, 예약)는 열지 않는다.
@@ -65,6 +67,50 @@ export function disneyRegions(embark, ports) {
 // 판매처는 산후안(푸에르토리코) 출발을 'Saint Johns'(앤티가)로 잘못 적는다. 디즈니 발표 일정과 대조해 확인(2026-12-30).
 // 중간 기항지는 실제 앤티가일 수도 있어 원문을 그대로 둔다.
 const homePort = (port) => (port === 'Saint Johns' ? 'San Juan' : port);
+const SAN_JUAN = [-66.11, 18.46];
+
+/** 항로 페이지의 지도 자료에서 항구 좌표를 읽는다. { 항구 이름: [경도, 위도] } */
+function portCoords(html) {
+  const block = /const stops = \[([\s\S]*?)\];/.exec(html)?.[1] ?? '';
+  const out = { 'San Juan': SAN_JUAN };
+  for (const m of block.matchAll(/name: '((?:[^'\\]|\\.)*)'[\s\S]*?coords: \[(-?[\d.]+), (-?[\d.]+)\]/g)) {
+    const name = m[1].replace(/\\u([0-9a-fA-F]{4})/g, (_, c) => String.fromCharCode(parseInt(c, 16))).replace(/\s+/g, ' ').trim();
+    if (name && name !== 'San Juan') out[name] = [Number(m[2]), Number(m[3])];
+  }
+  return out;
+}
+
+// 판매처 자료에는 디즈니의 두 번째 전용 섬 '룩아웃 케이'가 없고, 들르는 날이 해상 항해로 적혀 있다.
+// 디즈니 발표 일정과 183항차를 대조한 결과(2026-12-30) 기항지가 틀린 71항차가 모두 아래 조건에 걸렸다.
+const LOOKOUT_CAY = [-76.15, 24.62];
+const MAX_KNOTS = 22;
+function seaMiles(a, b) {
+  const rad = Math.PI / 180;
+  const h = Math.sin(((b[1] - a[1]) * rad) / 2) ** 2 + Math.cos(a[1] * rad) * Math.cos(b[1] * rad) * Math.sin(((b[0] - a[0]) * rad) / 2) ** 2;
+  return 6880 * Math.asin(Math.sqrt(h));
+}
+const reachable = (a, b, days) => seaMiles(a, b) <= MAX_KNOTS * (days * 24 - 9); // 저녁 출항, 아침 입항
+
+/**
+ * 출발·도착항, 매일의 일정, 항구 좌표가 모두 확실한 항로인지. 아래는 화면에 내보내지 않는다.
+ *  - 비어 있는 날이 있거나 도착일이 박수와 다르다
+ *  - 산후안을 세인트존스로 잘못 적었을 수 있는 중간 기항지가 있다
+ *  - 해상 항해라고 적힌 날에 룩아웃 케이를 들를 수 있는 거리다(실제로는 기항일일 수 있다)
+ */
+export function isCompleteRoute({ result, itinerary }) {
+  const { stops } = itinerary;
+  const calls = stops.filter((s) => s.port !== 'At Sea');
+  if (stops[0].port !== result.embark || stops.at(-1).port !== result.disembark || stops.at(-1).offset !== result.nights) return false;
+  const days = new Set(stops.map((s) => s.offset));
+  for (let i = 0; i <= result.nights; i++) if (!days.has(i)) return false;
+  if (calls.some((s) => !s.at || s.port === 'Saint Johns')) return false;
+  return stops.every((s) => {
+    if (s.port !== 'At Sea') return true;
+    const before = calls.findLast((c) => c.offset < s.offset);
+    const after = calls.find((c) => c.offset > s.offset);
+    return !(reachable(before.at, LOOKOUT_CAY, s.offset - before.offset) && reachable(LOOKOUT_CAY, after.at, after.offset - s.offset));
+  });
+}
 
 /**
  * 항로 페이지 하나를 표준 결과와 일정표로 바꾼다. 읽을 수 없는 페이지면 null.
@@ -75,7 +121,9 @@ export function parseDisneyItinerary(html, path, fetchedAt) {
   const id = ITINERARY_PATH.exec(path)?.slice(1).join('-');
   const head = /<h1>\s*Disney Cruise Line\s*([^<]*?)\s*:\s*(\d+) nights from ([^<]*?)\s+with\s+(Disney \w+)/.exec(html);
   if (!id || !head) return null;
-  const [, area, nights, embarkRaw, ship] = head;
+  const [, areaRaw, nights, embarkRaw, ship] = head;
+  // 판매처의 넓은 분류(샌디에이고 출발을 'Central America' 로 적는 등)는 상품명에 쓰지 않는다
+  const area = /America|Far East/.test(areaRaw) ? '' : text(areaRaw);
   const embark = homePort(text(embarkRaw));
   const disembark = homePort(text(/Landing:\s*<strong>([^<]*)/.exec(html)?.[1]));
 
@@ -99,6 +147,8 @@ export function parseDisneyItinerary(html, path, fetchedAt) {
   }
 
   if (stops.length) for (const s of [stops[0], stops.at(-1)]) s.port = homePort(s.port);
+  const coords = portCoords(html);
+  for (const s of stops) if (coords[s.port]) s.at = coords[s.port];
 
   const byDate = new Map();
   const dates = /Choose a departure date[\s\S]*$/.exec(html)?.[0] ?? '';
@@ -113,7 +163,7 @@ export function parseDisneyItinerary(html, path, fetchedAt) {
     result: {
       brand: 'disney',
       id,
-      name: `${nights}-Night ${area ? `${text(area)} ` : ''}Cruise from ${embark}`,
+      name: `${nights}-Night ${area ? `${area} ` : ''}Cruise from ${embark}`,
       ship,
       embark,
       disembark,
@@ -224,15 +274,17 @@ function selectResults(pages, query) {
   return out;
 }
 
-/** public/data/{brand}.json 과 같은 모양(월별 결과)으로 만든다. coverage(판매처 표시 수 대비)와 gaps(일정 공백)는 누락 확인용. */
-export function buildDisneyData(crawled, generatedAt) {
+/** public/data/{brand}.json 과 같은 모양(월별 결과)으로 만든다. pages 를 주면 그 항로만 싣고, 빠진 항로가 있는 달은 '일부만 표시'로 둔다. coverage(판매처 표시 수 대비)와 gaps(일정 공백)는 누락 확인용. */
+export function buildDisneyData(crawled, generatedAt, pages = crawled.pages) {
   const coverage = coverageOf(crawled);
   const months = {};
-  const keys = [...new Set(crawled.pages.flatMap((p) => p.result.departures.map((d) => d.date.slice(0, 7))))].sort();
+  const monthsOf = (p) => p.result.departures.map((d) => d.date.slice(0, 7));
+  const dropped = new Set(crawled.pages.filter((p) => !pages.includes(p)).flatMap(monthsOf));
+  const keys = [...new Set(pages.flatMap(monthsOf))].sort();
   for (const month of keys) {
-    const raw = selectResults(crawled.pages, { months: [month], region: null, ship: null, nights: null });
+    const raw = selectResults(pages, { months: [month], region: null, ship: null, nights: null });
     months[month] = {
-      ok: true, fetchedAt: generatedAt, truncated: raw.some((r) => isShort(coverage, r.ship)),
+      ok: true, fetchedAt: generatedAt, truncated: dropped.has(month) || raw.some((r) => isShort(coverage, r.ship)),
       results: mergeResults(raw.map(localizeResult)),
     };
   }

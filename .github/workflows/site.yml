@@ -32,6 +32,10 @@ jobs:
         run: |
           npx playwright install --with-deps chromium
           node scripts/collect.mjs
+      - name: Collect Disney (실패해도 기존 자료로 계속)
+        if: github.event_name != 'push'
+        continue-on-error: true
+        run: node scripts/collect-disney.mjs
       - name: Collect itineraries and maps (새 상품만, 최대 60분)
         if: github.event_name != 'push'
         run: node scripts/collect-itineraries.mjs --budget-min=60
