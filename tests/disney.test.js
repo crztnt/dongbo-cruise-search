@@ -26,10 +26,11 @@ test('an itinerary page becomes one result in the shared shape', () => {
   assert.deepEqual(dates, [...new Set(dates)].sort());
 });
 
-test('the seller price is never presented as the Disney price', () => {
+test('only the schedule is kept: no seller price anywhere in the result', () => {
   const { result } = parseDisneyItinerary(load('disney-believe'), PATH, NOW);
   assert.equal(result.departures[0].price, null);
-  assert.equal(result.departures[0].sellerPrice, 36267.72);
+  assert.deepEqual(result.departures, [{ date: '2027-12-18', price: null }]);
+  assert.doesNotMatch(JSON.stringify(result), /36,?267/);
   assert.equal(result.priceNote, '요금 확인 필요');
 });
 
@@ -161,7 +162,7 @@ test('a crossing between America and Europe is an Atlantic cruise', () => {
 
 test('periods the seller does not list are recorded per ship', () => {
   const page = parseDisneyItinerary(load('disney-dream'), PATH, NOW);
-  const at = (...dates) => ({ ...page, result: { ...page.result, departures: dates.map((date) => ({ date, price: null, sellerPrice: 1 })) } });
+  const at = (...dates) => ({ ...page, result: { ...page.result, departures: dates.map((date) => ({ date, price: null })) } });
   const data = buildDisneyData({ pages: [at('2027-04-01', '2027-04-04', '2027-05-10')], totals: { 'Disney Dream': 3 } }, NOW);
   assert.deepEqual(data.gaps, [{ ship: 'Disney Dream', from: '2027-04-07', to: '2027-05-10', days: 33 }]);
 });
