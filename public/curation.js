@@ -1,7 +1,6 @@
 // 질문에 답하면서 조건을 좁혀 가는 큐레이션 화면. 조건 계산(core)은 app.js 가 넣어 준다.
 import { TIPS_TITLE, TIERS, THEMES, SEASONS, CALENDAR_YEARS } from './curation-content.js';
 import { renderCard, formatPrice } from './render.js';
-import { SHOWCASE_BRANDS } from './brand-tiers.js';
 import { appendPaged } from './paging.js';
 import { mountReveal } from './curation-reveal.js';
 
@@ -98,13 +97,6 @@ export function mountCuration(root, { core, options, months: available, loadBran
   const themeScope = () => ({ months: calendarMonths(), nights: state.nights, span: state.span });
   const openSeasons = () => SEASONS.filter((x) => core.matching(results, { ...themeScope(), ranges: [x.range] }).length);
   const badge = () => el('span', 'cur-badge', '추천');
-  function showcaseCard(x) {
-    const a = el('a', 'cur-brand');
-    a.href = x.url; a.target = '_blank'; a.rel = 'noopener';
-    a.append(el('strong', '', x.label), ...(state.theme?.showcase === x.id ? [badge()] : []),
-      el('span', '', '일정 조회 준비 중'), el('span', '', '공식 사이트에서 보기'));
-    return a;
-  }
 
   const blank = () => ({ theme: null, seasons: [], ranges: [], months: [], regions: [], nights: null, span: null, brands: [], editing: false });
 
@@ -120,18 +112,20 @@ export function mountCuration(root, { core, options, months: available, loadBran
     state = blank();
     const list = el('div', 'cur-themes');
     list.append(...THEMES.map((t) => {
-      const b = button('', () => { state.theme = t; state.span = t.span; if (t.showcase) showShowcase(); else askSeason(false); }, 'cur-theme');
+      const b = button('', () => { state.theme = t; state.span = t.span; if (t.brand) showThemeBrand(); else askSeason(false); }, 'cur-theme');
       b.append(el('strong', '', t.name), el('span', '', t.line));
       return b;
     }));
     return show('이번 여행의 테마는 어떻게 되나요?', list, row(button('처음으로', start)));
   }
 
-  // 선사를 정해 추천하는 테마: 시기와 지역 대신 그 선사를 바로 보여 준다
-  function showShowcase() {
-    const brand = SHOWCASE_BRANDS.find((x) => x.id === state.theme.showcase);
-    show(`${brand.label}을 추천해 드립니다`, el('p', 'cur-note', `${state.theme.line}입니다.`), row(showcaseCard(brand)),
-      row(button('다른 선사 직접 조회하기', onSearch), button('테마 다시 고르기', askTheme)));
+  // 선사를 정해 추천하는 테마: 시기와 지역 대신 그 선사의 일정을 바로 보여 준다
+  function showThemeBrand() {
+    const { brand, line } = state.theme;
+    state.brands = [brand];
+    state.months = calendarMonths();
+    show(`${options.brands.find((x) => x.id === brand)?.label ?? brand}을 추천해 드립니다`, el('p', 'cur-note', `${line}입니다.`),
+      row(button('다른 선사 직접 조회하기', onSearch), button('테마 다시 고르기', askTheme)), ...brandSections());
   }
 
   function loadFailed(retry) {
@@ -359,9 +353,6 @@ export function mountCuration(root, { core, options, months: available, loadBran
           el('span', '', `해당 상품 ${s.count}건`));
         return b;
       });
-      for (const x of SHOWCASE_BRANDS.filter((v) => v.tier === t.key)) {
-        chips.push(showcaseCard(x));
-      }
       if (!chips.length) return null;
       const sec = el('section', 'cur-tier');
       sec.dataset.tier = t.key;
@@ -373,16 +364,19 @@ export function mountCuration(root, { core, options, months: available, loadBran
   }
 
   function showResults() {
+    show('고객님께 맞는 크루즈 일정입니다',
+      row(button('다른 선사로 찾아볼까요?', onSearch), button('다른 조건으로 찾아볼까요?', onSearch)), ...brandSections());
+  }
+
+  function brandSections() {
     const list = core.matching(results, state);
-    const sections = state.brands.map((id) => {
+    return state.brands.map((id) => {
       const sec = el('section', 'brand');
       const body = el('div', 'brand-body');
       appendPaged(body, list.filter((r) => r.brand === id), (r) => renderCard(r, doc, { loadItinerary }), { doc });
       sec.append(el('h2', '', options.brands.find((x) => x.id === id)?.label ?? id), body);
       return sec;
     });
-    show('고객님께 맞는 크루즈 일정입니다',
-      row(button('다른 선사로 찾아볼까요?', onSearch), button('다른 조건으로 찾아볼까요?', onSearch)), ...sections);
   }
 
   start();

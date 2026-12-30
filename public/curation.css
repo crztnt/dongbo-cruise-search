@@ -56,7 +56,6 @@ body.embed #curation { min-height:680px; }
 .cur-card dt { color:var(--muted); white-space:nowrap; }
 .cur-card dd { margin:0; }
 .cur .cur-brand { display:flex; flex-direction:column; align-items:flex-start; gap:2px; min-width:200px; padding:14px 18px; border:2px solid var(--edge); border-radius:14px; background:#fff; color:var(--ink); text-align:left; }
-.cur a.cur-brand { border-style:dashed; text-decoration:none; }
 .cur .cur-brand:hover { border-color:var(--tier); filter:none; }
 .cur .cur-brand[aria-pressed="true"] { background:var(--tier); border-color:var(--tier); color:#fff; }
 .cur .brand { margin-top:26px; text-align:left; }

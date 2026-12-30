@@ -14,7 +14,7 @@ export const SEASONS = [
 
 // "아니오"를 고른 분께 묻는 여행 테마. 선사·지역·기간은 추천일 뿐이며, 고객이 바꾸거나 직접 조회할 수 있다.
 // tiers: 추천 카테고리 / regions: 추천 지역(null = 모든 지역) / span: 추천 박수(null = 고객에게 묻는다, except = 지역별 예외)
-// showcase: 시기·지역을 묻지 않고 바로 보여 주는 선사(brand-tiers.js 의 SHOWCASE_BRANDS)
+// brand: 시기·지역을 묻지 않고 일정을 바로 보여 주는 선사
 export const THEMES = [
   {
     key: 'three-generations', name: '부모님 동반 3대 가족 여행', line: '온 가족이 일정을 맞추기 좋은 7박 여행',
@@ -28,7 +28,7 @@ export const THEMES = [
   },
   {
     key: 'with-children', name: '미성년 자녀 동반 가족 여행', line: '아이와 어른이 함께 즐기는 디즈니 크루즈 여행',
-    tiers: ['premium'], showcase: 'disney', regions: null, span: null,
+    tiers: ['premium'], brand: 'disney', regions: null, span: null,
   },
   { key: 'retirement', name: '은퇴 기념 여행', line: '지역도 기간도 자유롭게 고르는 여행', tiers: ['premium', 'luxury'], regions: null, span: null },
   {

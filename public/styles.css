@@ -34,8 +34,6 @@ legend small { font-weight:400; color:var(--muted); font-size:.78rem; }
 .chip span:hover { border-color:var(--accent); }
 .chip input:checked + span { background:var(--accent); border-color:var(--accent); color:#fff; }
 .tier .chip span { border-color:transparent; padding:5px 11px; font-size:.82rem; white-space:nowrap; }
-.chip-link { text-decoration:none; color:inherit; }
-.tier .chip-link span { border:1.5px dashed var(--edge); }
 .legend-sm { font-size:.95rem; margin-bottom:6px; }
 .tier .chip span:hover { border-color:var(--tier); }
 .tier .chip input:checked + span { background:var(--tier); border-color:var(--tier); color:#fff; }

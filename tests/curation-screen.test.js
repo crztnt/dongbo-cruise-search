@@ -9,11 +9,12 @@ const item = (brand, id, nights, regions, date) =>
 const DATA = {
   hal: [item('hal', 'a', 7, ['alaska'], '2027-07-01'), item('hal', 'b', 9, ['northern-europe'], '2027-08-02')],
   sbn: [item('sbn', 'c', 138, ['alaska'], '2027-07-05')],
+  disney: [item('disney', 'd', 4, ['caribbean'], '2027-08-20')],
 };
 const options = {
   regions: [{ key: 'alaska', ko: '알래스카' }, { key: 'northern-europe', ko: '북유럽' }],
   nights: [{ key: 'N1_7', ko: '1~7박' }, { key: 'N8_10', ko: '8~10박' }, { key: 'N14_PLUS', ko: '14박 이상' }],
-  brands: [{ id: 'hal', label: '홀랜드' }, { id: 'sbn', label: '씨번' }],
+  brands: [{ id: 'hal', label: '홀랜드' }, { id: 'sbn', label: '씨번' }, { id: 'disney', label: '디즈니크루즈라인' }],
 };
 
 async function setup(months = ['2027-07', '2027-08']) {
@@ -142,12 +143,12 @@ test('기간이 열린 테마는 기간을 묻고, 처음으로 돌아가면 테
   assert.equal(s.root.querySelector('.cur-trail'), null);
 });
 
-test('미성년 자녀 동반 테마는 시기·지역을 묻지 않고 디즈니 크루즈 라인을 바로 보여 준다', async () => {
+test('미성년 자녀 동반 테마는 시기·지역을 묻지 않고 디즈니 일정을 바로 보여 준다', async () => {
   const s = await setup();
   await s.click('아니오'); await s.click('미성년 자녀 동반 가족 여행');
-  assert.match(s.root.querySelector('.cur-title').textContent, /디즈니 크루즈 라인을 추천해 드립니다/);
-  assert.match(s.root.querySelector('a.cur-brand').textContent, /디즈니 크루즈 라인.*추천/);
+  assert.match(s.root.querySelector('.cur-title').textContent, /디즈니크루즈라인을 추천해 드립니다/);
   assert.equal(s.root.querySelector('.cur-season, .cur-chip'), null);
+  assert.deepEqual([...s.root.querySelectorAll('article.card h3')].map((h) => h.textContent), ['d']);
   await s.click('다른 선사 직접 조회하기');
   assert.equal(s.searches(), 1);
   await s.click('테마 다시 고르기');
@@ -201,15 +202,3 @@ test('다음 질문으로 넘어가면 질문 제목이 보이도록 올려 주�
   assert.equal(s.scrolled.length, 1, '같은 질문 안에서 고를 때는 움직이지 않는다');
 });
 
-test('디즈니 크루즈 라인은 프리미엄에 안내 카드로만 보이고, 고르는 대신 공식 사이트로 연결한다', async () => {
-  const s = await setup();
-  await s.click('예'); await s.month('7월'); await s.click('알래스카'); await s.click('다음'); await s.click('1~7박');
-  await s.click('큐레이션 계속하기'); await s.click('선사 선택하기');
-  const a = s.root.querySelector('.cur-tier[data-tier="premium"] a.cur-brand');
-  assert.ok(a);
-  assert.match(a.textContent, /디즈니 크루즈 라인.*일정 조회 준비 중/);
-  assert.match(a.href, /^https:\/\/disneycruise\.disney\.go\.com\//);
-  assert.equal(a.target, '_blank');
-  assert.equal(a.rel, 'noopener');
-  assert.equal([...s.root.querySelectorAll('button')].find((b) => b.textContent === '결과 보기').disabled, true);
-});
