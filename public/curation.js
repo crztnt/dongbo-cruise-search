@@ -178,16 +178,17 @@ export function mountCuration(root, { core, options, months: available, loadBran
     return state.editing ? edit() : summary();
   }
 
-  // 테마는 계절과 지역을 한 화면에서 고른다. 추천 기간이 있으면 기간은 묻지 않는다.
+  // 테마는 계절을 고른 뒤 그 계절의 운항 지역을 고른다. 추천 기간이 있으면 기간은 묻지 않는다.
   function advanceTheme() {
-    const seasons = SEASONS.filter((x) => state.seasons.includes(x.key));
+    const seasons = openSeasons().filter((x) => state.seasons.includes(x.key));
+    if (!seasons.length) return askSeason(state.seasons.length > 0);
     state.months = calendarMonths();
     state.ranges = seasons.map((x) => x.range);
-    const open = seasons.length ? core.regionOptions(results, { ...themeScope(), ranges: state.ranges }, options.regions).map((r) => r.key) : [];
+    const open = core.regionOptions(results, { ...themeScope(), ranges: state.ranges }, options.regions).map((r) => r.key);
     const kept = state.regions.filter((k) => open.includes(k));
     const lost = kept.length !== state.regions.length;
     state.regions = kept;
-    if (!kept.length) return askSeason(lost);
+    if (!kept.length) return askThemeRegions(lost);
     if (!state.span && !core.nightsOptions(results, state, options.nights).find((n) => n.key === state.nights)?.count) {
       const had = state.nights !== null;
       state.nights = null;
@@ -196,60 +197,55 @@ export function mountCuration(root, { core, options, months: available, loadBran
     return state.editing ? edit() : summary();
   }
 
-  // 계절을 고르면 그 기간에 출발하는 항차의 운항 지역이 바로 아래에 나타난다
   function askSeason(notice) {
-    const { theme } = state;
     const open = openSeasons();
-    const seasons = state.seasons.filter((k) => open.some((x) => x.key === k));
-    let regions = [...state.regions];
-    const next = button('다음', () => { state.seasons = seasons; state.regions = regions; advance(); }, 'cur-btn cur-primary');
-    const area = el('div', 'cur-sail');
-    area.setAttribute('aria-live', 'polite');
-    const refresh = () => { next.disabled = !seasons.length || !regions.length; };
-    const chip = (r) => {
-      const b = button(`${r.ko} ${r.count}`, () => { toggle(regions, r.key, b); refresh(); }, 'cur-chip');
-      b.setAttribute('aria-pressed', String(regions.includes(r.key)));
-      return b;
-    };
-    const group = (title, list) => {
-      const g = el('section', 'cur-sail-group');
-      g.append(el('h3', '', title), row(...list.map(chip)));
-      return g;
-    };
-    function drawRegions() {
-      const picked = SEASONS.filter((x) => seasons.includes(x.key));
-      const scope = { ...themeScope(), ranges: picked.map((x) => x.range) };
-      const list = picked.length ? core.regionOptions(results, scope, options.regions) : [];
-      regions = regions.filter((k) => list.some((r) => r.key === k));
-      const suits = new Set(core.regionOptions(results, { ...scope, brands: themeBrands() }, options.regions)
-        .map((r) => r.key).filter((k) => theme.regions?.includes(k)));
-      const best = list.filter((r) => suits.has(r.key));
-      const rest = list.filter((r) => !suits.has(r.key));
-      area.replaceChildren(
-        ...(list.length ? [el('p', 'cur-note', `${picked.map((x) => x.name).join(', ')}에 출발하는 ${state.span ? `${state.span.text} ` : ''}상품의 운항 지역입니다. 여러 지역을 고를 수 있습니다.`)] : []),
-        ...(best.length ? [group('추천 지역', best)] : []),
-        ...(rest.length ? [group(theme.regions ? '그 밖의 운항 지역' : '운항 지역', rest)] : []));
-      refresh();
-    }
     const cards = el('div', 'cur-seasons');
     cards.append(...SEASONS.map((x) => {
-      const b = button('', () => { toggle(seasons, x.key, b); drawRegions(); }, 'cur-season');
+      const b = button('', () => { state.seasons = [x.key]; advance(); }, 'cur-season');
       b.dataset.season = x.key;
-      b.setAttribute('aria-pressed', String(seasons.includes(x.key)));
+      b.setAttribute('aria-pressed', String(state.seasons.includes(x.key)));
       b.disabled = !open.includes(x);
       b.append(el('strong', '', x.name), el('span', '', b.disabled ? '출발 일정 없음' : x.text));
       return b;
     }));
-    drawRegions();
     show('예상 여행 시기는 언제인가요?',
-      ...(notice ? [el('p', 'cur-error', '선택하셨던 조건에 맞는 상품이 없어 다시 골라 주세요.')] : []),
-      el('p', 'cur-note', '출발일 기준이며, 여러 계절을 고를 수 있습니다.'),
-      cards, area,
-      row(next, button('다른 지역 직접 조회하기', onSearch), button('테마 다시 고르기', askTheme)));
+      ...(notice ? [el('p', 'cur-error', '선택하셨던 시기에는 맞는 상품이 없어 다시 골라 주세요.')] : []),
+      el('p', 'cur-note', '출발일 기준입니다.'),
+      cards, row(button('테마 다시 고르기', askTheme)));
+  }
+
+  // 고른 계절에 출발하는 항차의 운항 지역. 추천 지역을 먼저 보여 준다.
+  function askThemeRegions(notice) {
+    const { theme } = state;
+    const scope = { ...themeScope(), ranges: state.ranges };
+    const list = core.regionOptions(results, scope, options.regions);
+    const suits = new Set(core.regionOptions(results, { ...scope, brands: themeBrands() }, options.regions)
+      .map((r) => r.key).filter((k) => theme.regions?.includes(k)));
+    const picked = [...state.regions];
+    const next = button('다음', () => { state.regions = picked; advance(); }, 'cur-btn cur-primary');
+    next.disabled = !picked.length;
+    const group = (title, items) => {
+      const g = el('section', 'cur-sail-group');
+      g.append(el('h3', '', title), row(...items.map((r) => {
+        const b = button(`${r.ko} ${r.count}`, () => { toggle(picked, r.key, b); next.disabled = !picked.length; }, 'cur-chip');
+        b.setAttribute('aria-pressed', String(picked.includes(r.key)));
+        return b;
+      })));
+      return g;
+    };
+    const best = list.filter((r) => suits.has(r.key));
+    const rest = list.filter((r) => !suits.has(r.key));
+    const area = el('div', 'cur-sail');
+    area.append(...(best.length ? [group('추천 지역', best)] : []),
+      ...(rest.length ? [group(theme.regions ? '그 밖의 운항 지역' : '운항 지역', rest)] : []));
+    show('여행하기 원하는 지역은 어디일까요?',
+      ...(notice ? [el('p', 'cur-error', '선택하셨던 지역에는 맞는 상품이 없어 다시 골라 주세요.')] : []),
+      el('p', 'cur-note', `${whenText()}에 출발하는 ${state.span ? `${state.span.text} ` : ''}상품의 운항 지역입니다. 여러 지역을 고를 수 있습니다.`),
+      area, row(next, button('이전', () => askSeason(false)), button('다른 지역 직접 조회하기', onSearch)));
   }
 
   function askRegions(notice) {
-    if (state.theme) return askSeason(notice);
+    if (state.theme) return askThemeRegions(notice);
     const list = core.regionOptions(results, { months: state.months }, options.regions);
     const next = button('다음', () => advance(), 'cur-btn cur-primary');
     next.disabled = !state.regions.length;

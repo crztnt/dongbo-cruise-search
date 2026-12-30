@@ -252,8 +252,6 @@ body:has(.layout.curating) main { padding-top:16px; }
 @media (forced-colors:active) { .cur .cur-season[aria-pressed="true"] { background:Highlight; color:HighlightText; } }
 
 /* 고른 계절의 운항 지역 */
-.cur-sail { margin-top:36px; }
-.cur-sail:empty { margin:0; }
 .cur-sail-group { margin-top:26px; }
 .cur-sail-group h3 { margin:0; font-size:1rem; font-weight:700; color:var(--beam); }
 .cur-sail-group .cur-row { gap:12px; margin-top:14px; }

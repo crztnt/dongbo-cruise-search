@@ -94,8 +94,10 @@ test('아니오 → 테마 → 계절과 그 계절의 운항 지역 → (정해
   assert.deepEqual(labels(s, '.cur-season strong'), ['봄', '여름', '가을', '겨울']);
   assert.deepEqual(labels(s, '.cur-season:not(:disabled) strong'), ['여름'], '항차가 있는 계절만');
   assert.match(s.root.querySelector('[data-season="summer"]').textContent, /7월 첫째 주~9월 둘째 주/);
-  assert.deepEqual(labels(s, '.cur-chip'), [], '계절을 고르기 전에는 지역이 없다');
+  assert.deepEqual(labels(s, '.cur-chip'), [], '계절 화면에는 지역이 없다');
   await s.click('여름');
+  assert.match(s.root.querySelector('.cur-title').textContent, /^여행하기 원하는 지역은 어디일까요\?$/);
+  assert.equal(s.root.querySelector('.cur-season'), null, '계절을 누르면 다음 페이지로 넘어간다');
   assert.deepEqual(labels(s, '.cur-chip'), ['알래스카 1']);
   const next = () => [...s.root.querySelectorAll('button')].find((b) => b.textContent === '다음');
   assert.equal(next().disabled, true);
@@ -110,15 +112,19 @@ test('아니오 → 테마 → 계절과 그 계절의 운항 지역 → (정해
   assert.equal(s.root.querySelectorAll('article.card').length, 1);
 });
 
-test('계절을 고르면 추천 지역을 먼저, 그 밖의 운항 지역을 다음에 보여 주고, 계절을 끄면 지역도 사라진다', async () => {
+test('지역 페이지는 추천 지역을 먼저, 그 밖의 운항 지역을 다음에 보여 주고 여러 개를 고를 수 있다', async () => {
   const s = await setup();
   await s.click('아니오'); await s.click('크루즈 허니문'); await s.click('여름');
   const groups = [...s.root.querySelectorAll('.cur-sail-group')].map((g) => [g.querySelector('h3').textContent, [...g.querySelectorAll('.cur-chip')].map((b) => b.textContent)]);
   assert.deepEqual(groups, [['추천 지역', ['북유럽 1']], ['그 밖의 운항 지역', ['알래스카 1']]]);
-  await s.click('알래스카'); await s.click('여름');
-  assert.deepEqual(labels(s, '.cur-chip'), []);
-  await s.click('여름');
-  assert.equal(s.root.querySelector('.cur-chip[aria-pressed="true"]'), null);
+  await s.click('알래스카'); await s.click('북유럽'); await s.click('다음');
+  assert.match(s.text(), /여름에 출발하는 알래스카 · 북유럽 지역의 7~10박 여행/);
+});
+
+test('지역 페이지에서 이전을 누르면 계절을 다시 고를 수 있다', async () => {
+  const s = await setup();
+  await s.click('아니오'); await s.click('크루즈 허니문'); await s.click('여름'); await s.click('이전');
+  assert.match(s.text(), /예상 여행 시기는 언제인가요/);
 });
 
 test('추천은 추천일 뿐: 기간을 바꿀 수 있고, 추천이 아닌 선사도 고를 수 있다', async () => {
@@ -166,7 +172,7 @@ test('결과 맨 위의 두 버튼과 아니오 화면에서 조건 검색 화�
   await s.click('다른 조건으로');
   assert.equal(s.searches(), 2);
   const no = await setup();
-  await no.click('아니오'); await no.click('크루즈 허니문');
+  await no.click('아니오'); await no.click('크루즈 허니문'); await no.click('여름');
   await no.click('다른 지역 직접 조회하기');
   assert.equal(no.searches(), 1);
 });
