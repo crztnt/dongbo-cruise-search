@@ -10,7 +10,7 @@ import { PONANT_SHIPS, PG_SHIP_NAME, createPonantAdapter } from '../src/adapters
 import { enrichPonantPrices } from '../src/ponant-cabins.js';
 import { supportedRegionKeys } from '../src/region-support.js';
 import { toKo } from '../src/ko.js';
-import { embarkPorts, regionKeysInData, shipsInData } from '../src/options.js';
+import { embarkPorts, regionKeysInData, shipsInData, withDisney } from '../src/options.js';
 import { closeBrowser } from '../src/browser.js';
 
 const arg = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) ?? `--${k}=${d}`).split('=')[1];
@@ -71,7 +71,7 @@ manifest.generatedAt = now;
 manifest.months = months;
 fs.writeFileSync(path.join(DIR, 'manifest.json'), JSON.stringify(manifest, null, 1));
 
-fs.writeFileSync(path.join(DIR, 'options.json'), JSON.stringify({
+fs.writeFileSync(path.join(DIR, 'options.json'), JSON.stringify(withDisney({
   regions: REGIONS, nights: NIGHTS_BUCKETS,
   brands: [
     { id: 'hal', label: LABELS.hal, ships: shipsInData(datas.hal, shipList(Object.keys(CARNIVAL.hal.ships))), embarks: embarks.hal, regions: regionsOf.hal },
@@ -80,5 +80,5 @@ fs.writeFileSync(path.join(DIR, 'options.json'), JSON.stringify({
     { id: 'pg', label: LABELS.pg, ships: shipsInData(datas.pg, shipList([PG_SHIP_NAME])), embarks: embarks.pg, regions: regionsOf.pg },
   ],
   linkout: LINKOUT_BRANDS.map((id) => ({ id, label: LABELS[id] })),
-}));
+}, readJson('disney.json')))); // 디즈니는 scripts/collect-disney.mjs 가 따로 모은다
 await closeBrowser();

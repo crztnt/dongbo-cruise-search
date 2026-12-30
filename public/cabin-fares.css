@@ -1,0 +1,10 @@
+/* 출발일마다 객실 종류별 최저 요금과 매진 여부를 보여 주는 표(디즈니) */
+.departure.has-cabins { flex-wrap:wrap; }
+.cabin-fares { flex:1 0 100%; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin:4px 0 0; }
+.cabin-fare { padding:7px 6px; border:1px solid var(--line); border-radius:8px; background:#fff; text-align:center; }
+.cabin-fare dt { margin:0; font-size:.74rem; font-weight:400; color:var(--muted); }
+.cabin-fare dd { margin:2px 0 0; font-size:.9rem; font-weight:800; color:var(--accent); }
+.cabin-fare.sold-out { background:transparent; border-style:dashed; }
+@media (max-width:480px) { .cabin-fares { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+.card-note a { color:inherit; }
+.cabin-fare.sold-out dd { color:var(--muted); font-weight:400; }

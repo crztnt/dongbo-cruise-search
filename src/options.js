@@ -23,6 +23,15 @@ export function relocalizeData(data) {
   return data;
 }
 
+/** 선택 목록에 디즈니를 넣는다(데이터가 없으면 그대로). 링크만 안내하던 선사 목록에서는 뺀다. */
+export function withDisney(options, data) {
+  const names = [...new Set(Object.values(data?.months ?? {}).flatMap((m) => m.results.map((r) => r.shipKey)))].sort();
+  if (!names.length) return options;
+  const ships = names.map((name) => ({ name, ko: toKo('ship', name) }));
+  const disney = { id: 'disney', label: '디즈니크루즈라인', ships, embarks: embarkPorts(data), regions: regionKeysInData(data) };
+  return { ...options, brands: [...options.brands.filter((b) => b.id !== 'disney'), disney], linkout: (options.linkout ?? []).filter((b) => b.id !== 'disney') };
+}
+
 /** 수집 데이터에 실제로 나온 지역 키(중복 없음). */
 export function regionKeysInData(data) {
   const set = new Set();

@@ -35,6 +35,7 @@ export function formatStamp(iso) {
 }
 
 const isHttps = (u) => typeof u === 'string' && /^https:\/\//i.test(u);
+const isOwnMap = (u) => typeof u === 'string' && /^data\/maps\/[a-z]+\/[a-z0-9]+\.svg$/.test(u); // 우리가 그린 항해 지도
 
 function el(doc, tag, className, text) {
   const e = doc.createElement(tag);
@@ -61,7 +62,7 @@ function monthDay(ymd, n) {
 
 /** 항해 지도 이미지(https 주소만). 없으면 null. */
 function mapImage(it, doc) {
-  if (!it || !isHttps(it.mapUrl)) return null;
+  if (!it || !(isHttps(it.mapUrl) || isOwnMap(it.mapUrl))) return null;
   const img = el(doc, 'img', 'itin-map');
   img.setAttribute('src', it.mapUrl);
   img.setAttribute('alt', '항해 지도');
@@ -118,9 +119,10 @@ export function renderItinerary(it, doc = document, opts = {}) {
     }
   }
   draw();
-  const note = start
-    ? '날짜는 이 출발일 기준이며, 입출항 시각은 현지 시간입니다. 일정은 공식 사이트 기준이며 변경될 수 있습니다.'
-    : '일차는 각 출발일 기준이며, 입출항 시각은 현지 시간입니다. 일정은 공식 사이트 기준이며 변경될 수 있습니다.';
+  const basis = isOwnMap(it.mapUrl)
+    ? '일정은 해외 판매처의 공개 자료 기준이며 변경될 수 있습니다. 지도의 항로는 기항지를 이은 참고용입니다.'
+    : '일정은 공식 사이트 기준이며 변경될 수 있습니다.';
+  const note = `${start ? '날짜는 이 출발일' : '일차는 각 출발일'} 기준이며, 입출항 시각은 현지 시간입니다. ${basis}`;
   box.appendChild(el(doc, 'p', 'card-note', note + (it.stops.some((x) => x.text) ? ' 설명은 영어 원문입니다.' : '')));
   return box;
 }
@@ -136,6 +138,38 @@ function discountBadge(dc, currency, doc) {
   const orig = dc.original ? ` (정상가 ${formatPrice(dc.original, currency)})` : '';
   badge.title = `${eb ? '얼리 부킹 보너스' : '스페셜 오퍼'} ${dc.pct}% 할인이 적용된 요금입니다${orig}`;
   return badge;
+}
+
+// 객실 종류별 1인 최저 요금(디즈니). 값이 null 이면 매진, 키가 없으면 알 수 없는 것이라 적지 않는다.
+const CABINS = [['inside', '인사이드'], ['oceanview', '오션뷰'], ['verandah', '발코니'], ['concierge', '컨시어지']];
+function cabinFares(cabins, currency, doc) {
+  const dl = el(doc, 'dl', 'cabin-fares');
+  for (const [key, label] of CABINS) {
+    if (!(key in cabins)) continue;
+    const soldOut = cabins[key] === null;
+    const box = el(doc, 'div', soldOut ? 'cabin-fare sold-out' : 'cabin-fare');
+    box.append(el(doc, 'dt', '', label), el(doc, 'dd', '', soldOut ? '매진' : formatPrice(cabins[key], currency)));
+    dl.appendChild(box);
+  }
+  return dl;
+}
+
+/** 요금 안내 문구. 객실별 요금은 출처(CC BY 4.0)와 기준일을 함께 적는다. */
+function fareNote(r, doc) {
+  if (!r.fareAsOf) {
+    const lowest = r.brand === 'ponant' || r.brand === 'pg' ? ' 예약 가능한 객실 중 최저 요금입니다.' : '';
+    return el(doc, 'p', 'card-note', `요금은 공식 사이트 기준 2인 1실 기준 1인 요금(${r.currency})이며 변동될 수 있습니다.${lowest}`);
+  }
+  const p = el(doc, 'p', 'card-note', `객실 종류별 최저 요금은 ${formatDate(r.fareAsOf)} 기준 2인 1실의 1인 요금(${r.currency}, 세금·수수료 포함)입니다. 요금과 매진 여부는 예약 시 달라질 수 있습니다. 요금 자료: `);
+  const link = (href, text) => {
+    const a = el(doc, 'a', '', text);
+    a.setAttribute('href', href);
+    a.setAttribute('target', '_blank');
+    a.setAttribute('rel', 'noopener noreferrer');
+    return a;
+  };
+  p.append(link('https://dclguide.com/press', 'DCL Guide'), ' (', link('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0'), ', 2인 총액을 1인 요금으로 환산)');
+  return p;
 }
 
 export function renderCard(r, doc = document, opts = {}) {
@@ -192,7 +226,7 @@ export function renderCard(r, doc = document, opts = {}) {
   for (const d of r.departures) {
     const li = el(doc, 'li', d.price === null ? 'departure no-price' : 'departure');
     li.appendChild(el(doc, 'span', 'dep-date', d.ship ? `${formatDateWithDay(d.date)} · ${d.ship}` : formatDateWithDay(d.date)));
-    const priceEl = el(doc, 'span', 'dep-price', formatPrice(d.price, r.currency));
+    const priceEl = el(doc, 'span', 'dep-price', d.cabins ? (d.price === null ? '전 객실 매진' : `${formatPrice(d.price, r.currency)}부터`) : formatPrice(d.price, r.currency));
     if (d.discount && d.price !== null) priceEl.prepend(discountBadge(d.discount, r.currency, doc));
     li.appendChild(priceEl);
     const href = reserveUrl(r, d) + (doc.body && doc.body.classList.contains('embed') ? '&embed=1' : '');
@@ -200,6 +234,7 @@ export function renderCard(r, doc = document, opts = {}) {
     reserve.href = href;
     reserve.setAttribute('aria-label', `${formatDateWithDay(d.date)} 출발 예약하기`);
     li.appendChild(reserve);
+    if (d.cabins) { li.classList.add('has-cabins'); li.appendChild(cabinFares(d.cabins, r.currency, doc)); }
     list.appendChild(li);
   }
   // 출발일/요금은 접힌 박스로 묶어 두고, 누르면 펼쳐서 나열한다.
@@ -220,9 +255,7 @@ export function renderCard(r, doc = document, opts = {}) {
   depBox.append(depToggle, depPanel);
   card.appendChild(depBox);
 
-  const lowest = r.brand === 'ponant' || r.brand === 'pg' ? ' 예약 가능한 객실 중 최저 요금입니다.' : '';
-  const note = `요금은 공식 사이트 기준 2인 1실 기준 1인 요금(${r.currency})이며 변동될 수 있습니다.${lowest}`;
-  card.appendChild(el(doc, 'p', 'card-note', note));
+  card.appendChild(fareNote(r, doc));
   const link = officialLink(doc, r.url, '공식 사이트에서 보기');
   if (link) card.appendChild(link);
   const when = r.fetchedAt ? `조회 시각 ${formatStamp(r.fetchedAt)} (UTC)` : '';
