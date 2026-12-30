@@ -115,10 +115,18 @@ export function mountCuration(root, { core, options, months: available, loadBran
   async function askTheme(keep = false) {
     try { await loadAll(); } catch { return loadFailed(() => askTheme(keep)); }
     if (!keep) reset();
+    return pickTheme();
+  }
+
+  /** first: 먼저 추천할 테마 */
+  function pickTheme(first = []) {
+    const themes = [...THEMES.filter((t) => first.includes(t.key)), ...THEMES.filter((t) => !first.includes(t.key))];
     const list = el('div', 'cur-themes');
-    list.append(...THEMES.map((t) => {
+    list.append(...themes.map((t) => {
       const b = button('', () => { state.theme = t; if (t.brand && !state.fixedBrands) showThemeBrand(); else advance(); }, 'cur-theme');
-      b.append(el('strong', '', t.name), el('span', '', t.line));
+      const name = el('strong', '', t.name);
+      if (first.includes(t.key)) name.append(badge());
+      b.append(name, el('span', '', t.line));
       return b;
     }));
     return show('이번 여행의 테마는 어떻게 되나요?', list, row(button('처음으로', start)));
@@ -438,7 +446,8 @@ export function mountCuration(root, { core, options, months: available, loadBran
     if (state.theme?.brand && !state.fixedBrands) {
       state.ranges = q.ranges;
       showThemeBrand();
-    } else if (timed || state.theme) advance();
+    } else if (q.maybe.length) pickTheme(q.maybe);
+    else if (timed || state.theme) advance();
     else if (q.asks.includes('when')) askSeason(false);
     else askFirst();
     return root.querySelector('.brand') ? 'results' : 'question';

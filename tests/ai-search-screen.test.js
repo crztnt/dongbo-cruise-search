@@ -87,6 +87,17 @@ test('테마만 말하면 계절 질문으로, 지역만 말하면 첫 질문에
   assert.deepEqual(s.labels('#c article.card h3'), ['a']);
 });
 
+test('부부: 추천 결과와 함께 테마 질문으로 가고 허니문과 은퇴 여행을 앞에 추천한다', async () => {
+  const s = await setup();
+  await s.ask('부부가 여름에 갈만한 크루즈');
+  assert.equal(s.$('#a').hidden, false);
+  assert.match(s.title(), /이번 여행의 테마는/);
+  assert.deepEqual(s.labels('#c .cur-theme strong').slice(0, 2), ['크루즈 허니문추천', '은퇴 기념 여행추천']);
+  assert.equal(s.labels('#c .cur-theme').length, 5, '다른 테마도 고를 수 있다');
+  await s.click('은퇴 기념 여행');
+  assert.match(s.title(), /여행하기 원하는 지역은/, '말한 계절은 다시 묻지 않는다');
+});
+
 test('언제 가는 게 좋은지 물으면 계절별 일정을 답하고 계절 질문으로 간다', async () => {
   const s = await setup();
   await s.ask('알래스카는 언제 가는게 좋아?');

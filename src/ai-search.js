@@ -69,8 +69,10 @@ const THEME_WORDS = [
   ['friends', /친구|동창|모임|동호회/],
   // 이름을 말하지 않아도 가장 가까운 테마로 본다
   ['three-generations', /가족/],
-  ['honeymoon', /부부|커플|연인|남편|아내|와이프|결혼\s*기념/],
+  ['honeymoon', /커플|연인|결혼\s*기념/],
 ];
+// 한 테마로 정할 수 없는 말: 두 테마를 함께 추천하고 고객이 고르게 한다
+const MAYBE_WORDS = [[['honeymoon', 'retirement'], /부부|남편|아내|와이프/]];
 // 바로 뒤에 붙을 수 있는 말. 두 글자 지명은 이 말이 뒤따르거나 낱말이 끝날 때만 지명으로 본다.
 const TAIL = '(?=$|[\\s,.?!~·/]|에|로|의|을|를|은|는|이|가|도|만|과|와|랑|하고|나|부터|까지|행|항|발|여행|크루즈|일정|출발|들르|가는)';
 const rx = (word, tail = '') => new RegExp(word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s*') + tail, 'i');
@@ -83,7 +85,7 @@ const rx = (word, tail = '') => new RegExp(word.replace(/[.*+?^${}()|[\]\\]/g, '
 export function interpret(text, ctx) {
   const q = {
     text: String(text ?? '').trim().slice(0, 200), months: [], ranges: [], nights: null, regions: [], places: [], anyPlace: false, embark: [],
-    brands: [], ships: [], price: null, discount: false, sort: 'date', theme: null, asks: [], notes: [], labels: {}, soft: [], empty: false,
+    brands: [], ships: [], price: null, discount: false, sort: 'date', theme: null, maybe: [], asks: [], notes: [], labels: {}, soft: [], empty: false,
   };
   let rest = ` ${q.text.replace(/[“”"'‘’]/g, ' ')} `;
   // 읽은 말은 지워서 뒤의 사전이 같은 말을 다시 읽지 않게 한다
@@ -113,6 +115,7 @@ export function interpret(text, ctx) {
   if (!q.brands.length && tierKeys.length) q.brands = brandsOf(tierKeys, ctx);
 
   for (const [key, re] of THEME_WORDS) if (!q.theme && take(re)) q.theme = key;
+  for (const [keys, re] of MAYBE_WORDS) if (!q.theme && take(re)) q.maybe = keys;
   if (take(/오로라/)) { q.regions.push('northern-europe', 'arctic'); if (!hasTime(q)) setRange(q, ['09-15', '03-31'], '9월 중순~3월'); }
   if (take(/벚꽃/)) { q.regions.push('asia'); if (!hasTime(q)) setRange(q, ['03-20', '04-20'], '3월 말~4월 중순'); }
   for (const [word, keys] of REGION_WORDS) if (take(rx(word))) q.regions.push(...keys);
@@ -246,7 +249,13 @@ function readPlaces(q, take, ctx) {
 /** 테마의 추천 조건은 고객이 직접 말하지 않은 항목만 채운다. */
 function applyTheme(q, ctx) {
   const t = ctx.themes.find((x) => x.key === q.theme);
-  if (!t) return;
+  if (!t) {
+    const both = ctx.themes.filter((x) => q.maybe.includes(x.key));
+    if (!both.length) return;
+    q.labels.theme = both.map((x) => x.name).join(' 또는 ');
+    if (!q.brands.length && !q.ships.length) { q.brands = brandsOf(both.flatMap((x) => x.tiers), ctx); q.soft.push('brands'); }
+    return;
+  }
   q.labels.theme = t.name;
   const place = q.regions.length || q.places.length || q.embark.length;
   if (!q.brands.length && !q.ships.length) { q.brands = t.brand ? [t.brand] : brandsOf(t.tiers, ctx); q.soft.push('brands'); }

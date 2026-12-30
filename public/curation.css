@@ -236,7 +236,7 @@ body:has(.layout.curating) main { padding-top:16px; }
 .cur .cur-theme:last-child:nth-child(odd) { grid-column:1 / -1; }
 .cur > .cur-themes + .cur-row { margin-top:44px; }
 @media (max-width:600px) { .cur-themes { grid-template-columns:minmax(0,1fr); gap:10px; } .cur .cur-theme { min-height:0; padding:18px 20px; } }
-.cur-chip .cur-badge { margin-left:10px; }
+.cur-chip .cur-badge, .cur-theme .cur-badge { margin-left:10px; }
 .cur-badge { padding:2px 10px; border-radius:999px; background:#0f6f63; color:#fff; font-size:.78rem; font-weight:700; }
 
 /* 여행 시기(계절) 고르기 */

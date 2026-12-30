@@ -108,7 +108,14 @@ test('한 문장에서 선사와 지역을 함께 물을 수 있고, 테마 이�
   assert.deepEqual(q.asks, ['which', 'where']);
   assert.equal(read('부모님이랑 아이들이랑 다같이').theme, 'three-generations');
   assert.equal(read('가족여행 추천해줘').theme, 'three-generations');
-  assert.equal(read('부부가 갈만한 곳').theme, 'honeymoon');
+  const couple = read('부부가 갈만한 크루즈');
+  assert.equal(couple.theme, null);
+  assert.deepEqual(couple.maybe, ['honeymoon', 'retirement'], '부부는 허니문과 은퇴 여행 둘 다');
+  assert.equal(couple.labels.theme, '크루즈 허니문 또는 은퇴 기념 여행');
+  assert.deepEqual([couple.nights, couple.regions, couple.brands.includes('sbn')], [null, [], false], '둘 중 하나에라도 맞으면 남긴다');
+  assert.equal(read('신혼부부 여행').theme, 'honeymoon');
+  assert.equal(read('부부 은퇴여행').theme, 'retirement');
+  assert.equal(read('부부와 아이들').theme, 'with-children');
   assert.equal(read('결혼기념일 여행').theme, 'honeymoon');
 });
 
