@@ -69,6 +69,7 @@ export function mountCuration(root, { core, options, months: available, loadBran
     for (const r of list) {
       const prev = map.get(r.id);
       if (!prev) { map.set(r.id, { ...r, departures: [...r.departures] }); continue; }
+      prev.fareAsOf ??= r.fareAsOf; // 요금이 없는 달이 먼저 와도 요금 기준일을 잃지 않게 한다
       for (const d of r.departures) if (!prev.departures.some((x) => x.date === d.date)) prev.departures.push(d);
     }
     for (const r of map.values()) r.departures.sort((a, b) => a.date.localeCompare(b.date));

@@ -9,7 +9,7 @@ const item = (brand, id, nights, regions, date) =>
 const DATA = {
   hal: [item('hal', 'a', 7, ['alaska'], '2027-07-01'), item('hal', 'b', 9, ['northern-europe'], '2027-08-02')],
   sbn: [item('sbn', 'c', 138, ['alaska'], '2027-07-05')],
-  disney: [item('disney', 'd', 4, ['caribbean'], '2027-08-20')],
+  disney: [item('disney', 'd', 4, ['caribbean'], '2027-08-20'), { ...item('disney', 'd', 4, ['caribbean'], '2027-09-20'), fareAsOf: '2026-12-28' }],
 };
 const options = {
   regions: [{ key: 'alaska', ko: '알래스카' }, { key: 'northern-europe', ko: '북유럽' }],
@@ -149,6 +149,7 @@ test('미성년 자녀 동반 테마는 시기·지역을 묻지 않고 디즈�
   assert.match(s.root.querySelector('.cur-title').textContent, /디즈니크루즈라인을 추천해 드립니다/);
   assert.equal(s.root.querySelector('.cur-season, .cur-chip'), null);
   assert.deepEqual([...s.root.querySelectorAll('article.card h3')].map((h) => h.textContent), ['d']);
+  assert.match(s.text(), /2026\.12\.28 기준/, '달마다 나뉜 자료를 합쳐도 요금 기준일이 남는다');
   await s.click('다른 선사 직접 조회하기');
   assert.equal(s.searches(), 1);
   await s.click('테마 다시 고르기');
