@@ -4,6 +4,7 @@ import { REGIONS } from '../src/conditions.js';
 import { CARNIVAL } from '../src/adapters/carnival.js';
 import { PONANT_REGION_CODES, buildPonantRequest } from '../src/adapters/ponant.js';
 import { supportedRegionKeys } from '../src/region-support.js';
+import { DERIVED_REGIONS } from '../src/us-west.js';
 
 const keys = REGIONS.map((r) => r.key);
 const q = (region) => ({ months: [], region, nights: null, ship: null });
@@ -21,7 +22,7 @@ test('지역: 선사별 매핑의 키는 모두 정의된 지역이다(오타 �
 });
 
 test('지역: 정의된 모든 지역을 최소 한 선사가 지원한다(빈 선택지 없음)', () => {
-  const supported = new Set([...Object.keys(CARNIVAL.hal.regions), ...Object.keys(CARNIVAL.sbn.regions), ...Object.keys(PONANT_REGION_CODES)]);
+  const supported = new Set([...Object.keys(CARNIVAL.hal.regions), ...Object.keys(CARNIVAL.sbn.regions), ...Object.keys(PONANT_REGION_CODES), ...DERIVED_REGIONS]);
   for (const k of keys) assert.ok(supported.has(k), k);
 });
 

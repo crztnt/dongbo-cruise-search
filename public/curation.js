@@ -1,6 +1,7 @@
 // 질문에 답하면서 조건을 좁혀 가는 큐레이션 화면. 조건 계산(core)은 app.js 가 넣어 준다.
-import { TIPS_TITLE, TIERS, CALENDAR_YEARS } from './curation-content.js';
+import { TIPS_TITLE, TIERS, THEMES, SEASONS, CALENDAR_YEARS } from './curation-content.js';
 import { renderCard, formatPrice } from './render.js';
+import { SHOWCASE_BRANDS } from './brand-tiers.js';
 import { appendPaged } from './paging.js';
 import { mountReveal } from './curation-reveal.js';
 
@@ -25,13 +26,18 @@ export function mountCuration(root, { core, options, months: available, loadBran
     return b;
   };
   function trail() {
-    const items = [state.months.map(monthLabel).join(', '), regionNames().join(', '), nightsName(),
+    const items = [state.theme?.name, whenText(), regionNames().join(', '), nightsName(),
       state.brands.map((id) => options.brands.find((b) => b.id === id)?.label).join(', ')].filter(Boolean);
     if (!items.length) return null;
     const d = el('div', 'cur-trail');
     d.setAttribute('aria-label', '지금까지 고른 조건');
     d.append(...items.map((t) => el('span', '', t)));
     return d;
+  }
+  // 테마에서는 계절로, 그 밖에는 달로 적는다
+  function whenText() {
+    if (!state.theme) return state.months.map(monthLabel).join(', ');
+    return SEASONS.filter((x) => state.seasons.includes(x.key)).map((x) => x.name).join(', ');
   }
   const row = (...children) => { const d = el('div', 'cur-row'); d.append(...children); return d; };
   const show = (title, ...children) => {
@@ -71,29 +77,71 @@ export function mountCuration(root, { core, options, months: available, loadBran
   }
 
   const regionNames = () => options.regions.filter((r) => state.regions.includes(r.key)).map((r) => r.ko);
-  const nightsName = () => options.nights.find((n) => n.key === state.nights)?.ko;
+  // 추천 기간을 쓰는 동안에는 그 기간을, 예외 지역(아시아)을 함께 골랐으면 둘 다 적는다
+  function nightsName() {
+    const { span } = state;
+    if (!span) return options.nights.find((n) => n.key === state.nights)?.ko;
+    if (!state.regions.length) return span.text;
+    const special = state.regions.filter((k) => span.except?.[k]);
+    if (special.length === state.regions.length) return span.except[special[0]].text;
+    const notes = special.map((k) => `${options.regions.find((r) => r.key === k)?.ko} ${span.except[k].text}`);
+    return notes.length ? `${span.text}(${notes.join(', ')})` : span.text;
+  }
+
+  // 달력에 펼칠 수 있는 달(지난 달과 달력 밖의 해는 뺀다)
+  function calendarMonths() {
+    const thisMonth = now.toISOString().slice(0, 7);
+    return available.filter((m) => m >= thisMonth && CALENDAR_YEARS.includes(m.slice(0, 4)));
+  }
+  const themeBrands = () => TIERS.filter((t) => state.theme?.tiers.includes(t.key)).flatMap((t) => t.brands);
+  // 테마에서 지금까지 정해진 기간에 맞는 상품을 센다(선사는 뒤에서 고르므로 모두 센다)
+  const themeScope = () => ({ months: calendarMonths(), nights: state.nights, span: state.span });
+  const openSeasons = () => SEASONS.filter((x) => core.matching(results, { ...themeScope(), ranges: [x.range] }).length);
+  const badge = () => el('span', 'cur-badge', '추천');
+  function showcaseCard(x) {
+    const a = el('a', 'cur-brand');
+    a.href = x.url; a.target = '_blank'; a.rel = 'noopener';
+    a.append(el('strong', '', x.label), ...(state.theme?.showcase === x.id ? [badge()] : []),
+      el('span', '', '일정 조회 준비 중'), el('span', '', '공식 사이트에서 보기'));
+    return a;
+  }
+
+  const blank = () => ({ theme: null, seasons: [], ranges: [], months: [], regions: [], nights: null, span: null, brands: [], editing: false });
 
   function start() {
-    state = { months: [], regions: [], nights: null, brands: [], editing: false };
-    const choices = row(button('예', () => askMonth()), button('아니오', undecided));
+    state = blank();
+    const choices = row(button('예', () => askMonth()), button('아니오', askTheme));
     choices.classList.add('cur-yesno');
     show('여행 일정이 정해져 있나요?', choices);
   }
 
-  function undecided() {
-    show('일정이 정해지지 않은 분을 위한 질문은 준비 중입니다.',
-      el('p', 'cur-note', '조건 검색에서 직접 찾아보실 수 있습니다.'),
-      row(button('조건 검색으로 찾기', onSearch, 'cur-btn cur-primary'), button('처음으로', start)));
+  async function askTheme() {
+    try { await loadAll(); } catch { return loadFailed(askTheme); }
+    state = blank();
+    const list = el('div', 'cur-themes');
+    list.append(...THEMES.map((t) => {
+      const b = button('', () => { state.theme = t; state.span = t.span; if (t.showcase) showShowcase(); else askSeason(false); }, 'cur-theme');
+      b.append(el('strong', '', t.name), el('span', '', t.line));
+      return b;
+    }));
+    return show('이번 여행의 테마는 어떻게 되나요?', list, row(button('처음으로', start)));
+  }
+
+  // 선사를 정해 추천하는 테마: 시기와 지역 대신 그 선사를 바로 보여 준다
+  function showShowcase() {
+    const brand = SHOWCASE_BRANDS.find((x) => x.id === state.theme.showcase);
+    show(`${brand.label}을 추천해 드립니다`, el('p', 'cur-note', `${state.theme.line}입니다.`), row(showcaseCard(brand)),
+      row(button('다른 선사 직접 조회하기', onSearch), button('테마 다시 고르기', askTheme)));
+  }
+
+  function loadFailed(retry) {
+    show('일정 데이터를 불러오지 못했습니다.', row(button('다시 시도', retry, 'cur-btn cur-primary'), button('처음으로', start)));
   }
 
   // 항차가 있는 해를 달력처럼 펼친다. 항차가 없는 달은 흐리게 두고 누를 수 없다.
   async function askMonth() {
-    try { await loadAll(); } catch {
-      show('일정 데이터를 불러오지 못했습니다.', row(button('다시 시도', askMonth, 'cur-btn cur-primary'), button('처음으로', start)));
-      return;
-    }
-    const thisMonth = now.toISOString().slice(0, 7);
-    const open = new Set(available.filter((m) => m >= thisMonth && CALENDAR_YEARS.includes(m.slice(0, 4))));
+    try { await loadAll(); } catch { loadFailed(askMonth); return; }
+    const open = new Set(calendarMonths());
     const picked = state.months.filter((m) => open.has(m));
     const next = button('다음', () => { state.months = [...picked].sort(); advance(); }, 'cur-btn cur-primary');
     next.disabled = !picked.length;
@@ -120,7 +168,8 @@ export function mountCuration(root, { core, options, months: available, loadBran
 
   // 아직 답하지 않았거나 더는 맞지 않는 질문으로 간다. 모두 맞으면 중간 정리(수정 중이면 수정 화면).
   function advance(notice = false) {
-    const open = core.regionOptions(results, state.months, options.regions).map((r) => r.key);
+    if (state.theme) return advanceTheme();
+    const open = core.regionOptions(results, { months: state.months }, options.regions).map((r) => r.key);
     const kept = state.regions.filter((k) => open.includes(k));
     const lost = kept.length !== state.regions.length;
     state.regions = kept;
@@ -134,8 +183,79 @@ export function mountCuration(root, { core, options, months: available, loadBran
     return state.editing ? edit() : summary();
   }
 
+  // 테마는 계절과 지역을 한 화면에서 고른다. 추천 기간이 있으면 기간은 묻지 않는다.
+  function advanceTheme() {
+    const seasons = SEASONS.filter((x) => state.seasons.includes(x.key));
+    state.months = calendarMonths();
+    state.ranges = seasons.map((x) => x.range);
+    const open = seasons.length ? core.regionOptions(results, { ...themeScope(), ranges: state.ranges }, options.regions).map((r) => r.key) : [];
+    const kept = state.regions.filter((k) => open.includes(k));
+    const lost = kept.length !== state.regions.length;
+    state.regions = kept;
+    if (!kept.length) return askSeason(lost);
+    if (!state.span && !core.nightsOptions(results, state, options.nights).find((n) => n.key === state.nights)?.count) {
+      const had = state.nights !== null;
+      state.nights = null;
+      return askNights(had);
+    }
+    return state.editing ? edit() : summary();
+  }
+
+  // 계절을 고르면 그 기간에 출발하는 항차의 운항 지역이 바로 아래에 나타난다
+  function askSeason(notice) {
+    const { theme } = state;
+    const open = openSeasons();
+    const seasons = state.seasons.filter((k) => open.some((x) => x.key === k));
+    let regions = [...state.regions];
+    const next = button('다음', () => { state.seasons = seasons; state.regions = regions; advance(); }, 'cur-btn cur-primary');
+    const area = el('div', 'cur-sail');
+    area.setAttribute('aria-live', 'polite');
+    const refresh = () => { next.disabled = !seasons.length || !regions.length; };
+    const chip = (r) => {
+      const b = button(`${r.ko} ${r.count}`, () => { toggle(regions, r.key, b); refresh(); }, 'cur-chip');
+      b.setAttribute('aria-pressed', String(regions.includes(r.key)));
+      return b;
+    };
+    const group = (title, list) => {
+      const g = el('section', 'cur-sail-group');
+      g.append(el('h3', '', title), row(...list.map(chip)));
+      return g;
+    };
+    function drawRegions() {
+      const picked = SEASONS.filter((x) => seasons.includes(x.key));
+      const scope = { ...themeScope(), ranges: picked.map((x) => x.range) };
+      const list = picked.length ? core.regionOptions(results, scope, options.regions) : [];
+      regions = regions.filter((k) => list.some((r) => r.key === k));
+      const suits = new Set(core.regionOptions(results, { ...scope, brands: themeBrands() }, options.regions)
+        .map((r) => r.key).filter((k) => theme.regions?.includes(k)));
+      const best = list.filter((r) => suits.has(r.key));
+      const rest = list.filter((r) => !suits.has(r.key));
+      area.replaceChildren(
+        ...(list.length ? [el('p', 'cur-note', `${picked.map((x) => x.name).join(', ')}에 출발하는 ${state.span ? `${state.span.text} ` : ''}상품의 운항 지역입니다. 여러 지역을 고를 수 있습니다.`)] : []),
+        ...(best.length ? [group('추천 지역', best)] : []),
+        ...(rest.length ? [group(theme.regions ? '그 밖의 운항 지역' : '운항 지역', rest)] : []));
+      refresh();
+    }
+    const cards = el('div', 'cur-seasons');
+    cards.append(...SEASONS.map((x) => {
+      const b = button('', () => { toggle(seasons, x.key, b); drawRegions(); }, 'cur-season');
+      b.dataset.season = x.key;
+      b.setAttribute('aria-pressed', String(seasons.includes(x.key)));
+      b.disabled = !open.includes(x);
+      b.append(el('strong', '', x.name), el('span', '', b.disabled ? '출발 일정 없음' : x.text));
+      return b;
+    }));
+    drawRegions();
+    show('예상 여행 시기는 언제인가요?',
+      ...(notice ? [el('p', 'cur-error', '선택하셨던 조건에 맞는 상품이 없어 다시 골라 주세요.')] : []),
+      el('p', 'cur-note', '출발일 기준이며, 여러 계절을 고를 수 있습니다.'),
+      cards, area,
+      row(next, button('다른 지역 직접 조회하기', onSearch), button('테마 다시 고르기', askTheme)));
+  }
+
   function askRegions(notice) {
-    const list = core.regionOptions(results, state.months, options.regions);
+    if (state.theme) return askSeason(notice);
+    const list = core.regionOptions(results, { months: state.months }, options.regions);
     const next = button('다음', () => advance(), 'cur-btn cur-primary');
     next.disabled = !state.regions.length;
     const chips = list.map((r) => {
@@ -151,7 +271,7 @@ export function mountCuration(root, { core, options, months: available, loadBran
 
   function askNights(notice) {
     const chips = core.nightsOptions(results, state, options.nights).map((n) => {
-      const b = button(`${n.ko} ${n.count}`, () => { state.nights = n.key; advance(); }, 'cur-chip');
+      const b = button(`${n.ko} ${n.count}`, () => { state.nights = n.key; state.span = null; advance(); }, 'cur-chip');
       b.disabled = !n.count;
       return b;
     });
@@ -163,7 +283,7 @@ export function mountCuration(root, { core, options, months: available, loadBran
   function summary() {
     state.editing = false;
     state.brands = [];
-    const text = `${state.months.map(monthLabel).join(', ')}에 출발하는 ${regionNames().join(' · ')} 지역의 ${nightsName()} 여행`;
+    const text = `${whenText()}에 출발하는 ${regionNames().join(' · ')} 지역의 ${nightsName()} 여행`;
     show('내가 찾는 크루즈 여행은', el('p', 'cur-summary', `${text}입니다.`),
       row(button('큐레이션 계속하기', tips, 'cur-btn cur-primary'), button('조건 수정하기', edit)));
   }
@@ -176,7 +296,7 @@ export function mountCuration(root, { core, options, months: available, loadBran
       return d;
     };
     show('선택한 조건 수정',
-      line('출발 월', state.months.map(monthLabel).join(', '), askMonth),
+      line(state.theme ? '여행 시기' : '출발 월', whenText(), state.theme ? () => askSeason(false) : askMonth),
       line('지역', regionNames().join(', '), () => askRegions(false)),
       line('기간', nightsName(), () => askNights(false)),
       row(button('수정 완료', summary, 'cur-btn cur-primary')));
@@ -234,10 +354,14 @@ export function mountCuration(root, { core, options, months: available, loadBran
         const b = button('', () => { toggle(state.brands, id, b); next.disabled = !state.brands.length; }, 'cur-brand');
         b.setAttribute('aria-pressed', String(state.brands.includes(id)));
         b.append(el('strong', '', options.brands.find((x) => x.id === id)?.label ?? id),
+          ...(state.theme?.tiers.includes(t.key) ? [badge()] : []),
           el('span', '', s.minPrice === null ? '요금 확인 필요' : `1인 ${formatPrice(s.minPrice, s.currency)}부터`),
           el('span', '', `해당 상품 ${s.count}건`));
         return b;
       });
+      for (const x of SHOWCASE_BRANDS.filter((v) => v.tier === t.key)) {
+        chips.push(showcaseCard(x));
+      }
       if (!chips.length) return null;
       const sec = el('section', 'cur-tier');
       sec.dataset.tier = t.key;

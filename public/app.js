@@ -6,7 +6,7 @@ import { linkFor } from './src/adapters/linkout.js';
 import { monthWindow, groupByYear, monthSummary } from './months.js';
 import { groupEmbarks } from './src/embark-regions.js';
 import { embarkCitiesInRegion, shipsForSelection } from './src/snapshot.js';
-import { groupBrandsByTier } from './brand-tiers.js';
+import { groupBrandsByTier, SHOWCASE_BRANDS } from './brand-tiers.js';
 import { selectionSummary } from './summary.js';
 import { enhanceSelect } from './dropdown.js';
 import { regionsForBrands } from './brand-options.js';
@@ -205,6 +205,17 @@ function setEmbarkPanel(open) {
   $('#embark-trigger').setAttribute('aria-expanded', String(open));
 }
 
+/** 조회하지 않는 선사: 고르는 칩 대신 공식 사이트 링크. */
+function linkChip(brand) {
+  const a = document.createElement('a');
+  a.className = 'chip chip-link';
+  a.href = brand.url; a.target = '_blank'; a.rel = 'noopener';
+  const span = document.createElement('span');
+  span.textContent = `${brand.label} (공식 사이트)`;
+  a.appendChild(span);
+  return a;
+}
+
 async function init() {
   [options, manifest] = await Promise.all([getJson('options'), getJson('manifest')]);
   buildMonths();
@@ -222,6 +233,7 @@ async function init() {
     const chips = document.createElement('div');
     chips.className = 'chips';
     for (const b of g.brands) chips.appendChild(chip('brands', b.id, b.label, true));
+    for (const x of SHOWCASE_BRANDS.filter((v) => v.tier === g.key)) chips.appendChild(linkChip(x));
     row.append(title, chips);
     $('#brands').appendChild(row);
   }

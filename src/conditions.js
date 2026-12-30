@@ -17,6 +17,7 @@ export const NIGHTS_BUCKETS = [
 // 홀랜드·씨번·포낭·폴고갱이 각자 쓰는 지역 구분을 합친 목록(겹치는 지역은 하나).
 export const REGIONS = [
   { key: 'alaska', ko: '알래스카' },
+  { key: 'us-west', ko: '미서부' },
   { key: 'canada-new-england', ko: '캐나다·뉴잉글랜드' },
   { key: 'caribbean', ko: '카리브해' },
   { key: 'panama-canal', ko: '파나마 운하' },

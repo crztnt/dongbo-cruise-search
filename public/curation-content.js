@@ -4,6 +4,39 @@ export const TIPS_TITLE = '동보항공 크루즈 TMI가 드리는 크루즈 여
 // 출발 월 달력에 보여 주는 해
 export const CALENDAR_YEARS = ['2027', '2028', '2029'];
 
+// 일정이 정해지지 않은 분께 묻는 여행 시기. range: 출발일의 [시작, 끝](월-일). 한 주는 1~7일, 8~14일, 15~21일로 세고 22일부터는 마지막 주로 본다
+export const SEASONS = [
+  { key: 'spring', name: '봄', text: '4월 마지막 주~6월 마지막 주', range: ['04-22', '06-30'] },
+  { key: 'summer', name: '여름', text: '7월 첫째 주~9월 둘째 주', range: ['07-01', '09-14'] },
+  { key: 'autumn', name: '가을', text: '9월 셋째 주~11월 마지막 주', range: ['09-15', '11-30'] },
+  { key: 'winter', name: '겨울', text: '12월 첫째 주~4월 셋째 주', range: ['12-01', '04-21'] },
+];
+
+// "아니오"를 고른 분께 묻는 여행 테마. 선사·지역·기간은 추천일 뿐이며, 고객이 바꾸거나 직접 조회할 수 있다.
+// tiers: 추천 카테고리 / regions: 추천 지역(null = 모든 지역) / span: 추천 박수(null = 고객에게 묻는다, except = 지역별 예외)
+// showcase: 시기·지역을 묻지 않고 바로 보여 주는 선사(brand-tiers.js 의 SHOWCASE_BRANDS)
+export const THEMES = [
+  {
+    key: 'three-generations', name: '부모님 동반 3대 가족 여행', line: '온 가족이 일정을 맞추기 좋은 7박 여행',
+    tiers: ['premium'], regions: ['alaska', 'mediterranean', 'northern-europe', 'us-west', 'asia'],
+    span: { min: 7, max: 7, text: '7박', except: { asia: { min: 7, max: Infinity, text: '7박 이상' } } },
+  },
+  {
+    key: 'honeymoon', name: '크루즈 허니문', line: '두 사람이 여유롭게 보내는 7~10박 여행',
+    tiers: ['premium', 'luxury'], regions: ['mediterranean', 'south-pacific', 'caribbean', 'northern-europe', 'australia-nz'],
+    span: { min: 7, max: 10, text: '7~10박' },
+  },
+  {
+    key: 'with-children', name: '미성년 자녀 동반 가족 여행', line: '아이와 어른이 함께 즐기는 디즈니 크루즈 여행',
+    tiers: ['premium'], showcase: 'disney', regions: null, span: null,
+  },
+  { key: 'retirement', name: '은퇴 기념 여행', line: '지역도 기간도 자유롭게 고르는 여행', tiers: ['premium', 'luxury'], regions: null, span: null },
+  {
+    key: 'friends', name: '친구들의 즐거운 여행', line: '알래스카부터 극지방까지 함께 떠나는 여행',
+    tiers: ['premium', 'luxury'], regions: ['alaska', 'south-pacific', 'arctic', 'antarctica', 'northern-europe'], span: null,
+  },
+];
+
 export const TIERS = [
   {
     key: 'premium', name: '프리미엄', en: 'Premium', brands: ['hal'],

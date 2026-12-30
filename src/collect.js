@@ -1,6 +1,7 @@
 import { mergeResults, tagRegions } from './snapshot.js';
 import { localizeResult } from './localize.js';
 import { splitEurope } from './europe-split.js';
+import { tagUsWest } from './us-west.js';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -26,7 +27,7 @@ export async function collectBrand({ adapter, months, regionKeys, prev, now, sig
       const full = await search(null);
       const byRegion = {};
       for (const key of regionKeys) { if (pauseMs) await sleep(pauseMs); byRegion[key] = await search(key); }
-      const results = mergeResults(tagRegions(full, byRegion).map(localizeResult)).map(splitEurope);
+      const results = mergeResults(tagRegions(full, byRegion).map(localizeResult)).map(splitEurope).map(tagUsWest);
       data.months[month] = { ok: true, fetchedAt: now, truncated: Boolean(full.truncated), results };
     } catch {
       const old = prev?.months?.[month];

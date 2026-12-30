@@ -81,12 +81,77 @@ test('조건 수정에서 달을 바꾸면 맞지 않는 지역을 다시 묻는
   assert.match(s.text(), /2027년 8월에 출발하는 북유럽 지역의 8~10박 여행/);
 });
 
-test('아니오는 준비 중 안내를 보여 주고 처음으로 돌아갈 수 있다', async () => {
+const labels = (s, sel) => [...s.root.querySelectorAll(sel)].map((b) => b.textContent);
+
+test('아니오 → 테마 → 계절과 그 계절의 운항 지역 → (정해진 기간은 묻지 않음) → 정리 → 선사 → 결과', async () => {
   const s = await setup();
   await s.click('아니오');
-  assert.match(s.text(), /준비 중/);
-  await s.click('처음으로');
-  assert.match(s.text(), /여행 일정이 정해져 있나요/);
+  assert.match(s.text(), /이번 여행의 테마는 어떻게 되나요\?/);
+  assert.deepEqual(labels(s, '.cur-theme strong'), ['부모님 동반 3대 가족 여행', '크루즈 허니문', '미성년 자녀 동반 가족 여행', '은퇴 기념 여행', '친구들의 즐거운 여행']);
+  await s.click('부모님 동반 3대 가족 여행');
+  assert.match(s.text(), /예상 여행 시기는 언제인가요\?/);
+  assert.deepEqual(labels(s, '.cur-season strong'), ['봄', '여름', '가을', '겨울']);
+  assert.deepEqual(labels(s, '.cur-season:not(:disabled) strong'), ['여름'], '항차가 있는 계절만');
+  assert.match(s.root.querySelector('[data-season="summer"]').textContent, /7월 첫째 주~9월 둘째 주/);
+  assert.deepEqual(labels(s, '.cur-chip'), [], '계절을 고르기 전에는 지역이 없다');
+  await s.click('여름');
+  assert.deepEqual(labels(s, '.cur-chip'), ['알래스카 1']);
+  const next = () => [...s.root.querySelectorAll('button')].find((b) => b.textContent === '다음');
+  assert.equal(next().disabled, true);
+  await s.click('알래스카');
+  assert.equal(next().disabled, false);
+  await s.click('다음');
+  assert.match(s.text(), /여름에 출발하는 알래스카 지역의 7박 여행/);
+  assert.deepEqual(labels(s, '.cur-trail span').slice(0, 2), ['부모님 동반 3대 가족 여행', '여름']);
+  await s.click('큐레이션 계속하기'); await s.click('선사 선택하기');
+  assert.equal([...s.root.querySelectorAll('button.cur-brand')].find((b) => /홀랜드/.test(b.textContent)).querySelector('.cur-badge').textContent, '추천');
+  await s.click('홀랜드'); await s.click('결과 보기');
+  assert.equal(s.root.querySelectorAll('article.card').length, 1);
+});
+
+test('계절을 고르면 추천 지역을 먼저, 그 밖의 운항 지역을 다음에 보여 주고, 계절을 끄면 지역도 사라진다', async () => {
+  const s = await setup();
+  await s.click('아니오'); await s.click('크루즈 허니문'); await s.click('여름');
+  const groups = [...s.root.querySelectorAll('.cur-sail-group')].map((g) => [g.querySelector('h3').textContent, [...g.querySelectorAll('.cur-chip')].map((b) => b.textContent)]);
+  assert.deepEqual(groups, [['추천 지역', ['북유럽 1']], ['그 밖의 운항 지역', ['알래스카 1']]]);
+  await s.click('알래스카'); await s.click('여름');
+  assert.deepEqual(labels(s, '.cur-chip'), []);
+  await s.click('여름');
+  assert.equal(s.root.querySelector('.cur-chip[aria-pressed="true"]'), null);
+});
+
+test('추천은 추천일 뿐: 기간을 바꿀 수 있고, 추천이 아닌 선사도 고를 수 있다', async () => {
+  const s = await setup();
+  await s.click('아니오'); await s.click('부모님 동반 3대 가족 여행'); await s.click('여름'); await s.click('알래스카'); await s.click('다음');
+  await s.click('조건 수정하기'); await s.click('기간 수정');
+  await s.click('14박 이상'); await s.click('수정 완료');
+  await s.click('큐레이션 계속하기'); await s.click('선사 선택하기');
+  const sbn = [...s.root.querySelectorAll('button.cur-brand')].find((b) => /씨번/.test(b.textContent));
+  assert.equal(sbn.querySelector('.cur-badge'), null);
+  await s.click('씨번'); await s.click('결과 보기');
+  assert.equal(s.root.querySelectorAll('article.card').length, 1);
+});
+
+test('기간이 열린 테마는 기간을 묻고, 처음으로 돌아가면 테마가 지워진다', async () => {
+  const s = await setup();
+  await s.click('아니오'); await s.click('은퇴 기념 여행'); await s.click('여름');
+  assert.deepEqual(labels(s, '.cur-chip'), ['알래스카 2', '북유럽 1']);
+  await s.click('북유럽'); await s.click('다음');
+  assert.match(s.text(), /여행 기간은 얼마나/);
+  await s.click('처음으로'); await s.click('예');
+  assert.equal(s.root.querySelector('.cur-trail'), null);
+});
+
+test('미성년 자녀 동반 테마는 시기·지역을 묻지 않고 디즈니 크루즈 라인을 바로 보여 준다', async () => {
+  const s = await setup();
+  await s.click('아니오'); await s.click('미성년 자녀 동반 가족 여행');
+  assert.match(s.root.querySelector('.cur-title').textContent, /디즈니 크루즈 라인을 추천해 드립니다/);
+  assert.match(s.root.querySelector('a.cur-brand').textContent, /디즈니 크루즈 라인.*추천/);
+  assert.equal(s.root.querySelector('.cur-season, .cur-chip'), null);
+  await s.click('다른 선사 직접 조회하기');
+  assert.equal(s.searches(), 1);
+  await s.click('테마 다시 고르기');
+  assert.match(s.text(), /이번 여행의 테마는/);
 });
 
 test('결과 맨 위의 두 버튼과 아니오 화면에서 조건 검색 화면으로 넘어간다', async () => {
@@ -99,8 +164,8 @@ test('결과 맨 위의 두 버튼과 아니오 화면에서 조건 검색 화�
   await s.click('다른 조건으로');
   assert.equal(s.searches(), 2);
   const no = await setup();
-  await no.click('아니오');
-  await no.click('조건 검색으로 찾기');
+  await no.click('아니오'); await no.click('크루즈 허니문');
+  await no.click('다른 지역 직접 조회하기');
   assert.equal(no.searches(), 1);
 });
 
@@ -134,4 +199,17 @@ test('다음 질문으로 넘어가면 질문 제목이 보이도록 올려 주�
   assert.deepEqual(s.scrolled, [['cur-anchor', '여행 출발일에 해당하는 월은 언제인가요?', 'nearest']]);
   await s.click('7월');
   assert.equal(s.scrolled.length, 1, '같은 질문 안에서 고를 때는 움직이지 않는다');
+});
+
+test('디즈니 크루즈 라인은 프리미엄에 안내 카드로만 보이고, 고르는 대신 공식 사이트로 연결한다', async () => {
+  const s = await setup();
+  await s.click('예'); await s.month('7월'); await s.click('알래스카'); await s.click('다음'); await s.click('1~7박');
+  await s.click('큐레이션 계속하기'); await s.click('선사 선택하기');
+  const a = s.root.querySelector('.cur-tier[data-tier="premium"] a.cur-brand');
+  assert.ok(a);
+  assert.match(a.textContent, /디즈니 크루즈 라인.*일정 조회 준비 중/);
+  assert.match(a.href, /^https:\/\/disneycruise\.disney\.go\.com\//);
+  assert.equal(a.target, '_blank');
+  assert.equal(a.rel, 'noopener');
+  assert.equal([...s.root.querySelectorAll('button')].find((b) => b.textContent === '결과 보기').disabled, true);
 });

@@ -9,6 +9,11 @@ export function tierKeyOf(brandId) {
   return TIERS.find(([, , ids]) => ids.includes(brandId))?.[1] ?? null;
 }
 
+// 일정 조회 없이 이름과 공식 사이트 링크만 보여 주는 선사. 조회 기능은 따로 만들 예정.
+export const SHOWCASE_BRANDS = [
+  { id: 'disney', label: '디즈니 크루즈 라인', tier: 'premium', url: 'https://disneycruise.disney.go.com/cruises-destinations/list/' },
+];
+
 const OTHER = '기타';
 const OTHER_KEY = 'other';
 

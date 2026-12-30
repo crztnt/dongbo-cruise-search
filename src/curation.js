@@ -30,35 +30,52 @@ export function parseMonths(text, { now = new Date(), available = [] } = {}) {
   return { months: [...months].sort(), invalid, outOfRange: [...outOfRange].sort() };
 }
 
+/** 추천 기간(박수 범위)에 드는가. span.except 의 지역은 그 지역만의 범위를 쓴다. */
+function inSpan(r, regions, span) {
+  if (!span) return true;
+  const keys = (r.regions ?? []).filter((k) => !regions.length || regions.includes(k));
+  return (keys.length ? keys : [null]).some((k) => {
+    const { min, max } = span.except?.[k] ?? span;
+    return r.nights >= min && r.nights <= max;
+  });
+}
+
+/** 출발일이 'MM-DD' 구간 [시작, 끝] 에 드는가. 시작이 끝보다 늦으면 해를 넘기는 구간(겨울)이다. */
+function inRange(date, [from, to]) {
+  const day = date.slice(5, 10);
+  return from <= to ? day >= from && day <= to : day >= from || day <= to;
+}
+
 /** 고른 조건에 맞는 일정. 출발일은 고른 달만 남긴다. 지역·선사는 하나라도 맞으면 포함한다. */
-export function matching(results, { months = [], regions = [], nights = null, brands = [] } = {}) {
+export function matching(results, { months = [], regions = [], nights = null, brands = [], span = null, ranges = [] } = {}) {
   const out = [];
   for (const r of results) {
     if (brands.length && !brands.includes(r.brand)) continue;
     if (regions.length && !regions.some((k) => r.regions?.includes(k))) continue;
-    if (!nightsInBucket(r.nights, nights)) continue;
-    const departures = r.departures.filter((d) => !months.length || months.some((m) => d.date.startsWith(m)));
+    if (!nightsInBucket(r.nights, nights) || !inSpan(r, regions, span)) continue;
+    const departures = r.departures.filter((d) => !months.length || months.some((m) => d.date.startsWith(m)))
+      .filter((d) => !ranges.length || ranges.some((x) => inRange(d.date, x)));
     if (departures.length) out.push({ ...r, departures });
   }
   return out;
 }
 
-export function regionOptions(results, months, defs) {
-  const found = matching(results, { months });
+export function regionOptions(results, sel, defs) {
+  const found = matching(results, { ...sel, regions: [] });
   return defs
-    .map((d) => ({ ...d, count: found.filter((r) => r.regions?.includes(d.key)).length }))
+    .map((d) => ({ ...d, count: matching(found, { ...sel, regions: [d.key] }).length }))
     .filter((d) => d.count)
     .sort((a, b) => b.count - a.count);
 }
 
 export function nightsOptions(results, sel, buckets) {
-  const found = matching(results, { months: sel.months, regions: sel.regions });
+  const found = matching(results, { months: sel.months, regions: sel.regions, ranges: sel.ranges });
   return buckets.map((b) => ({ ...b, count: found.filter((r) => nightsInBucket(r.nights, b.key)).length }));
 }
 
 export function brandSummaries(results, sel) {
   const out = {};
-  for (const r of matching(results, { months: sel.months, regions: sel.regions, nights: sel.nights })) {
+  for (const r of matching(results, { months: sel.months, regions: sel.regions, nights: sel.nights, span: sel.span, ranges: sel.ranges })) {
     const s = (out[r.brand] ??= { count: 0, minPrice: null, currency: r.currency });
     s.count += 1;
     for (const d of r.departures) {
