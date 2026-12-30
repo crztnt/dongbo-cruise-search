@@ -69,7 +69,7 @@ export function regionOptions(results, sel, defs) {
 }
 
 export function nightsOptions(results, sel, buckets) {
-  const found = matching(results, { months: sel.months, regions: sel.regions, ranges: sel.ranges });
+  const found = matching(results, { months: sel.months, regions: sel.regions, ranges: sel.ranges, brands: sel.pool });
   return buckets.map((b) => ({ ...b, count: found.filter((r) => nightsInBucket(r.nights, b.key)).length }));
 }
 

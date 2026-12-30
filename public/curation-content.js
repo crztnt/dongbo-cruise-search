@@ -13,18 +13,18 @@ export const SEASONS = [
 ];
 
 // "아니오"를 고른 분께 묻는 여행 테마. 선사·지역·기간은 추천일 뿐이며, 고객이 바꾸거나 직접 조회할 수 있다.
-// tiers: 추천 카테고리 / regions: 추천 지역(null = 모든 지역) / span: 추천 박수(null = 고객에게 묻는다, except = 지역별 예외)
+// tiers: 추천 카테고리 / regions: 추천 지역(null = 모든 지역) / span: 추천 박수(null = 추천 없음, except = 지역별 예외)
 // brand: 시기·지역을 묻지 않고 일정을 바로 보여 주는 선사
 export const THEMES = [
   {
     key: 'three-generations', name: '부모님 동반 3대 가족 여행', line: '온 가족이 일정을 맞추기 좋은 7박 여행',
     tiers: ['premium'], regions: ['alaska', 'mediterranean', 'northern-europe', 'us-west', 'asia'],
-    span: { min: 7, max: 7, text: '7박', except: { asia: { min: 7, max: Infinity, text: '7박 이상' } } },
+    span: { min: 7, max: 7, except: { asia: { min: 7, max: Infinity } } },
   },
   {
     key: 'honeymoon', name: '크루즈 허니문', line: '두 사람이 여유롭게 보내는 7~10박 여행',
     tiers: ['premium', 'luxury'], regions: ['mediterranean', 'south-pacific', 'caribbean', 'northern-europe', 'australia-nz'],
-    span: { min: 7, max: 10, text: '7~10박' },
+    span: { min: 7, max: 10 },
   },
   {
     key: 'with-children', name: '미성년 자녀 동반 가족 여행', line: '아이와 어른이 함께 즐기는 디즈니 크루즈 여행',

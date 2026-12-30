@@ -8,11 +8,11 @@ const item = (brand, id, nights, regions, date) =>
   ({ brand, id, name: id, ship: 'S', embark: '시애틀', disembark: '시애틀', nights, regions, currency: 'USD', url: 'https://example.com/' + id, departures: [{ date, price: 1000 }] });
 const DATA = {
   hal: [item('hal', 'a', 7, ['alaska'], '2027-07-01'), item('hal', 'b', 9, ['northern-europe'], '2027-08-02')],
-  sbn: [item('sbn', 'c', 138, ['alaska'], '2027-07-05')],
+  sbn: [item('sbn', 'c', 138, ['alaska'], '2027-07-05'), item('sbn', 'e', 10, ['arctic'], '2027-08-10')],
   disney: [item('disney', 'd', 4, ['caribbean'], '2027-08-20'), { ...item('disney', 'd', 4, ['caribbean'], '2027-09-20'), fareAsOf: '2026-12-28' }],
 };
 const options = {
-  regions: [{ key: 'alaska', ko: '알래스카' }, { key: 'northern-europe', ko: '북유럽' }],
+  regions: [{ key: 'alaska', ko: '알래스카' }, { key: 'northern-europe', ko: '북유럽' }, { key: 'arctic', ko: '북극' }],
   nights: [{ key: 'N1_7', ko: '1~7박' }, { key: 'N8_10', ko: '8~10박' }, { key: 'N14_PLUS', ko: '14박 이상' }],
   brands: [{ id: 'hal', label: '홀랜드' }, { id: 'sbn', label: '씨번' }, { id: 'disney', label: '디즈니크루즈라인' }],
 };
@@ -84,7 +84,7 @@ test('조건 수정에서 달을 바꾸면 맞지 않는 지역을 다시 묻는
 
 const labels = (s, sel) => [...s.root.querySelectorAll(sel)].map((b) => b.textContent);
 
-test('아니오 → 테마 → 계절과 그 계절의 운항 지역 → (정해진 기간은 묻지 않음) → 정리 → 선사 → 결과', async () => {
+test('아니오 → 테마 → 계절과 그 계절의 운항 지역 → 박수 → 결과', async () => {
   const s = await setup();
   await s.click('아니오');
   assert.match(s.text(), /이번 여행의 테마는 어떻게 되나요\?/);
@@ -98,27 +98,33 @@ test('아니오 → 테마 → 계절과 그 계절의 운항 지역 → (정해
   await s.click('여름');
   assert.match(s.root.querySelector('.cur-title').textContent, /^여행하기 원하는 지역은 어디일까요\?$/);
   assert.equal(s.root.querySelector('.cur-season'), null, '계절을 누르면 다음 페이지로 넘어간다');
-  assert.deepEqual(labels(s, '.cur-chip'), ['알래스카 1']);
+  assert.deepEqual(labels(s, '.cur-chip'), ['알래스카 1', '북유럽 1', '북극 1']);
   const next = () => [...s.root.querySelectorAll('button')].find((b) => b.textContent === '다음');
   assert.equal(next().disabled, true);
   await s.click('알래스카');
   assert.equal(next().disabled, false);
   await s.click('다음');
-  assert.match(s.text(), /여름에 출발하는 알래스카 지역의 7박 여행/);
-  assert.deepEqual(labels(s, '.cur-trail span').slice(0, 2), ['부모님 동반 3대 가족 여행', '여름']);
-  await s.click('큐레이션 계속하기'); await s.click('선사 선택하기');
-  assert.equal([...s.root.querySelectorAll('button.cur-brand')].find((b) => /홀랜드/.test(b.textContent)).querySelector('.cur-badge').textContent, '추천');
-  await s.click('홀랜드'); await s.click('결과 보기');
-  assert.equal(s.root.querySelectorAll('article.card').length, 1);
+  assert.match(s.root.querySelector('.cur-title').textContent, /^크루즈 일정은 어느 정도를 선호하시나요\?$/);
+  assert.deepEqual(labels(s, '.cur-chip'), ['1~7박 1추천', '8~10박 0', '14박 이상 0'], '추천 선사의 상품으로 센다. 검색 조건의 박수를 보여 주고 추천 기간을 표시한다');
+  await s.click('1~7박');
+  assert.match(s.root.querySelector('.cur-title').textContent, /고객님께 맞는 크루즈 일정입니다/, '하나를 누르면 바로 결과가 나온다');
+  assert.deepEqual(labels(s, '.cur-trail span').slice(0, 4), ['부모님 동반 3대 가족 여행', '여름', '알래스카', '1~7박']);
+  assert.deepEqual(labels(s, '.cur > .cur-title + .cur-row button'), ['검색 조건 직접 설정하기', '조건 수정하기']);
+  await s.click('검색 조건 직접 설정하기');
+  assert.equal(s.searches(), 1);
+  assert.deepEqual(labels(s, '.brand h2'), ['홀랜드'], '추천 선사 가운데 상품이 있는 선사만');
+  assert.deepEqual(labels(s, 'article.card h3'), ['a']);
 });
 
 test('지역 페이지는 추천 지역을 먼저, 그 밖의 운항 지역을 다음에 보여 주고 여러 개를 고를 수 있다', async () => {
   const s = await setup();
   await s.click('아니오'); await s.click('크루즈 허니문'); await s.click('여름');
   const groups = [...s.root.querySelectorAll('.cur-sail-group')].map((g) => [g.querySelector('h3').textContent, [...g.querySelectorAll('.cur-chip')].map((b) => b.textContent)]);
-  assert.deepEqual(groups, [['추천 지역', ['북유럽 1']], ['그 밖의 운항 지역', ['알래스카 1']]]);
+  assert.deepEqual(groups, [['추천 지역', ['북유럽 1']], ['그 밖의 운항 지역', ['알래스카 1', '북극 1']]]);
   await s.click('알래스카'); await s.click('북유럽'); await s.click('다음');
-  assert.match(s.text(), /여름에 출발하는 알래스카 · 북유럽 지역의 7~10박 여행/);
+  assert.deepEqual(labels(s, '.cur-chip'), ['1~7박 1추천', '8~10박 1추천', '14박 이상 0']);
+  await s.click('8~10박');
+  assert.deepEqual(labels(s, 'article.card h3'), ['b']);
 });
 
 test('지역 페이지에서 이전을 누르면 계절을 다시 고를 수 있다', async () => {
@@ -127,24 +133,29 @@ test('지역 페이지에서 이전을 누르면 계절을 다시 고를 수 있
   assert.match(s.text(), /예상 여행 시기는 언제인가요/);
 });
 
-test('추천은 추천일 뿐: 기간을 바꿀 수 있고, 추천이 아닌 선사도 고를 수 있다', async () => {
+test('결과에서 조건을 수정하면 다시 결과로 돌아온다', async () => {
   const s = await setup();
-  await s.click('아니오'); await s.click('부모님 동반 3대 가족 여행'); await s.click('여름'); await s.click('알래스카'); await s.click('다음');
-  await s.click('조건 수정하기'); await s.click('기간 수정');
-  await s.click('14박 이상'); await s.click('수정 완료');
-  await s.click('큐레이션 계속하기'); await s.click('선사 선택하기');
-  const sbn = [...s.root.querySelectorAll('button.cur-brand')].find((b) => /씨번/.test(b.textContent));
-  assert.equal(sbn.querySelector('.cur-badge'), null);
-  await s.click('씨번'); await s.click('결과 보기');
-  assert.equal(s.root.querySelectorAll('article.card').length, 1);
+  await s.click('아니오'); await s.click('크루즈 허니문'); await s.click('여름'); await s.click('알래스카'); await s.click('다음'); await s.click('1~7박');
+  await s.click('조건 수정하기'); await s.click('지역 수정');
+  await s.click('알래스카'); await s.click('북유럽'); await s.click('다음');
+  assert.match(s.text(), /선택하셨던 기간에는 상품이 없어/);
+  await s.click('8~10박'); await s.click('수정 완료');
+  assert.deepEqual(labels(s, 'article.card h3'), ['b']);
 });
 
-test('기간이 열린 테마는 기간을 묻고, 처음으로 돌아가면 테마가 지워진다', async () => {
+test('추천 선사가 가지 않는 지역을 고르면 다른 선사의 상품을 안내와 함께 보여 준다', async () => {
+  const s = await setup();
+  await s.click('아니오'); await s.click('부모님 동반 3대 가족 여행'); await s.click('여름'); await s.click('북극'); await s.click('다음'); await s.click('8~10박');
+  assert.match(s.text(), /추천 선사에는 이 지역 상품이 없어 다른 선사의 상품을 보여 드립니다/);
+  assert.deepEqual(labels(s, '.brand h2'), ['씨번']);
+});
+
+test('추천 기간이 없는 테마는 추천 표시 없이 기간을 묻고, 처음으로 돌아가면 테마가 지워진다', async () => {
   const s = await setup();
   await s.click('아니오'); await s.click('은퇴 기념 여행'); await s.click('여름');
-  assert.deepEqual(labels(s, '.cur-chip'), ['알래스카 2', '북유럽 1']);
+  assert.deepEqual(labels(s, '.cur-chip'), ['알래스카 1', '북유럽 1', '북극 1']);
   await s.click('북유럽'); await s.click('다음');
-  assert.match(s.text(), /여행 기간은 얼마나/);
+  assert.match(s.text(), /크루즈 일정은 어느 정도를 선호하시나요/);
   await s.click('처음으로'); await s.click('예');
   assert.equal(s.root.querySelector('.cur-trail'), null);
 });
@@ -156,7 +167,7 @@ test('미성년 자녀 동반 테마는 시기·지역을 묻지 않고 디즈�
   assert.equal(s.root.querySelector('.cur-season, .cur-chip'), null);
   assert.deepEqual([...s.root.querySelectorAll('article.card h3')].map((h) => h.textContent), ['d']);
   assert.match(s.text(), /2026\.12\.28 기준/, '달마다 나뉜 자료를 합쳐도 요금 기준일이 남는다');
-  await s.click('다른 선사 직접 조회하기');
+  await s.click('검색 조건 직접 설정하기');
   assert.equal(s.searches(), 1);
   await s.click('테마 다시 고르기');
   assert.match(s.text(), /이번 여행의 테마는/);
