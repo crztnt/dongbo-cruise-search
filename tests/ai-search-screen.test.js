@@ -57,7 +57,7 @@ test('"여름에 가면 좋은 지역은 어디야?": 지역을 답하고 여름
   const s = await setup();
   await s.ask('여름에 가면 좋은 지역은 어디야?');
   assert.match(s.answer(), /추천 지역/);
-  assert.match(s.answer(), /알래스카 1건/);
+  assert.match(s.answer(), /알래스카(?! ?\d)/);
   assert.match(s.title(), /여행하기 원하는 지역은 어디일까요/);
   assert.deepEqual(s.labels('#c .cur-trail span'), ['여름']);
   await s.click('북극'); await s.click('다음'); await s.click('8~10박');
@@ -70,7 +70,7 @@ test('아이들과 가족여행: 가까운 테마로 보고 디즈니의 선사�
   await s.ask('아이들 데리고 가족끼리 크루즈 여행을 하려고해 어떤 선사가 좋아 또는 어느지역이 좋아?');
   assert.deepEqual(s.labels('#a .ai-points span'), ['미성년 자녀 동반 가족 여행']);
   assert.match(s.answer(), /추천 선사.*디즈니크루즈라인/);
-  assert.match(s.answer(), /추천 지역.*카리브해 1건/);
+  assert.match(s.answer(), /추천 지역.*카리브해(?! ?\d)/);
   assert.match(s.title(), /디즈니크루즈라인을 추천해 드립니다/);
   assert.equal(s.labels('#a .ai-row').length, 0, '아래에 전체 결과가 나오면 같은 목록을 두 번 보이지 않는다');
   assert.equal(s.labels('#c article.card').length, 2);
@@ -101,7 +101,7 @@ test('부부: 추천 결과와 함께 테마 질문으로 가고 허니문과 �
 test('언제 가는 게 좋은지 물으면 계절별 일정을 답하고 계절 질문으로 간다', async () => {
   const s = await setup();
   await s.ask('알래스카는 언제 가는게 좋아?');
-  assert.match(s.answer(), /추천 시기.*봄 2건.*여름 1건/);
+  assert.match(s.answer(), /추천 시기.*봄, 여름(?! ?\d)/);
   assert.match(s.title(), /예상 여행 시기는 언제인가요/);
   await s.click('여름');
   assert.match(s.title(), /어느 정도를 선호하시나요/);

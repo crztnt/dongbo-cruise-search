@@ -243,7 +243,7 @@ export function renderCard(r, doc = document, opts = {}) {
   const depToggle = el(doc, 'button', 'dep-toggle');
   depToggle.setAttribute('type', 'button');
   depToggle.setAttribute('aria-expanded', 'false');
-  depToggle.append(el(doc, 'span', 'dep-toggle-label', `출발일/요금 확인하기 (${r.departures.length})`), el(doc, 'span', 'dep-toggle-caret', '▾'));
+  depToggle.append(el(doc, 'span', 'dep-toggle-label', '출발일/요금 확인하기'), el(doc, 'span', 'dep-toggle-caret', '▾'));
   const depPanel = el(doc, 'div', 'dep-body');
   depPanel.hidden = true;
   depPanel.appendChild(list);

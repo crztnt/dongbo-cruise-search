@@ -205,7 +205,7 @@ test('renderCard: 출발일/요금은 접힌 박스로 묶여 있고, 누르면 
   const toggle = box.querySelector('.dep-toggle');
   const panel = box.querySelector('.dep-body');
   assert.match(toggle.textContent, /출발일\/요금 확인하기/);
-  assert.match(toggle.textContent, /2/, '출발일 개수를 함께 보여 준다');
+  assert.match(card.querySelector('.dep-toggle-label').textContent, /확인하기$/, '항차 개수는 적지 않는다');
   assert.equal(toggle.getAttribute('aria-expanded'), 'false');
   assert.equal(panel.hidden, true);
   assert.equal(panel.querySelectorAll('li.departure').length, 2, '목록은 패널 안에 있다');

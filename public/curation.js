@@ -43,6 +43,8 @@ export function mountCuration(root, { core, options, months: available, loadBran
   }
   const byTheme = () => Boolean(state.theme || state.seasons.length || state.bySeason);
   const row = (...children) => { const d = el('div', 'cur-row'); d.append(...children); return d; };
+  // 질문 사이를 오가는 버튼. 답을 고르는 버튼과 다르게 보이도록 선 아래에 따로 둔다.
+  const nav = (...children) => { const d = row(...children); d.classList.add('cur-nav'); return d; };
   const show = (title, ...children) => {
     const box = el('div', 'cur');
     const past = trail();
@@ -118,7 +120,7 @@ export function mountCuration(root, { core, options, months: available, loadBran
       b.append(name, el('span', '', t.line));
       return b;
     }));
-    return show('이번 여행의 테마는 어떻게 되나요?', list, row(button('처음으로', start)));
+    return show('이번 여행의 테마는 어떻게 되나요?', list, nav(button('처음으로', start)));
   }
 
   // 선사를 정해 추천하는 테마: 시기와 지역 대신 그 선사의 일정을 바로 보여 준다
@@ -159,7 +161,7 @@ export function mountCuration(root, { core, options, months: available, loadBran
     calendar.append(...years);
     show('여행 출발일에 해당하는 월은 언제인가요?',
       el('p', 'cur-note', '출발할 달을 골라 주세요. 여러 달을 고를 수 있습니다.'),
-      calendar, row(next, button('처음으로', start)));
+      calendar, nav(button('처음으로', start), next));
   }
 
   // 아직 답하지 않았거나 더는 맞지 않는 질문으로 간다. 모두 맞으면 중간 정리(수정 중이면 수정 화면).
@@ -230,7 +232,7 @@ export function mountCuration(root, { core, options, months: available, loadBran
     show('예상 여행 시기는 언제인가요?',
       ...(notice ? [el('p', 'cur-error', '선택하셨던 시기에는 맞는 상품이 없어 다시 골라 주세요.')] : []),
       el('p', 'cur-note', '출발일 기준입니다.'),
-      cards, row(state.theme ? button('테마 다시 고르기', () => askTheme()) : button('처음으로', start)));
+      cards, nav(state.theme ? button('테마 다시 고르기', () => askTheme()) : button('처음으로', start)));
   }
 
   // 고른 계절에 출발하는 항차의 운항 지역. 추천 지역을 먼저 보여 준다.
@@ -238,7 +240,7 @@ export function mountCuration(root, { core, options, months: available, loadBran
     const { theme } = state;
     const scope = { months: state.months, ranges: state.ranges };
     const ours = new Map(core.regionOptions(pickable(), { ...scope, brands: themeBrands() }, options.regions).map((r) => [r.key, r.count]));
-    // 건수는 추천 선사 기준. 추천 선사가 가지 않는 지역은 전체 건수를 적는다.
+    // 상품이 많은 지역부터(추천 선사 기준, 추천 선사가 가지 않는 지역은 전체 기준). 건수는 화면에 적지 않는다.
     const list = core.regionOptions(pickable(), scope, options.regions).map((r) => ({ ...r, count: ours.get(r.key) ?? r.count }))
       .sort((x, y) => y.count - x.count);
     const suits = new Set(core.regionOptions(pickable(), { ...scope, brands: themeBrands(), span: theme?.span }, options.regions)
@@ -246,10 +248,11 @@ export function mountCuration(root, { core, options, months: available, loadBran
     const picked = [...state.regions];
     const next = button('다음', () => { state.regions = picked; advance(); }, 'cur-btn cur-primary');
     next.disabled = !picked.length;
-    const group = (title, items) => {
+    const group = (kind, title, items) => {
       const g = el('section', 'cur-sail-group');
+      g.dataset.kind = kind;
       g.append(el('h3', '', title), row(...items.map((r) => {
-        const b = button(`${r.ko} ${r.count}`, () => { toggle(picked, r.key, b); next.disabled = !picked.length; }, 'cur-chip');
+        const b = button(r.ko, () => { toggle(picked, r.key, b); next.disabled = !picked.length; }, 'cur-chip');
         b.setAttribute('aria-pressed', String(picked.includes(r.key)));
         return b;
       })));
@@ -258,12 +261,12 @@ export function mountCuration(root, { core, options, months: available, loadBran
     const best = list.filter((r) => suits.has(r.key));
     const rest = list.filter((r) => !suits.has(r.key));
     const area = el('div', 'cur-sail');
-    area.append(...(best.length ? [group('추천 지역', best)] : []),
-      ...(rest.length ? [group(theme?.regions ? '그 밖의 운항 지역' : '운항 지역', rest)] : []));
+    area.append(...(best.length ? [group('best', '추천 지역', best)] : []),
+      ...(rest.length ? [group('rest', theme?.regions ? '그 밖의 운항 지역' : '운항 지역', rest)] : []));
     show('여행하기 원하는 지역은 어디일까요?',
       ...(notice ? [el('p', 'cur-error', '선택하셨던 지역에는 맞는 상품이 없어 다시 골라 주세요.')] : []),
       el('p', 'cur-note', `${whenText()}에 출발하는 상품의 운항 지역입니다. 여러 지역을 고를 수 있습니다.`),
-      area, row(next, button('이전', () => askSeason(false)), button('다른 지역 직접 조회하기', () => onSearch({ without: ['regions'] }))));
+      area, nav(button('이전', () => askSeason(false)), next));
   }
 
   function askRegions(notice) {
@@ -272,14 +275,14 @@ export function mountCuration(root, { core, options, months: available, loadBran
     const next = button('다음', () => advance(), 'cur-btn cur-primary');
     next.disabled = !state.regions.length;
     const chips = list.map((r) => {
-      const b = button(`${r.ko} ${r.count}`, () => { toggle(state.regions, r.key, b); next.disabled = !state.regions.length; }, 'cur-chip');
+      const b = button(r.ko, () => { toggle(state.regions, r.key, b); next.disabled = !state.regions.length; }, 'cur-chip');
       b.setAttribute('aria-pressed', String(state.regions.includes(r.key)));
       return b;
     });
     show(`${whenText()}에는 이런 지역의 상품이 선택 가능합니다`,
       ...(notice ? [el('p', 'cur-error', '선택하셨던 지역이 이 달에는 없어 다시 골라 주세요.')] : []),
       el('p', 'cur-note', '관심 있는 지역을 골라 주세요. 여러 개를 고를 수 있습니다.'),
-      row(...chips), row(next, button('처음으로', start)));
+      row(...chips), nav(button('처음으로', start), next));
   }
 
   function askNights(notice) {
@@ -288,14 +291,14 @@ export function mountCuration(root, { core, options, months: available, loadBran
     const suits = (nights) => Boolean(theme?.span)
       && core.matching(pickable(), { months, regions, ranges, nights, span: theme.span, brands: themeBrands() }).length > 0;
     const chips = core.nightsOptions(pickable(), state, options.nights).map((n) => {
-      const b = button(`${n.ko} ${n.count}`, () => { state.nights = n.key; advance(); }, 'cur-chip');
+      const b = button(n.ko, () => { state.nights = n.key; advance(); }, 'cur-chip');
       if (suits(n.key)) b.append(badge());
       b.disabled = !n.count;
       return b;
     });
     show(byTheme() ? '크루즈 일정은 어느 정도를 선호하시나요?' : '크루즈 여행 기간은 얼마나 생각하세요?',
       ...(notice ? [el('p', 'cur-error', '선택하셨던 기간에는 상품이 없어 다시 골라 주세요.')] : []),
-      row(...chips), row(button('처음으로', start)));
+      row(...chips), nav(button('처음으로', start)));
   }
 
   function summary() {
@@ -373,8 +376,7 @@ export function mountCuration(root, { core, options, months: available, loadBran
         const b = button('', () => { toggle(state.brands, id, b); next.disabled = !state.brands.length; }, 'cur-brand');
         b.setAttribute('aria-pressed', String(state.brands.includes(id)));
         b.append(el('strong', '', options.brands.find((x) => x.id === id)?.label ?? id),
-          el('span', '', s.minPrice === null ? '요금 확인 필요' : `1인 ${formatPrice(s.minPrice, s.currency)}부터`),
-          el('span', '', `해당 상품 ${s.count}건`));
+          el('span', '', s.minPrice === null ? '요금 확인 필요' : `1인 ${formatPrice(s.minPrice, s.currency)}부터`));
         return b;
       });
       if (!chips.length) return null;

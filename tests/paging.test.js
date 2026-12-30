@@ -5,7 +5,7 @@ import { appendPaged } from '../public/paging.js';
 
 const doc = () => new JSDOM('<!doctype html><body><div id="c"></div></body>').window.document;
 
-test('appendPaged: 첫 묶음만 그리고, 남은 개수를 보여 주는 "더 보기" 버튼이 나머지를 이어서 그린다', () => {
+test('appendPaged: 첫 묶음만 그리고, "더 보기" 버튼이 나머지를 이어서 그린다', () => {
   const d = doc(); const c = d.getElementById('c');
   const items = Array.from({ length: 50 }, (_, i) => i);
   const frag = d.createDocumentFragment();
@@ -13,10 +13,10 @@ test('appendPaged: 첫 묶음만 그리고, 남은 개수를 보여 주는 "더 
   c.appendChild(frag);
   assert.equal(c.querySelectorAll('.item').length, 20);
   const btn = c.querySelector('.load-more');
-  assert.match(btn.textContent, /30/);
+  assert.equal(btn.textContent, '더 보기', '남은 개수는 적지 않는다');
   btn.click();
   assert.equal(c.querySelectorAll('.item').length, 40);
-  assert.match(c.querySelector('.load-more').textContent, /10/);
+  assert.equal(c.querySelector('.load-more').textContent, '더 보기');
   c.querySelector('.load-more').click();
   assert.equal(c.querySelectorAll('.item').length, 50);
   assert.equal(c.querySelector('.load-more'), null, '다 그리면 버튼이 사라진다');

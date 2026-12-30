@@ -99,14 +99,14 @@ test('아니오 → 테마 → 계절과 그 계절의 운항 지역 → 박수 
   await s.click('여름');
   assert.match(s.root.querySelector('.cur-title').textContent, /^여행하기 원하는 지역은 어디일까요\?$/);
   assert.equal(s.root.querySelector('.cur-season'), null, '계절을 누르면 다음 페이지로 넘어간다');
-  assert.deepEqual(labels(s, '.cur-chip'), ['알래스카 1', '북유럽 1', '북극 1']);
+  assert.deepEqual(labels(s, '.cur-chip'), ['알래스카', '북유럽', '북극']);
   const next = () => [...s.root.querySelectorAll('button')].find((b) => b.textContent === '다음');
   assert.equal(next().disabled, true);
   await s.click('알래스카');
   assert.equal(next().disabled, false);
   await s.click('다음');
   assert.match(s.root.querySelector('.cur-title').textContent, /^크루즈 일정은 어느 정도를 선호하시나요\?$/);
-  assert.deepEqual(labels(s, '.cur-chip'), ['1~7박 1추천', '8~10박 0', '14박 이상 0'], '추천 선사의 상품으로 센다. 검색 조건의 박수를 보여 주고 추천 기간을 표시한다');
+  assert.deepEqual(labels(s, '.cur-chip'), ['1~7박추천', '8~10박', '14박 이상'], '추천 선사의 상품으로 센다. 검색 조건의 박수를 보여 주고 추천 기간을 표시한다');
   await s.click('1~7박');
   assert.match(s.root.querySelector('.cur-title').textContent, /고객님께 맞는 크루즈 일정입니다/, '하나를 누르면 바로 결과가 나온다');
   assert.deepEqual(labels(s, '.cur-trail span').slice(0, 4), ['부모님 동반 3대 가족 여행', '여름', '알래스카', '1~7박']);
@@ -121,9 +121,9 @@ test('지역 페이지는 추천 지역을 먼저, 그 밖의 운항 지역을 �
   const s = await setup();
   await s.click('아니오'); await s.click('크루즈 허니문'); await s.click('여름');
   const groups = [...s.root.querySelectorAll('.cur-sail-group')].map((g) => [g.querySelector('h3').textContent, [...g.querySelectorAll('.cur-chip')].map((b) => b.textContent)]);
-  assert.deepEqual(groups, [['추천 지역', ['북유럽 1']], ['그 밖의 운항 지역', ['알래스카 1', '북극 1', '카리브해 1']]]);
+  assert.deepEqual(groups, [['추천 지역', ['북유럽']], ['그 밖의 운항 지역', ['알래스카', '북극', '카리브해']]]);
   await s.click('알래스카'); await s.click('북유럽'); await s.click('다음');
-  assert.deepEqual(labels(s, '.cur-chip'), ['1~7박 1추천', '8~10박 1추천', '14박 이상 0']);
+  assert.deepEqual(labels(s, '.cur-chip'), ['1~7박추천', '8~10박추천', '14박 이상']);
   await s.click('8~10박');
   assert.deepEqual(labels(s, 'article.card h3'), ['b']);
 });
@@ -155,21 +155,31 @@ test('디즈니는 허니문에는 나오고 은퇴·친구·3대 가족 여행�
   const s = await setup();
   const regionsOf = async (theme) => { await s.click(theme); await s.click('여름'); const out = labels(s, '.cur-chip'); await s.click('이전'); await s.click('테마 다시'); return out; };
   await s.click('아니오');
-  assert.ok((await regionsOf('크루즈 허니문')).includes('카리브해 1'));
+  assert.ok((await regionsOf('크루즈 허니문')).includes('카리브해'));
   for (const t of ['은퇴 기념 여행', '친구들의 즐거운 여행', '부모님 동반']) assert.ok(!(await regionsOf(t)).some((x) => x.startsWith('카리브해')), t);
 });
 
 test('달마다 지역 표시가 다른 상품도 조건 검색과 같은 지역으로 센다', async () => {
   const s = await setup();
   await s.click('아니오'); await s.click('크루즈 허니문'); await s.click('여름');
-  assert.ok(labels(s, '.cur-chip').includes('카리브해 1'));
+  assert.ok(labels(s, '.cur-chip').includes('카리브해'));
   assert.match(fs.readFileSync(new URL('../public/curation.js', import.meta.url), 'utf8'), /core\.mergeResults\(/, '합치는 방법을 따로 두지 않는다');
+});
+
+test('지역 질문: 추천 지역, 그 밖의 지역, 이동 버튼을 다른 모양으로 나눈다', async () => {
+  const s = await setup();
+  await s.click('아니오'); await s.click('크루즈 허니문'); await s.click('여름');
+  const groups = [...s.root.querySelectorAll('.cur-sail-group')];
+  assert.deepEqual(groups.map((g) => [g.dataset.kind, g.querySelector('h3').textContent]), [['best', '추천 지역'], ['rest', '그 밖의 운항 지역']]);
+  assert.deepEqual(labels(s, '.cur-nav > button'), ['이전', '다음']);
+  assert.equal(s.root.querySelectorAll('.cur-nav .cur-chip, .cur-sail .cur-btn').length, 0, '고르는 버튼과 이동 버튼을 섞지 않는다');
+  assert.doesNotMatch(s.text(), /다른 지역 직접 조회하기/, '아래의 "검색 조건 직접 설정하기"와 같은 일을 하므로 두지 않는다');
 });
 
 test('추천 기간이 없는 테마는 추천 표시 없이 기간을 묻고, 처음으로 돌아가면 테마가 지워진다', async () => {
   const s = await setup();
   await s.click('아니오'); await s.click('은퇴 기념 여행'); await s.click('여름');
-  assert.deepEqual(labels(s, '.cur-chip'), ['알래스카 1', '북유럽 1', '북극 1']);
+  assert.deepEqual(labels(s, '.cur-chip'), ['알래스카', '북유럽', '북극']);
   await s.click('북유럽'); await s.click('다음');
   assert.match(s.text(), /크루즈 일정은 어느 정도를 선호하시나요/);
   await s.click('처음으로'); await s.click('예');
@@ -198,10 +208,6 @@ test('결과 맨 위의 두 버튼과 아니오 화면에서 조건 검색 화�
   await s.click('다른 선사로');
   await s.click('다른 조건으로');
   assert.equal(s.searches(), 2);
-  const no = await setup();
-  await no.click('아니오'); await no.click('크루즈 허니문'); await no.click('여름');
-  await no.click('다른 지역 직접 조회하기');
-  assert.equal(no.searches(), 1);
 });
 
 test('글로 적는 칸 없이 모두 눌러서 답한다', async () => {

@@ -47,7 +47,7 @@ export function mountAiSearch({ form, input, answer, core, regionOptions, option
     const all = mix(list);
     box.append(...all.slice(0, FIRST).map(line));
     if (all.length > FIRST) {
-      const b = el('button', 'cur-btn ai-more', `추천 결과 더 보기 (${all.length - FIRST}건)`);
+      const b = el('button', 'cur-btn ai-more', '추천 결과 더 보기');
       b.type = 'button';
       b.addEventListener('click', () => { b.remove(); appendPaged(box, all.slice(FIRST), line, { doc }); });
       box.append(b);
@@ -57,21 +57,21 @@ export function mountAiSearch({ form, input, answer, core, regionOptions, option
 
   // "어디·언제·어느 선사"를 물었으면 일정이 많은 순서로 바로 답한다
   function direct(q, list) {
-    const count = (items) => items.map(([name, n]) => `${name} ${n}건`).join(', ');
+    const names = (items) => items.map(([name]) => name).join(', ');
     const theme = THEMES.find((t) => t.key === q.theme);
     const out = [];
     if (q.asks.includes('which')) {
       const n = TIERS.flatMap((t) => t.brands).map((id) => [brandLabel(id), list.filter((r) => r.brand === id).length]).filter(([, c]) => c);
-      out.push(['추천 선사', count(n)]);
+      out.push(['추천 선사', names(n)]);
     }
     if (q.asks.includes('where')) {
       const open = regionOptions(list, {}, options.regions);
       const best = open.filter((r) => theme?.regions?.includes(r.key));
-      out.push(['추천 지역', count((best.length ? best : open).slice(0, 5).map((r) => [r.ko, r.count]))]);
+      out.push(['추천 지역', names((best.length ? best : open).slice(0, 5).map((r) => [r.ko, r.count]))]);
     }
     if (q.asks.includes('when')) {
       const n = SEASONS.map((x) => [x.name, core.filterSailings(list, { ...blank, ranges: [x.range] }, ctx).length]).filter(([, c]) => c);
-      out.push(['추천 시기', count(n.sort((a, b) => b[1] - a[1]))]);
+      out.push(['추천 시기', names(n.sort((a, b) => b[1] - a[1]))]);
     }
     return out.filter(([, v]) => v).map(([k, v]) => { const p = el('p', 'ai-direct'); p.append(el('strong', '', k), ` ${v}`); return p; });
   }
