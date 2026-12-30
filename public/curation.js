@@ -227,7 +227,8 @@ export function mountCuration(root, { core, options, months: available, loadBran
     const scope = { ...themeScope(), ranges: state.ranges };
     const ours = new Map(core.regionOptions(results, { ...scope, brands: themeBrands() }, options.regions).map((r) => [r.key, r.count]));
     // 건수는 추천 선사 기준. 추천 선사가 가지 않는 지역은 전체 건수를 적는다.
-    const list = core.regionOptions(results, scope, options.regions).map((r) => ({ ...r, count: ours.get(r.key) ?? r.count }));
+    const list = core.regionOptions(results, scope, options.regions).map((r) => ({ ...r, count: ours.get(r.key) ?? r.count }))
+      .sort((x, y) => y.count - x.count);
     const suits = new Set(core.regionOptions(results, { ...scope, brands: themeBrands(), span: theme.span }, options.regions)
       .map((r) => r.key).filter((k) => theme.regions?.includes(k)));
     const picked = [...state.regions];
