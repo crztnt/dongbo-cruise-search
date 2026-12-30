@@ -15,6 +15,8 @@ import { mountScenery } from './curation-scenery.js';
 import { mountMotion } from './curation-motion.js';
 import { mountHover } from './curation-hover.js';
 import * as curationCore from './src/curation.js';
+import * as aiCore from './src/ai-search.js';
+import { mountAiSearch } from './ai-panel.js';
 
 const $ = (sel) => document.querySelector(sel);
 let options = null;
@@ -247,10 +249,24 @@ async function init() {
   mountScenery($('.cur-scene'), $('#curation'));
   mountMotion($('#curation'), $('#curation-body'));
   mountHover($('#curation'));
-  mountCuration($('#curation-body'), {
+  let ai = null;
+  const curation = mountCuration($('#curation-body'), {
+    onStep: () => ai?.stepped(),
+    onHome: () => { showHome(true); scrollToTop(); },
     core: curationCore, options, months: manifest.months, loadItinerary, loadBrand: getJson, onSearch: openSearch,
   });
   showCuration(true);
+  ai = mountAiSearch({
+    form: $('#ai-form'), input: $('#ai-input'), answer: $('#ai-answer'), core: aiCore, regionOptions: curationCore.regionOptions,
+    options, months: manifest.months, curation, loadItinerary, loadIndex: () => getJson('search-index'),
+    onOpen: () => { runId += 1; resetAll(); showCuration(true); showHome(false); },
+  });
+  // 예약 화면에서 적은 질문을 이어받는다
+  const asked = location.hash.match(/^#ask=(.+)/);
+  if (asked) {
+    history.replaceState(null, '', location.pathname + location.search);
+    try { ai.ask(decodeURIComponent(asked[1])); } catch { /* 잘못된 주소는 무시한다 */ }
+  }
   $('#direct-search').addEventListener('click', openSearch);
   const form = $('#search-form');
   const run = () => startSearch(new FormData(form)).catch(() => showMessage('검색 중 문제가 생겼습니다. 새로고침 후 다시 시도해 주세요.'));
@@ -260,8 +276,16 @@ async function init() {
   $('#reset')?.addEventListener('click', resetAll);
 }
 
+/** 첫 화면에는 AI 질문 창만 둔다. 질문을 보내거나 조건 검색으로 가면 같은 창이 맨 위로 올라간다. */
+function showHome(on) {
+  $('#curation').classList.toggle('home', on);
+  $(on ? '#ai-home' : '#ai-top').append($('#ai-form'));
+  if (on) $('#ai-input').value = '';
+}
+
 /** 질문 화면을 닫고 조건 검색 화면을 연다. */
 function openSearch() {
+  showHome(false);
   showCuration(false);
   showMessage('조건을 고르고 검색을 눌러 주세요.');
   scrollToTop();

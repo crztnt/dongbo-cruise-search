@@ -61,7 +61,7 @@ test('예약 신청 페이지: 필수 입력 항목 6가지와 동의·접수 �
   assert.equal(tpl.querySelectorAll('input[type=radio]').length, 2);
   assert.ok(d.querySelector('#add-passenger'));
   assert.ok(d.querySelector('#consent'));
-  assert.match(d.querySelector('button[type=submit]').textContent, /신청 접수/);
+  assert.match(d.querySelector('#reserve-form button[type=submit]').textContent, /신청 접수/);
   assert.ok(d.querySelector('input[name=website]'), '봇 걸러내는 숨은 칸');
   assert.ok(d.querySelector('#sailing-summary'));
   assert.match(page, /여권번호|결제/, '여권번호·결제 정보는 받지 않는다는 안내');

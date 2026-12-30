@@ -60,6 +60,11 @@ export function matching(results, { months = [], regions = [], nights = null, br
   return out;
 }
 
+/** 박수 범위가 보기 하나에 모두 들어가는가 */
+export function bucketHolds(key, { min, max }) {
+  return nightsInBucket(min, key) && nightsInBucket(Math.min(max, 999), key);
+}
+
 export function regionOptions(results, sel, defs) {
   const found = matching(results, { ...sel, regions: [] });
   return defs

@@ -7,6 +7,7 @@
   <title>크루즈 예약 신청</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="reserve.css">
+  <link rel="stylesheet" href="ai-search.css">
 </head>
 <body class="reserve-page">
   <header class="top">
@@ -16,6 +17,11 @@
   </header>
 
   <main class="reserve-main">
+    <form id="ai-form" class="ai-form" role="search" autocomplete="off">
+      <label for="ai-input">AI 검색</label>
+      <input id="ai-input" type="text" maxlength="200" enterkeyhint="search" placeholder="예) 여름에 좋은 지역은?">
+      <button type="submit">검색</button>
+    </form>
     <a class="reserve-back" id="back" href="index.html">← 검색 결과로 돌아가기</a>
 
     <section id="done" class="reserve-done" hidden aria-live="polite" tabindex="-1">

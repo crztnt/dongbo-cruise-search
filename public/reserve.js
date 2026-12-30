@@ -13,6 +13,13 @@ const home = `index.html${embed ? '?embed=1' : ''}`;
 for (const a of [$('#back'), $('#done-back')]) a.href = home;
 $('#back').addEventListener('click', (e) => { if (history.length > 1 && document.referrer) { e.preventDefault(); history.back(); } });
 
+// AI 검색: 질문은 검색 화면에서 답한다. 주소의 # 뒤에 넣어 서버로 보내지 않는다.
+$('#ai-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const text = $('#ai-input').value.trim();
+  if (text) location.href = `${home}#ask=${encodeURIComponent(text)}`;
+});
+
 // ---- 선택한 일정 요약
 const rows = [
   ['상품', sailing.name], ['출발일', sailing.date ? formatDateWithDay(sailing.date) : ''], ['박수', sailing.nights ? `${sailing.nights}박` : ''], ['선박', sailing.ship],

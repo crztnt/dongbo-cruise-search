@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="reserve.css">
   <link rel="stylesheet" href="curation.css">
   <link rel="stylesheet" href="cabin-fares.css">
+  <link rel="stylesheet" href="ai-search.css">
 </head>
 <body>
   <header class="top">
@@ -17,6 +18,7 @@
   </header>
 
   <main>
+   <div id="ai-top"></div>
    <div class="layout curating">
     <aside class="sidebar">
     <form id="search-form" class="panel" autocomplete="off">
@@ -77,7 +79,14 @@
         <button type="button" id="reset" class="reset">↺ 조건 초기화</button>
       </div>
       <p id="message" class="message" role="status" hidden></p>
-      <div id="curation"><canvas class="cur-scene" aria-hidden="true"></canvas><header class="cur-masthead"><h1 lang="en">DONGBO CRUISE TMI CURATION SERVICE</h1><p>동보 크루즈 TMI 큐레이션 서비스</p></header><div id="curation-body"></div><button type="button" id="direct-search">검색 조건 직접 설정하기</button></div>
+      <div id="curation" class="home"><canvas class="cur-scene" aria-hidden="true"></canvas><header class="cur-masthead"><h1 lang="en">DONGBO CRUISE TMI CURATION SERVICE</h1><p>동보 크루즈 TMI 큐레이션 서비스</p></header><div id="ai-home">
+        <h2 class="cur-title">어떤 크루즈 여행을 찾으세요?</h2>
+        <form id="ai-form" class="ai-form" role="search" autocomplete="off">
+          <label for="ai-input">AI 검색</label>
+          <input id="ai-input" type="text" maxlength="200" enterkeyhint="search" placeholder="예) 여름에 좋은 지역은?">
+          <button type="submit">검색</button>
+        </form>
+      </div><div id="ai-answer" class="ai-answer" aria-live="polite" hidden></div><div id="curation-body"></div><button type="button" id="direct-search">검색 조건 직접 설정하기</button></div>
       <div id="results"></div>
     </section>
    </div>
