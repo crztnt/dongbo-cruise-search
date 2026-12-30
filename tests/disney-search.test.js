@@ -6,6 +6,7 @@ import { buildDisneyData, isCompleteRoute, parseDisneyItinerary } from '../src/a
 import { applyFares, faresFromData, parseFares } from '../src/disney-fares.js';
 import { withDisney } from '../src/options.js';
 import { routeMapSvg } from '../src/route-map.js';
+import { mergeResults } from '../src/snapshot.js';
 import { renderCard } from '../public/render.js';
 
 const read = (p) => JSON.parse(fs.readFileSync(new URL(`../public/data/${p}`, import.meta.url), 'utf8'));
@@ -160,4 +161,18 @@ test('저장된 디즈니 자료: 모든 항차에 완전한 일정과 지도 �
     assert.ok(fs.existsSync(new URL(`../public/${it.mapUrl}`, import.meta.url)), it.mapUrl);
   }
   assert.ok(read('options.json').brands.some((b) => b.id === 'disney'));
+});
+
+test('요금이 없는 디즈니 카드: 공식 사이트 요금이라고 적지 않는다', () => {
+  const doc = new JSDOM('<!doctype html><body></body>').window.document;
+  const card = renderCard({ brand: 'disney', id: 'x', name: 'n', ship: 's', nights: 3, embark: 'a', disembark: 'a', currency: 'USD', departures: [{ date: '2026-12-31', price: null }] }, doc);
+  assert.doesNotMatch(card.textContent, /공식 사이트 기준/);
+  assert.match(card.textContent, /요금 자료가 없/);
+});
+
+test('달을 합칠 때 첫 달에 요금이 없어도 요금 기준일을 잃지 않는다', () => {
+  const a = { brand: 'disney', id: 'x', departures: [{ date: '2026-12-31', price: null }] };
+  const b = { brand: 'disney', id: 'x', fareAsOf: '2026-12-28', departures: [{ date: '2027-01-07', price: 500, cabins: { inside: 500 } }] };
+  for (const list of [[a, b], [b, a]]) assert.equal(mergeResults(list)[0].fareAsOf, '2026-12-28');
+  assert.equal('fareAsOf' in mergeResults([a])[0], false);
 });

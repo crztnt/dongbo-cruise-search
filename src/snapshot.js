@@ -9,6 +9,7 @@ export function mergeResults(list) {
     if (!prev) { map.set(key, { ...r, departures: [...r.departures] }); continue; }
     const seen = new Set(prev.departures.map((d) => `${d.date}|${d.shipKey ?? ''}`));
     for (const d of r.departures) if (!seen.has(`${d.date}|${d.shipKey ?? ''}`)) prev.departures.push(d);
+    if (r.fareAsOf) prev.fareAsOf ??= r.fareAsOf;
     prev.regions = [...new Set([...(prev.regions ?? []), ...(r.regions ?? [])])];
   }
   for (const r of map.values()) r.departures.sort((a, b) => a.date.localeCompare(b.date));

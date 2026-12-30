@@ -157,6 +157,7 @@ function cabinFares(cabins, currency, doc) {
 /** 요금 안내 문구. 객실별 요금은 출처(CC BY 4.0)와 기준일을 함께 적는다. */
 function fareNote(r, doc) {
   if (!r.fareAsOf) {
+    if (r.brand === 'disney') return el(doc, 'p', 'card-note', '이 일정은 요금 자료가 없습니다. 요금과 예약 가능 여부는 문의해 주세요.');
     const lowest = r.brand === 'ponant' || r.brand === 'pg' ? ' 예약 가능한 객실 중 최저 요금입니다.' : '';
     return el(doc, 'p', 'card-note', `요금은 공식 사이트 기준 2인 1실 기준 1인 요금(${r.currency})이며 변동될 수 있습니다.${lowest}`);
   }

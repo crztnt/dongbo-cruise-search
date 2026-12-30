@@ -65,6 +65,7 @@ export function mountCuration(root, { core, options, months: available, loadBran
       const prev = map.get(r.id);
       if (!prev) { map.set(r.id, { ...r, departures: [...r.departures] }); continue; }
       for (const d of r.departures) if (!prev.departures.some((x) => x.date === d.date)) prev.departures.push(d);
+      if (r.fareAsOf) prev.fareAsOf ??= r.fareAsOf;
     }
     for (const r of map.values()) r.departures.sort((a, b) => a.date.localeCompare(b.date));
     return [...map.values()];
