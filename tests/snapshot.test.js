@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mergeResults, filterResults, tagRegions, embarkCity } from '../src/snapshot.js';
+import { mergeResults, filterResults, tagRegions, embarkCity, itineraryFits } from '../src/snapshot.js';
 
 const r = (id, o = {}) => ({ brand: 'hal', id, name: id, ship: '로테르담', shipKey: 'Rotterdam', embark: 'a', disembark: 'b', nights: 10, currency: 'USD', priceNote: null, url: 'https://x.test/' + id, fetchedAt: '2026-12-14T00:00:00Z', regions: [], departures: [{ date: '2027-03-05', price: 1 }], ...o });
 const q = (o = {}) => ({ months: [], region: null, nights: null, ship: null, ...o });
@@ -147,4 +147,25 @@ test('선박: 박수 조건도 적용한다(1~7박 / 8~10박 ...)', () => {
   assert.deepEqual(ships({ nights: '' }), ['A', 'B', 'C']);
   assert.deepEqual([...shipsForSelection([d], { nights: 'N1_7' })], ['A']);
   assert.equal(shipsForSelection([d], { nights: '' }), null);
+});
+
+test('달마다 다른 배가 운항하는 상품을 합쳐도 출발일마다 그 배를 잃지 않는다', () => {
+  const r = (ship, date, own) => ({ brand: 'ponant', id: 'x', ship, shipKey: 'K-' + ship, nights: 7, embark: 'a', regions: [], departures: [{ date, price: 1, ...(own ? { ship: own, shipKey: 'K-' + own } : {}) }] });
+  const [m] = mergeResults([r('A', '2027-01-06'), r('B', '2027-03-15'), r('B', '2027-04-15', 'A')]);
+  assert.deepEqual(m.departures.map((d) => d.ship ?? m.ship), ['A', 'B', 'A']);
+  const q = { months: [], region: null, nights: null };
+  assert.deepEqual(filterResults([m], { ...q, ship: 'K-B' })[0].departures.map((d) => d.date), ['2027-03-15']);
+  assert.deepEqual(filterResults([m], { ...q, ship: 'K-A' })[0].departures.map((d) => d.date), ['2027-01-06', '2027-04-15']);
+});
+
+test('선사가 다른 상품에 같은 코드를 쓰면 합치지 않고, 다른 항로의 운항일정을 붙이지 않는다', () => {
+  const r = (nights, embark, date) => ({ brand: 'ponant', id: 'BUELPA', ship: 'A', shipKey: 'A', nights, embark, regions: [], departures: [{ date, price: 1 }] });
+  const list = [r(17, '부에노스아이레스', '2027-03-28'), r(3, '부산', '2027-05-17'), r(17, '부에노스아이레스(아르헨티나)', '2028-03-28')];
+  assert.deepEqual(mergeResults(list).map((x) => [x.nights, x.departures.length]), [[17, 2], [3, 1]]);
+  const it = (from, to, offset) => ({ stops: [{ offset: 0, portKo: from }, { offset, portKo: to }] });
+  assert.equal(itineraryFits(it('부에노스아이레스', '라스팔마스', 17), list[0]), true);
+  assert.equal(itineraryFits(it('부에노스아이레스', '라스팔마스', 17), list[1]), false, '길이가 다르다');
+  assert.equal(itineraryFits(it('니스', '팔레르모', 7), r(7, '팔레르모', '2027-01-01')), false, '방향이 반대다');
+  assert.equal(itineraryFits(it('푸앵타피트르', '푸앵타피트르', 7), r(7, '푸앙타피트르', '2027-01-01')), true, '이름 표기만 다른 것은 그대로 쓴다');
+  assert.equal(itineraryFits({ stops: [] }, list[0]), true);
 });

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { JSDOM } from 'jsdom';
 import * as core from '../src/curation.js';
 import { mountCuration } from '../public/curation.js';
@@ -156,6 +157,13 @@ test('디즈니는 허니문에는 나오고 은퇴·친구·3대 가족 여행�
   await s.click('아니오');
   assert.ok((await regionsOf('크루즈 허니문')).includes('카리브해 1'));
   for (const t of ['은퇴 기념 여행', '친구들의 즐거운 여행', '부모님 동반']) assert.ok(!(await regionsOf(t)).some((x) => x.startsWith('카리브해')), t);
+});
+
+test('달마다 지역 표시가 다른 상품도 조건 검색과 같은 지역으로 센다', async () => {
+  const s = await setup();
+  await s.click('아니오'); await s.click('크루즈 허니문'); await s.click('여름');
+  assert.ok(labels(s, '.cur-chip').includes('카리브해 1'));
+  assert.match(fs.readFileSync(new URL('../public/curation.js', import.meta.url), 'utf8'), /core\.mergeResults\(/, '합치는 방법을 따로 두지 않는다');
 });
 
 test('추천 기간이 없는 테마는 추천 표시 없이 기간을 묻고, 처음으로 돌아가면 테마가 지워진다', async () => {

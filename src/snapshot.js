@@ -4,16 +4,31 @@ import { nightsInBucket } from './conditions.js';
 export function mergeResults(list) {
   const map = new Map();
   for (const r of list) {
-    const key = `${r.brand}:${r.id}`;
+    // 포낭은 다른 항로나 반대 방향의 상품에 같은 코드를 쓰기도 한다
+    const key = [r.brand, r.id, r.nights, embarkCity(r.embark)].join(':');
     const prev = map.get(key);
     if (!prev) { map.set(key, { ...r, departures: [...r.departures] }); continue; }
-    const seen = new Set(prev.departures.map((d) => `${d.date}|${d.shipKey ?? ''}`));
-    for (const d of r.departures) if (!seen.has(`${d.date}|${d.shipKey ?? ''}`)) prev.departures.push(d);
+    // 같은 상품을 달마다 다른 배가 운항하기도 한다. 카드에 적힌 배와 다르면 출발일에 배를 적어 둔다.
+    const other = r.shipKey !== prev.shipKey;
+    const seen = new Set(prev.departures.map((d) => `${d.date}|${d.shipKey ?? prev.shipKey}`));
+    for (const d of r.departures) {
+      if (!seen.has(`${d.date}|${d.shipKey ?? r.shipKey}`)) prev.departures.push(other && !d.shipKey ? { ...d, ship: r.ship, shipKey: r.shipKey } : d);
+    }
     if (r.fareAsOf) prev.fareAsOf ??= r.fareAsOf;
     prev.regions = [...new Set([...(prev.regions ?? []), ...(r.regions ?? [])])];
   }
   for (const r of map.values()) r.departures.sort((a, b) => a.date.localeCompare(b.date));
   return [...map.values()];
+}
+
+/** 상품 코드로 찾은 운항일정이 이 상품의 것인가. 같은 코드를 쓰는 다른 항로(길이가 다름)와 반대 방향의 일정을 걸러 낸다. */
+export function itineraryFits(it, r) {
+  const stops = it?.stops ?? [];
+  if (!stops.length) return true;
+  const from = embarkCity(r.embark);
+  const city = (s) => embarkCity(s.portKo ?? s.port);
+  if (city(stops[0]) === from) return true;
+  return city(stops.at(-1)) !== from && Math.abs(stops.at(-1).offset - r.nights) <= 3;
 }
 
 /**

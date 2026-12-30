@@ -65,23 +65,10 @@ export function mountCuration(root, { core, options, months: available, loadBran
   async function loadAll() {
     if (all) return all;
     const files = await Promise.all(options.brands.map((b) => loadBrand(b.id)));
-    all = files.flatMap((f) => mergeById(Object.values(f.months).flatMap((m) => m.results)));
+    all = files.flatMap((f) => core.mergeResults(Object.values(f.months).flatMap((m) => m.results)));
     results ??= all;
     return all;
   }
-  // 월별 파일에 나뉜 같은 상품을 하나로 합친다
-  function mergeById(list) {
-    const map = new Map();
-    for (const r of list) {
-      const prev = map.get(r.id);
-      if (!prev) { map.set(r.id, { ...r, departures: [...r.departures] }); continue; }
-      prev.fareAsOf ??= r.fareAsOf; // 요금이 없는 달이 먼저 와도 요금 기준일을 잃지 않게 한다
-      for (const d of r.departures) if (!prev.departures.some((x) => x.date === d.date)) prev.departures.push(d);
-    }
-    for (const r of map.values()) r.departures.sort((a, b) => a.date.localeCompare(b.date));
-    return [...map.values()];
-  }
-
   const regionNames = () => options.regions.filter((r) => state.regions.includes(r.key)).map((r) => r.ko);
   // 추천 기간을 쓰는 동안에는 그 기간을, 예외 지역(아시아)을 함께 골랐으면 둘 다 적는다
   const nightsName = () => options.nights.find((n) => n.key === state.nights)?.ko;
@@ -100,7 +87,7 @@ export function mountCuration(root, { core, options, months: available, loadBran
   const directSearch = () => button('검색 조건 직접 설정하기', onSearch, 'cur-btn cur-direct');
   const badge = () => el('span', 'cur-badge', '추천');
 
-  const blank = () => ({ theme: null, seasons: [], ranges: [], months: [], regions: [], nights: null, brands: [], pool: [], editing: false, when: null, bySeason: false, fixedBrands: null });
+  const blank = () => ({ theme: null, seasons: [], ranges: [], months: [], regions: [], nights: null, brands: [], pool: [], editing: false, when: null, bySeason: false, fixedBrands: null, asked: null });
   const reset = () => { state = blank(); narrow = null; results = all; };
 
   function restart() { reset(); askFirst(); }
@@ -276,7 +263,7 @@ export function mountCuration(root, { core, options, months: available, loadBran
     show('여행하기 원하는 지역은 어디일까요?',
       ...(notice ? [el('p', 'cur-error', '선택하셨던 지역에는 맞는 상품이 없어 다시 골라 주세요.')] : []),
       el('p', 'cur-note', `${whenText()}에 출발하는 상품의 운항 지역입니다. 여러 지역을 고를 수 있습니다.`),
-      area, row(next, button('이전', () => askSeason(false)), button('다른 지역 직접 조회하기', onSearch)));
+      area, row(next, button('이전', () => askSeason(false)), button('다른 지역 직접 조회하기', () => onSearch({ without: ['regions'] }))));
   }
 
   function askRegions(notice) {
@@ -402,7 +389,7 @@ export function mountCuration(root, { core, options, months: available, loadBran
 
   function showResults() {
     show('고객님께 맞는 크루즈 일정입니다',
-      row(button('다른 선사로 찾아볼까요?', onSearch), button('다른 조건으로 찾아볼까요?', onSearch)), ...brandSections());
+      row(button('다른 선사로 찾아볼까요?', () => onSearch({ without: ['brands'] })), button('다른 조건으로 찾아볼까요?', onSearch)), ...brandSections());
   }
 
   function brandSections() {
@@ -429,6 +416,7 @@ export function mountCuration(root, { core, options, months: available, loadBran
    */
   function resume(q, filter) {
     state = blank();
+    state.asked = q;
     narrow = filter;
     results = narrow(all);
     state.theme = THEMES.find((t) => t.key === q.theme) ?? null;
@@ -455,6 +443,28 @@ export function mountCuration(root, { core, options, months: available, loadBran
     return root.querySelector('.brand') ? 'results' : 'question';
   }
 
+  /** 지금까지 말하거나 고른 조건을 조건 검색 화면의 항목으로 바꾼다. left: 그 화면에 없어 넘기지 못한 조건의 이름 */
+  function conditions(without = []) {
+    const { theme, asked, seasons } = state;
+    const ranges = seasons.length ? SEASONS.filter((x) => seasons.includes(x.key)).map((x) => x.range) : state.ranges;
+    const known = state.months.length ? state.months : calendarMonths();
+    const touches = (m) => ranges.some((r) => Array.from({ length: 31 }, (_, i) => `${m}-${String(i + 1).padStart(2, '0')}`).some((d) => core.inRange(d, r)));
+    const months = ranges.length ? known.filter(touches) : state.months;
+    const brands = state.brands.length ? state.brands
+      : themeBrands().filter((id) => (state.fixedBrands || !theme?.without?.includes(id)) && options.brands.some((b) => b.id === id));
+    const labels = asked?.labels ?? {};
+    return {
+      months: months.length === calendarMonths().length ? [] : [...months],
+      regions: [...state.regions],
+      nights: state.nights,
+      brands: theme?.brand && !state.fixedBrands ? [theme.brand] : [...brands],
+      ships: asked?.ships ?? [],
+      embarks: asked?.embark.length ? [...new Set(results.map((r) => r.embark))] : [],
+      left: [labels.price, labels.discount, labels.places].filter(Boolean),
+      ...Object.fromEntries(without.map((k) => [k, []])),
+    };
+  }
+
   restart();
-  return { restart, load: loadAll, resume };
+  return { restart, load: loadAll, resume, conditions };
 }

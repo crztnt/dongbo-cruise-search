@@ -13,11 +13,15 @@
 }
 
 /* 첫 화면: AI 채팅처럼 질문 창만 가운데 둔다 */
-#ai-home { max-width:780px; margin:clamp(48px,14vh,130px) auto 0; text-align:center; }
+#ai-home { max-width:780px; margin:0 auto; text-align:center; }
+/* 질문 위의 간격과 검색창 아래의 간격을 같게 둔다 */
+#curation.home .cur-masthead { margin-bottom:var(--home-gap); }
+#curation.home { --home-gap:clamp(110px,25vh,240px); }
+#curation.home #ai-home .ai-form { margin-bottom:var(--home-gap); }
 #ai-home .ai-form { max-width:none; border-color:var(--beam); box-shadow:0 0 44px rgba(111,227,210,.3); }
 #ai-home .ai-form input, #ai-home .ai-form button { min-height:54px; }
 #curation.home #curation-body, #curation:not(.home) #ai-home { display:none; }
-body.embed #ai-home { margin-top:90px; }
+body.embed #curation.home { --home-gap:190px; } /* 임베드에서는 화면 높이 단위를 쓰지 않는다 */
 
 /* 추천 결과: 질문 화면(밤바다) 안에서 질문보다 먼저 보인다 */
 .ai-answer { max-width:780px; margin:0 auto 44px; text-align:center; }

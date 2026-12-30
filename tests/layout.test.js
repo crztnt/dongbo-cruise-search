@@ -159,7 +159,9 @@ test('조회 컬럼: 여백·칩·월 격자를 줄여 세로로 덜 길다', ()
 test('검색 버튼을 눌러 검색하면 결과가 보이도록 페이지 맨 위로 이동한다(조건 변경 자동 재검색은 제외)', () => {
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(app, /function scrollToTop\(\)[\s\S]*?window\.scrollTo\(\{ top: 0 \}\)[\s\S]*?scrollIntoView/, '임베드(iframe)에서도 위쪽으로 보낸다');
-  assert.match(app, /addEventListener\('submit', \(e\) => \{ e\.preventDefault\(\); run\(\); scrollToTop\(\); \}\)/);
+  assert.match(app, /addEventListener\('submit', \(e\) => \{ e\.preventDefault\(\); run\(\)\.then\(scrollToResults\); \}\)/, '결과가 메뉴 아래에 있는 좁은 화면에서도 결과가 보이게 한다');
+  assert.ok(doc.querySelector('#result-bar .cur-anchor'), '아임웹 상단 메뉴에 가리지 않는 자리');
+  assert.ok(doc.querySelector('#result-bar #result-count'));
   assert.doesNotMatch(app, /addEventListener\('change', \(\) => \{[^}]*scrollToTop/);
 });
 

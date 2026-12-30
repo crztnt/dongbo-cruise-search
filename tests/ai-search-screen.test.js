@@ -35,7 +35,7 @@ async function setup() {
   const ask = async (t) => { $('#i').value = t; $('#f').dispatchEvent(new dom.window.Event('submit', { cancelable: true, bubbles: true })); await tick(); };
   const click = async (t) => { const b = [...doc.querySelectorAll('button')].find((x) => x.textContent.startsWith(t)); assert.ok(b, `버튼 없음: ${t}`); b.click(); await tick(); };
   const labels = (s) => [...doc.querySelectorAll(s)].map((x) => x.textContent);
-  return { homes: () => homes, $, ask, click, labels, title: () => $('#c .cur-title').textContent, answer: () => $('#a').textContent };
+  return { curation, homes: () => homes, $, ask, click, labels, title: () => $('#c .cur-title').textContent, answer: () => $('#a').textContent };
 }
 
 test('"6월에 크루즈 여행을 가려고해": 6월 추천 결과를 보여 주고 지역 질문으로 바로 간다', async () => {
@@ -134,6 +134,29 @@ test('첫 화면에는 질문 창만 있고, 질문을 보내면 창이 위로 �
   assert.ok(doc.querySelector('main > #ai-top'));
   const css = fs.readFileSync(new URL('../public/ai-search.css', import.meta.url), 'utf8');
   assert.match(css, /#curation\.home #curation-body[^{]*\{ display:none; \}/);
+});
+
+test('조건 검색으로 넘어갈 때 질문에서 말한 조건과 지금까지 고른 답을 그대로 넘긴다', async () => {
+  const s = await setup();
+  const none = { months: [], regions: [], nights: null, brands: [], ships: [], embarks: [], left: [] };
+  assert.deepEqual(s.curation.conditions(), none);
+  await s.ask('6월에 알래스카 홀랜드 7박');
+  assert.deepEqual(s.curation.conditions(), { ...none, months: ['2027-06'], regions: ['alaska'], nights: 'N1_7', brands: ['hal'] });
+  await s.ask('여름에 가면 좋은 지역은 어디야?');
+  assert.deepEqual(s.curation.conditions().months, ['2027-07', '2027-08'], '계절은 그 계절의 달로 바꾼다');
+  await s.click('북극');
+  assert.deepEqual(s.curation.conditions().regions, [], '다음을 누르기 전에는 고른 것이 아니다');
+  await s.click('다음');
+  assert.deepEqual(s.curation.conditions().regions, ['arctic']);
+  await s.ask('은퇴 여행');
+  assert.deepEqual(s.curation.conditions().brands, ['hal'], '테마의 추천 선사(은퇴 여행은 디즈니 제외)');
+  assert.deepEqual(s.curation.conditions(['brands']).brands, [], '다른 선사를 찾을 때는 지금 선사를 넘기지 않는다');
+  await s.ask('시애틀 출발 주노 1000달러 이하');
+  const c = s.curation.conditions();
+  assert.deepEqual(c.left, ['1인 $1,000 이하', '주노 방문'], '조건 검색에 없는 항목은 이름을 알려 준다');
+  await s.ask('6월');
+  await s.click('처음으로');
+  assert.deepEqual(s.curation.conditions(), none);
 });
 
 test('화면을 옮길 때 검색창을 가운데로 맞춘다(맨 위에 맞추면 아임웹 상단 메뉴가 가린다)', () => {

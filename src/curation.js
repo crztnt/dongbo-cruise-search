@@ -1,6 +1,8 @@
 // 큐레이션 질문의 조건 계산. 화면(public/curation.js)과 분리해 두고, 브라우저에서도 그대로 쓴다.
 import { nightsInBucket } from './conditions.js';
 
+export { mergeResults } from './snapshot.js';
+
 const pad = (n) => String(n).padStart(2, '0');
 
 /** "2027년 7월, 8월" 같은 입력을 'YYYY-MM' 목록으로 읽는다. 연도가 없으면 앞에 적은 연도, 그것도 없으면 가장 가까운 달. */
@@ -41,7 +43,7 @@ function inSpan(r, regions, span) {
 }
 
 /** 출발일이 'MM-DD' 구간 [시작, 끝] 에 드는가. 시작이 끝보다 늦으면 해를 넘기는 구간(겨울)이다. */
-function inRange(date, [from, to]) {
+export function inRange(date, [from, to]) {
   const day = date.slice(5, 10);
   return from <= to ? day >= from && day <= to : day >= from || day <= to;
 }

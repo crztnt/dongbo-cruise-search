@@ -1,11 +1,11 @@
 import { appendPaged } from './paging.js';
 import { orderSections } from './section-order.js';
 import { renderCard, renderStatus, formatStamp } from './render.js';
-import { mergeResults, filterResults } from './src/snapshot.js';
+import { mergeResults, filterResults, itineraryFits } from './src/snapshot.js';
 import { linkFor } from './src/adapters/linkout.js';
 import { monthWindow, groupByYear, monthSummary } from './months.js';
 import { groupEmbarks } from './src/embark-regions.js';
-import { embarkCitiesInRegion, shipsForSelection } from './src/snapshot.js';
+import { embarkCity, embarkCitiesInRegion, shipsForSelection } from './src/snapshot.js';
 import { groupBrandsByTier } from './brand-tiers.js';
 import { selectionSummary } from './summary.js';
 import { enhanceSelect } from './dropdown.js';
@@ -24,6 +24,7 @@ const cache = new Map();
 let manifest = null;
 let searched = false;
 let runId = 0;
+let curation = null;
 
 // 질문 화면은 검색 전의 빈 결과 자리에만 보인다.
 function showCuration(on) {
@@ -44,7 +45,8 @@ async function loadItinerary(r) {
     itineraryFiles.set(key, getJson(key).catch((e) => { itineraryFiles.delete(key); cache.delete(key); throw e; }));
   }
   const file = await itineraryFiles.get(key);
-  return file.items?.[r.id] ?? null;
+  const it = file.items?.[r.id];
+  return it && itineraryFits(it, r) ? it : null;
 }
 
 function chip(name, value, labelText, checked) {
@@ -250,7 +252,7 @@ async function init() {
   mountMotion($('#curation'), $('#curation-body'));
   mountHover($('#curation'));
   let ai = null;
-  const curation = mountCuration($('#curation-body'), {
+  curation = mountCuration($('#curation-body'), {
     onStep: () => ai?.stepped(),
     onHome: () => { showHome(true); scrollToTop(); },
     core: curationCore, options, months: manifest.months, loadItinerary, loadBrand: getJson, onSearch: openSearch,
@@ -270,7 +272,7 @@ async function init() {
   $('#direct-search').addEventListener('click', openSearch);
   const form = $('#search-form');
   const run = () => startSearch(new FormData(form)).catch(() => showMessage('검색 중 문제가 생겼습니다. 새로고침 후 다시 시도해 주세요.'));
-  form.addEventListener('submit', (e) => { e.preventDefault(); run(); scrollToTop(); });
+  form.addEventListener('submit', (e) => { e.preventDefault(); run().then(scrollToResults); });
   // 검색 결과가 한 번 표시된 뒤에는 조건을 바꾸는 즉시 결과를 다시 보여 준다(검색 버튼 불필요).
   form.addEventListener('change', () => { if (searched) embarkReady.then(run); }); // 출발지 목록이 갱신된 뒤에 검색한다
   $('#reset')?.addEventListener('click', resetAll);
@@ -284,11 +286,39 @@ function showHome(on) {
 }
 
 /** 질문 화면을 닫고 조건 검색 화면을 연다. */
-function openSearch() {
+async function openSearch({ without } = {}) {
+  const c = curation.conditions(without);
+  resetAll();
   showHome(false);
   showCuration(false);
-  showMessage('조건을 고르고 검색을 눌러 주세요.');
   scrollToTop();
+  const known = c.months.length || c.regions.length || c.nights || c.brands.length || c.ships.length || c.embarks.length;
+  if (!known) { showMessage(`${c.left.length ? `${c.left.join(', ')} 조건은 이 화면에서 고를 수 없습니다. 다른 ` : ''}조건을 고르고 검색을 눌러 주세요.`); return; }
+  // 질문에서 말한 조건을 채우고 결과를 바로 보여 준다. 고객은 바꾸고 싶은 것만 바꾸면 된다.
+  await fillForm(c);
+  await startSearch(new FormData($('#search-form')));
+  const left = [...c.left, ...(c.regions.length > 1 ? ['여러 지역(이 화면에서는 한 곳만 고를 수 있습니다)'] : [])];
+  showMessage(`지금까지 고른 조건을 넣어 두었습니다. 바꾼 뒤 검색을 눌러 주세요.${left.length ? ` 넣지 못한 조건: ${left.join(', ')}` : ''}`);
+}
+
+/** 큐레이션에서 넘어온 조건을 검색 메뉴에 채운다. 목록이 서로 영향을 주므로 선사 → 지역 → 출발지 → 선박 순서를 지킨다. */
+async function fillForm(c) {
+  const tick = (name, values) => { for (const i of document.querySelectorAll(`input[name="${name}"]`)) i.checked = values.includes(i.value); };
+  if (c.brands.length) tick('brands', c.brands);
+  refreshRegions();
+  if (c.regions.length === 1) [$('#region').value] = c.regions;
+  tick('months', c.months);
+  refreshMonthSummary();
+  $('#nights').value = c.nights ?? '';
+  embarkReady = refreshEmbarks();
+  await embarkReady;
+  if (c.embarks.length) {
+    tick('embark', c.embarks.map(embarkCity));
+    refreshEmbarkSummary();
+    embarkReady = refreshShips();
+    await embarkReady;
+  }
+  if (c.ships.length === 1) $('#ship').value = [...$('#ship').options].find((o) => o.textContent === c.ships[0])?.value ?? '';
 }
 
 /** 검색 결과가 바로 보이도록 맨 위로 올린다. 아임웹 iframe 안에서는 바깥 페이지도 함께 올라가게 한다. */
@@ -296,6 +326,14 @@ function scrollToTop() {
   window.scrollTo({ top: 0 });
   // 맨 위 검색창을 가운데에 맞추면 바깥 페이지가 끝까지 올라가고, 아임웹의 고정 메뉴에 가리지 않는다
   $('#ai-form').scrollIntoView({ block: 'center' });
+}
+
+/** 검색을 누른 뒤 결과가 보이게 한다. 좁은 화면에서는 결과가 조건 메뉴 아래에 있어 그 자리로 내려간다. */
+async function scrollToResults() {
+  if ($('.content').getBoundingClientRect().top < $('.sidebar').getBoundingClientRect().bottom) { scrollToTop(); return; }
+  // 아임웹이 iframe 높이를 결과 길이만큼 늘릴 때까지 기다린다(그 전에는 내려갈 자리가 없다)
+  for (let i = 0; i < 30 && document.body.classList.contains('embed') && innerHeight < document.body.getBoundingClientRect().height - 1; i += 1) await new Promise((r) => setTimeout(r, 50));
+  $('#result-bar .cur-anchor').scrollIntoView({ block: 'start' });
 }
 
 /** 조건을 처음 상태로 되돌리고 결과 화면을 비운다. */
@@ -338,6 +376,8 @@ export async function startSearch(formData) {
   const query = { months, region: formData.get('region') || null, nights: formData.get('nights') || null, ship: formData.get('ship') || null, embark: formData.getAll('embark'), brands };
   const results = $('#results');
   results.replaceChildren();
+  $('#result-count').textContent = '일정을 찾고 있습니다.';
+  let total = 0;
   const submit = $('#submit');
   submit.disabled = true;
 
@@ -356,6 +396,7 @@ export async function startSearch(formData) {
     try {
       const frag = renderBrand(b, await getJson(b.id), query);
       if (myRun !== runId) return;
+      total += frag.count ?? 0;
       body.appendChild(frag);
       if (!body.querySelector('.card')) section.dataset.empty = '1'; // 결과가 없는 선사는 아래로
     } catch {
@@ -365,7 +406,9 @@ export async function startSearch(formData) {
     }
     orderSections(results);
   }
-  if (myRun === runId) submit.disabled = false;
+  if (myRun !== runId) return;
+  submit.disabled = false;
+  $('#result-count').textContent = total ? `검색 결과 ${total.toLocaleString('ko-KR')}건` : '조건에 맞는 일정이 없습니다. 조건을 줄여 다시 검색해 주세요.';
 }
 
 function renderBrand(brand, data, query) {
@@ -377,6 +420,7 @@ function renderBrand(brand, data, query) {
   if (!usable.length) { frag.appendChild(renderStatus({ brand: brand.id, status: 'error', link })); return frag; }
 
   const list = filterResults(mergeResults(usable.flatMap((e) => e.results)), query);
+  frag.count = list.length;
   if (!list.length) frag.appendChild(renderStatus({ brand: brand.id, status: 'empty' }));
   appendPaged(frag, list, (r) => renderCard(r, document, { loadItinerary }));
 
