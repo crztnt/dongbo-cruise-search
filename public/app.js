@@ -11,6 +11,7 @@ import { PACKAGE_GROUP, koreaToday, matchPackages, packagePorts, packageChoice, 
 import { selectionSummary, matchText } from './summary.js';
 import { enhanceSelect } from './dropdown.js';
 import { regionsForBrands } from './brand-options.js';
+import { dropHidden } from './hidden-sailings.js';
 import { KOREA, koreaEmbarks, tagKorea, withKorea } from './korea.js';
 import { mountCuration } from './curation.js';
 import { mountScenery } from './curation-scenery.js';
@@ -36,7 +37,7 @@ function showCuration(on) {
 }
 
 const getJson = async (name) => {
-  if (!cache.has(name)) cache.set(name, fetch(`data/${name}.json`).then((r) => { if (!r.ok) throw new Error(name); return r.json(); }).then(tagKorea));
+  if (!cache.has(name)) cache.set(name, fetch(`data/${name}.json`).then((r) => { if (!r.ok) throw new Error(name); return r.json(); }).then(dropHidden).then(tagKorea));
   return cache.get(name);
 };
 
