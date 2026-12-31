@@ -5,6 +5,7 @@ import { TIPS_TITLE, CONTEMPORARY, TIERS, THEMES, SEASONS, CALENDAR_YEARS } from
 import { renderCard, formatPrice } from './render.js';
 import { appendPaged } from './paging.js';
 import { mountReveal } from './curation-reveal.js';
+import { KOREA, PORTS } from './korea.js';
 import { koreaToday, matchPackages, packageSection } from './packages.js';
 
 const monthLabel = (m) => `${m.slice(0, 4)}년 ${Number(m.slice(5))}월`;
@@ -30,9 +31,10 @@ export function mountCuration(root, { core, options, months: available, loadBran
     b.addEventListener('click', onClick);
     return b;
   };
+  const brandName = (id) => (id === 'msc' ? 'MSC크루즈' : options.brands.find((b) => b.id === id)?.label ?? id);
   function trail() {
     const items = [state.theme?.name, whenText(), regionNames().join(', '), nightsName(),
-      state.brands.map((id) => options.brands.find((b) => b.id === id)?.label).join(', ')].filter(Boolean);
+      state.brands.map(brandName).join(', ')].filter(Boolean);
     if (!items.length) return null;
     const d = el('div', 'cur-trail');
     d.setAttribute('aria-label', '지금까지 고른 조건');
@@ -218,7 +220,7 @@ export function mountCuration(root, { core, options, months: available, loadBran
     const regions = core.regionOptions(pickable(), { ...scope(), nights: state.nights }, options.regions);
     if (!a.regions && regions.length === 1 && !lost.has('regions')) { state.regions = [regions[0].key]; return true; }
     const nights = nightsChoices().filter((n) => n.count);
-    if (!a.nights && nights.length === 1 && !lost.has('nights')) { state.nights = nights[0].key; return true; }
+    if (!a.nights && nights.length === 1 && !lost.has('nights')) { state.nights = nights[0].key; state.nightsFilled = true; return true; }
     return false;
   }
 
@@ -245,7 +247,7 @@ export function mountCuration(root, { core, options, months: available, loadBran
     show('고객님께 맞는 크루즈 일정입니다', matchNote(),
       ...(pool.length || !state.theme ? [] : [el('p', 'cur-note', '추천 선사에는 이 지역 상품이 없어 다른 선사의 상품을 보여 드립니다.')]),
       row(directSearch(), button('조건 수정하기', edit)),
-      ...resultSections(pool));
+      ...resultSections(state.fixedBrands ?? [])); // 테마의 추천 선사는 고객이 고른 선사가 아니므로 패키지를 거르지 않는다
   }
 
   // AI 검색에서 조건을 모두 말해 물을 것이 없을 때: 일정을 바로 펼치지 않고 조건부터 확인한다
@@ -330,7 +332,7 @@ export function mountCuration(root, { core, options, months: available, loadBran
     const suits = (nights) => Boolean(theme?.span)
       && core.matching(pickable(), { ...scope(), regions, nights, span: theme.span, brands: themeBrands() }).length > 0;
     const chips = nightsChoices().map((n) => {
-      const b = button(n.ko, () => { state.nights = n.key; advance(); }, 'cur-chip');
+      const b = button(n.ko, () => { state.nights = n.key; state.nightsFilled = false; advance(); }, 'cur-chip');
       if (suits(n.key)) b.append(badge());
       b.disabled = !n.count;
       return b;
@@ -400,15 +402,20 @@ export function mountCuration(root, { core, options, months: available, loadBran
 
   /** 카테고리 카드의 맨 아래: 조건에 맞는 선사와 시작 요금, 선택하기 버튼. 누르면 그 선사들의 일정을 바로 보여 준다. */
   function choice(tier, brands, found) {
-    if (tier.note) return el('p', 'cur-guide', tier.note);
+    if (tier === CONTEMPORARY) {
+      const n = packagesOf(tier.brands).length;
+      if (!n) return el('p', 'cur-guide', tier.note);
+      brands = tier.brands;
+      found = { msc: { text: `추천 패키지 ${n}개` } };
+    }
     if (!brands.length) return el('p', 'cur-error', '선택하신 조건에는 상품이 없습니다.');
     const box = el('div', 'cur-choice');
     const lines = el('ul', 'cur-lines');
     for (const id of brands) {
-      const { minPrice, currency } = found[id];
+      const { minPrice, currency, text } = found[id];
       const li = el('li');
-      li.append(el('strong', '', options.brands.find((x) => x.id === id)?.label ?? id),
-        el('span', '', minPrice === null ? '요금 확인 필요' : `1인 ${formatPrice(minPrice, currency)}부터`));
+      li.append(el('strong', '', brandName(id)),
+        el('span', '', text ?? (minPrice === null ? '요금 확인 필요' : `1인 ${formatPrice(minPrice, currency)}부터`)));
       lines.append(li);
     }
     const pick = button('선택하기', () => { state.brands = [...brands]; showResults(); }, 'cur-btn cur-pick');
@@ -418,20 +425,26 @@ export function mountCuration(root, { core, options, months: available, loadBran
   }
 
   function showResults() {
-    // 고를 수 있는 선사를 모두 골랐으면 선사를 가리지 않는 것과 같다
-    const everyBrand = !state.fixedBrands && Object.keys(core.brandSummaries(results, state)).every((id) => state.brands.includes(id));
     show('고객님께 맞는 크루즈 일정입니다', matchNote(),
-      row(button('다른 선사로 찾아볼까요?', () => onSearch({ without: ['brands'] })), button('다른 조건으로 찾아볼까요?', onSearch)), ...resultSections(everyBrand ? [] : state.brands));
+      row(button('다른 선사로 찾아볼까요?', () => onSearch({ without: ['brands'] })), button('다른 조건으로 찾아볼까요?', onSearch)), ...resultSections(state.brands));
   }
 
   /** 결과 구역들. 조건에 맞는 쇼핑몰 상품을 맨 앞에 둔다. brands: 상품을 거를 선사(가리지 않으면 빈 배열) */
   function resultSections(brands) {
+    return withPackages(packagesOf(brands));
+  }
+
+  /** 지금까지의 답에 맞는 쇼핑몰 패키지 */
+  function packagesOf(brands) {
     const { asked, months, ranges, regions, nights } = state;
     const l = asked?.labels ?? {};
-    const packs = matchPackages(shop, {
-      months, ranges, regions, brands, nights, embarks: asked?.embark?.length ? conditions().embarks.map((e) => e.split(/[,(]/)[0].trim()) : [],
+    return matchPackages(shop, {
+      months, ranges, regions, brands, nights: state.nightsFilled ? null : nights, embarks: asked?.embark?.length ? conditions().embarks.map((e) => e.split(/[,(]/)[0].trim()) : [],
       places: asked?.places ?? [], anyPlace: asked?.anyPlace, unknown: Boolean(l.ships || l.price || l.discount),
     }, koreaToday(now), core);
+  }
+
+  function withPackages(packs) {
     if (!packs.length) return brandSections();
     const { section, fit } = packageSection(packs, doc);
     queueMicrotask(fit); // 화면에 붙은 뒤에 칸 수를 잰다
@@ -440,7 +453,7 @@ export function mountCuration(root, { core, options, months: available, loadBran
 
   function brandSections() {
     const list = core.matching(results, state);
-    return state.brands.map((id) => {
+    return state.brands.filter((id) => id !== 'msc').map((id) => {
       const sec = el('section', 'brand');
       const body = el('div', 'brand-body');
       appendPaged(body, list.filter((r) => r.brand === id), (r) => renderCard(r, doc, { loadItinerary }), { doc });
@@ -502,6 +515,31 @@ export function mountCuration(root, { core, options, months: available, loadBran
     return state.nights && root.querySelector('.cur-summary') ? 'ready' : 'question';
   }
 
+  /**
+   * 질문으로 더 좁히지 않고 패키지와 일정을 바로 보여 준다. 국내 출발처럼 선사 일정만 보고 물으면 패키지가 빠지는 검색에 쓴다.
+   * @param {object} q src/ai-search.js 의 조건(고객이 직접 말한 것만)
+   * @param {object[]} sailings 조건에 맞는 일정
+   * @returns {number} 찾은 패키지 수. 패키지도 일정도 없으면 화면을 바꾸지 않고 -1
+   */
+  function direct(q, sailings) {
+    const nights = q.nights ? options.nights.find((n) => core.bucketHolds(n.key, q.nights))?.key ?? null : null;
+    const packs = matchPackages(shop, {
+      months: q.months, ranges: q.ranges, regions: !q.regions.length && q.embark.includes('대한민국') ? [KOREA.key] : q.regions, brands: q.brands, nights, places: q.places, anyPlace: q.anyPlace,
+      embarks: q.embark.flatMap((e) => (e === '대한민국' ? PORTS : [e])), unknown: Boolean(q.labels.ships || q.labels.price || q.labels.discount),
+    }, koreaToday(now), core);
+    if (!packs.length && !sailings.length) return -1;
+    state = blank();
+    narrow = null;
+    results = sailings;
+    Object.assign(state, { asked: q, direct: true, regions: [...q.regions], nights, ranges: [...q.ranges], fixedBrands: q.brands.length ? q.brands : null });
+    if (q.labels.time) state.when = { label: q.labels.time };
+    state.months = q.months.length || !q.ranges.length ? [...q.months] : calendarMonths();
+    const found = new Set(sailings.map((r) => r.brand));
+    state.brands = TIERS.flatMap((t) => t.brands).filter((id) => found.has(id));
+    show('고객님께 맞는 크루즈 일정입니다', matchNote(), row(button('다른 조건으로 찾아볼까요?', onSearch)), ...withPackages(packs));
+    return packs.length;
+  }
+
   /** 지금까지 말하거나 고른 조건을 조건 검색 화면의 항목으로 바꾼다. left: 그 화면에 없어 넘기지 못한 조건의 이름 */
   function conditions(without = []) {
     const { theme, asked, seasons } = state;
@@ -512,18 +550,19 @@ export function mountCuration(root, { core, options, months: available, loadBran
     const brands = state.brands.length ? state.brands
       : themeBrands().filter((id) => (state.fixedBrands || !theme?.without?.includes(id)) && options.brands.some((b) => b.id === id));
     const labels = asked?.labels ?? {};
+    const korea = state.direct && asked.embark.some((e) => e === '대한민국' || PORTS.includes(e));
     return {
       months: months.length === calendarMonths().length ? [] : [...months],
-      regions: [...state.regions],
+      regions: korea && !state.regions.length && asked.embark.includes('대한민국') ? [KOREA.key] : [...state.regions],
       nights: state.nights,
-      brands: theme?.brand && !state.fixedBrands ? [theme.brand] : [...brands],
+      brands: state.direct ? (state.fixedBrands ?? []) : theme?.brand && !state.fixedBrands ? [theme.brand] : [...brands],
       ships: asked?.ships ?? [],
-      embarks: asked?.embark.length ? [...new Set(results.map((r) => r.embark))] : [],
+      embarks: korea ? asked.embark.filter((e) => PORTS.includes(e)) : asked?.embark.length ? [...new Set(results.map((r) => r.embark))] : [],
       left: [labels.price, labels.discount, labels.places].filter(Boolean),
       ...Object.fromEntries(without.map((k) => [k, []])),
     };
   }
 
   restart();
-  return { restart, load: loadAll, resume, conditions };
+  return { restart, load: loadAll, resume, direct, conditions };
 }

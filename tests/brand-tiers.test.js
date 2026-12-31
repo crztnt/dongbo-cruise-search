@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { groupBrandsByTier } from '../public/brand-tiers.js';
+import fs from 'node:fs';
+import { MSC, groupBrandsByTier } from '../public/brand-tiers.js';
 
 const brands = [
   { id: 'hal', label: '홀랜드아메리카라인' },
@@ -44,4 +45,11 @@ test('tierKeyOf: 선사 id 로 등급 키를 돌려주고, 분류에 없으면 n
   assert.equal(tierKeyOf('pg'), 'luxury');
   assert.equal(tierKeyOf('sbn'), 'ultra');
   assert.equal(tierKeyOf('nope'), null);
+});
+
+test('선사 카테고리: 컨템포러리(MSC)가 맨 위에 있고 색과 문장이 있다', () => {
+  const g = groupBrandsByTier([...brands, MSC]);
+  assert.deepEqual([g[0].label, g[0].key, g[0].brands.map((b) => b.label)], ['컨템포러리', 'contemporary', ['MSC크루즈']]);
+  const css = fs.readFileSync(new URL('../public/styles.css', import.meta.url), 'utf8');
+  assert.match(css, /\.tier\[data-tier="contemporary"\] \{ --tier:#[0-9a-f]{6}; --tier-soft:#[0-9a-f]{6}; --emblem:url/);
 });

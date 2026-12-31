@@ -31,7 +31,7 @@ async function setup(extra = {}) {
   const now = new Date('2026-12-30T00:00:00Z');
   let panel = null;
   let homes = 0;
-  const curation = mountCuration($('#c'), { core, onSearch() {}, onStep: () => panel?.stepped(), onHome: () => { homes += 1; }, options, months, now, loadBrand: async (id) => ({ months: { m: { results: [...DATA[id], ...(extra[id] ?? [])] } } }) });
+  const curation = mountCuration($('#c'), { core, onSearch() {}, onStep: () => panel?.stepped(), onHome: () => { homes += 1; }, options, months, now, loadPackages: async () => extra.packages ?? null, loadBrand: async (id) => ({ months: { m: { results: [...DATA[id], ...(extra[id] ?? [])] } } }) });
   const index = ai.buildSearchIndex({ hal: { a: { stops: [{ portKo: '주노, 알래스카(미국)' }] } } });
   panel = mountAiSearch({ form: $('#f'), input: $('#i'), answer: $('#a'), core: ai, regionOptions: core.regionOptions, options, months, now, curation, loadIndex: async () => index, onOpen() {} });
   const tick = () => new Promise((r) => setTimeout(r, 5));
@@ -256,4 +256,80 @@ test('AI 검색에서 말한 기준은 다시 묻지 않고, 남은 기준(시�
     const c = s.curation.conditions();
     assert.ok(c.regions.length && c.nights && c.brands.length, `${text}: 묻지 않은 기준도 채워져 있다`);
   }
+});
+
+// 쇼핑몰 패키지: 부산(포낭)과 인천(MSC) 출발, 북유럽 MSC
+const pack = (id, group, line, date, title, route = null) => ({ id, group, line, date, title, route, price: 1, url: 'https://cruisetravel.imweb.me/shop_view/?idx=1' });
+const PACKS = { items: [
+  pack(1, 'korea', '포낭', '2027-05-17', '포낭 3박4일', '부산 출발 · 대만'), pack(2, 'korea', 'MSC', '2027-06-20', '국내 MSC 3박4일', '인천 출발 · 대만'),
+  pack(3, 'northern-europe', 'MSC', '2027-08-02', '북유럽 MSC 8박10일'), pack(4, 'alaska', '홀랜드 아메리카', '2027-06-10', '캐나다 밴쿠버 직항 8박10일 알래스카'),
+] };
+const BUSAN = { ...item('hal', 'busan', 9, ['northern-europe'], '2027-05-01'), embark: '부산, 대한민국' };
+const packTitles = (s) => s.labels('#c .pack .card-title');
+
+test('국내 출발을 찾으면 패키지를 맨 앞에 두고 한국 출발 일정과 함께 바로 보여 준다', async () => {
+  for (const text of ['국내 출발 크루즈 여행', '국내출발', '한국에서 출발하는 크루즈', '국내 크루즈 여행']) {
+    const s = await setup({ packages: PACKS, hal: [BUSAN] });
+    await s.ask(text);
+    assert.deepEqual(packTitles(s), ['포낭 3박4일', '국내 MSC 3박4일'], text);
+    assert.equal(s.$('#c section.brand h2').textContent, '2027 추천 패키지');
+    assert.ok(s.labels('#c article.card h3').includes('busan'), text);
+    assert.match(s.answer(), /국내 출발/);
+    assert.match(s.answer(), /추천 패키지 2개와 일정 1건/);
+  }
+});
+
+test('국내 출발: 말한 출발지, 시기, 선사에 맞는 패키지만 보여 준다', async () => {
+  const cases = { '인천 출발 크루즈': ['국내 MSC 3박4일', '캐나다 밴쿠버 직항 8박10일 알래스카'], '국내 출발 알래스카': ['캐나다 밴쿠버 직항 8박10일 알래스카'], '인천 출발 MSC': ['국내 MSC 3박4일'], '부산 출발': ['포낭 3박4일'], '한국에서 출발하는 크루즈 6월': ['국내 MSC 3박4일'], '국내 출발 포낭': ['포낭 3박4일'], '국내 출발 MSC': ['국내 MSC 3박4일'] };
+  const ponant = options.brands.push({ id: 'ponant', label: '포낭', ships: [] });
+  DATA.ponant = [];
+  try {
+    for (const [text, want] of Object.entries(cases)) {
+      const s = await setup({ packages: PACKS, hal: [BUSAN] });
+      await s.ask(text);
+      assert.deepEqual(packTitles(s), want, text);
+      assert.doesNotMatch(s.answer(), /없어|없습니다/, text);
+    }
+  } finally { options.brands.length = ponant - 1; delete DATA.ponant; }
+});
+
+test('국내 출발: 말한 시기에 아무것도 없으면 그 조건을 빼고 찾았다고 알린다', async () => {
+  const s = await setup({ packages: PACKS, hal: [BUSAN] });
+  await s.ask('국내 출발 8월');
+  assert.match(s.answer(), /8월 조건에 맞는 상품이 없어/);
+  assert.equal(packTitles(s).length, 2);
+});
+
+test('국내 출발에서 조건 검색 화면으로 가면 지역과 출발지를 넘긴다', async () => {
+  const s = await setup({ packages: PACKS, hal: [BUSAN] });
+  await s.ask('인천 출발 6월');
+  const c = s.curation.conditions();
+  assert.deepEqual([c.regions, c.embarks, c.months], [[], ['인천'], ['2027-06']]);
+  await s.ask('국내 출발');
+  assert.deepEqual([s.curation.conditions().regions, s.curation.conditions().embarks], [['korea'], []]);
+});
+
+test('MSC 는 일정 자료에 없는 선사지만 패키지를 찾아 준다', async () => {
+  const s = await setup({ packages: PACKS });
+  await s.ask('MSC 크루즈');
+  assert.deepEqual(packTitles(s), ['국내 MSC 3박4일', '북유럽 MSC 8박10일']);
+  await s.ask('컨템포러리 크루즈');
+  assert.equal(packTitles(s).length, 2);
+  await s.ask('엠에스씨 북유럽');
+  assert.deepEqual(packTitles(s), ['북유럽 MSC 8박10일']);
+});
+
+test('테마로 찾으면 선사를 고른 것이 아니므로 시기와 지역이 맞는 패키지를 모두 보여 준다', async () => {
+  const s = await setup({ packages: PACKS });
+  await s.ask('8월 북유럽 신혼여행 9박');
+  if (!s.labels('#c article.card').length) await s.click('결과 보기');
+  assert.deepEqual(packTitles(s), ['북유럽 MSC 8박10일']);
+});
+
+test('저절로 채워진 기간은 패키지를 거르지 않는다', async () => {
+  const long = { items: [pack(5, 'northern-europe', '홀랜드 아메리카', '2027-08-03', '긴 상품 14박16일')] };
+  const s = await setup({ packages: long });
+  await s.ask('8월 북유럽 홀랜드');
+  if (!s.labels('#c article.card').length) await s.click('결과 보기');
+  assert.deepEqual(packTitles(s), ['긴 상품 14박16일']);
 });

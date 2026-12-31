@@ -34,9 +34,9 @@ export function packageChoice(form) {
   };
 }
 
-// 다른 검색 조건과 견줄 때 쓰는 지역과 선사. 이 표에 없는 선사(MSC)는 선사를 고르지 않은 검색에만 나온다.
+// 다른 검색 조건과 견줄 때 쓰는 지역과 선사. MSC 는 선사 버튼에 없어, 선사를 고르지 않았거나 AI 검색에서 이름을 말했을 때 나온다.
 const REGION = { alaska: 'alaska', 'northern-europe': 'northern-europe', tahiti: 'south-pacific', korea: ['asia', 'korea'] };
-const BRAND = [['hal', /홀랜드/], ['disney', /디즈니/], ['ponant', /포낭/], ['pg', /폴\s*고갱/], ['sbn', /씨번|시본/]];
+const BRAND = [['hal', /홀랜드/], ['disney', /디즈니/], ['ponant', /포낭/], ['pg', /폴\s*고갱/], ['sbn', /씨번|시본/], ['msc', /MSC/i]];
 
 /** 오늘(한국 날짜, YYYY-MM-DD) */
 export const koreaToday = (now = new Date()) => now.toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
@@ -57,6 +57,15 @@ function nightsFit(title, key, bucketHolds) {
   return nights.some((x) => bucketHolds(key, { min: x, max: x }));
 }
 
+const shipPort = (i) => i.route?.match(/^(\S+) 출발/)?.[1];
+
+/** 상품을 찾을 수 있는 출발지. "밴쿠버 직항"처럼 항공이 든 상품은 배를 타는 도시와 비행기가 떠나는 인천 모두다. */
+export function packagePorts(i) {
+  const flight = i.title.match(/(\S+)\s*직항/)?.[1];
+  if (i.group === 'tahiti') return ['파페에테', '인천'];
+  return [shipPort(i), ...(flight ? [flight, '인천'] : [])].filter(Boolean);
+}
+
 /**
  * 다른 검색 결과에 함께 보여 줄 상품. 고른 조건에 모두 맞는 것만 고르고, 상품에서 확인할 수 없으면 넣지 않는다.
  * @param {{months?:string[], ranges?:string[][], regions?:string[], brands?:string[], nights?:string|null, embarks?:string[], places?:string[], anyPlace?:boolean, unknown?:boolean}} q
@@ -72,7 +81,9 @@ export function matchPackages(data, { months = [], ranges = [], regions = [], br
     && (!brands.length || brands.includes(BRAND.find(([, name]) => name.test(i.line ?? ''))?.[0]))
     && (!nights || nightsFit(i.title, nights, core.bucketHolds))
     && (!places.length || visits(i))
-    && (!embarks.length || embarks.includes(i.route?.match(/^(\S+) 출발/)?.[1])));
+    && (!embarks.length || packagePorts(i).some((p) => embarks.includes(p))))
+    // 출발지를 골랐으면 그곳에서 배가 떠나는 상품부터
+    .sort((a, b) => (embarks.length ? embarks.includes(shipPort(b)) - embarks.includes(shipPort(a)) : 0));
 }
 
 /** 상품 카드를 모은 구역. 화면에 붙인 뒤 fit() 을 부르면 첫 줄만 남기고 접는다(항차가 아래로 밀리지 않게). */

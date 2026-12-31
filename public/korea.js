@@ -2,7 +2,7 @@
 export const KOREA = { key: 'korea', ko: '국내출발' };
 // 출발지에 늘 보여 주는 도시. 인천은 지금 쇼핑몰 상품(MSC)에만, 부산은 포낭 일정과 상품에 있다.
 const CITIES = ['인천', '부산'];
-const PORTS = [...CITIES, '제주', '서귀포', '여수', '속초', '포항'];
+export const PORTS = [...CITIES, '제주', '서귀포', '여수', '속초', '포항'];
 const cityOf = (name) => String(name ?? '').split(/[,(]/)[0].trim();
 
 /** 선사별 일정 자료에서 한국 출발 항차에 지역 "국내출발"을 붙인다. 다른 자료는 그대로 돌려준다. */

@@ -6,8 +6,8 @@ import { linkFor } from './src/adapters/linkout.js';
 import { monthWindow, groupByYear, monthSummary } from './months.js';
 import { groupEmbarks } from './src/embark-regions.js';
 import { embarkCity, embarkCitiesInRegion, shipsForSelection } from './src/snapshot.js';
-import { groupBrandsByTier } from './brand-tiers.js';
-import { PACKAGE_GROUP, koreaToday, matchPackages, packageChoice, packagesFor, packageSection } from './packages.js';
+import { MSC, groupBrandsByTier } from './brand-tiers.js';
+import { PACKAGE_GROUP, koreaToday, matchPackages, packagePorts, packageChoice, packagesFor, packageSection } from './packages.js';
 import { selectionSummary, matchText } from './summary.js';
 import { enhanceSelect } from './dropdown.js';
 import { regionsForBrands } from './brand-options.js';
@@ -125,6 +125,9 @@ function fillSelect(select, items, valueKey, labelKey) {
   }
 }
 
+// 조건 메뉴의 선사: 일정을 모으는 선사와, 패키지만 있는 MSC
+const menuBrands = () => [...options.brands, MSC];
+const sailingIds = () => checked('brands').filter((id) => id !== MSC.id);
 const checked = (name) => [...document.querySelectorAll(`input[name="${name}"]:checked`)].map((i) => i.value);
 
 // 선박 목록: 선택한 선사의 선박 중, 지역·출발지를 골랐다면 그 조건의 항차를 실제로 운항하는 선박만 보여 준다.
@@ -140,7 +143,7 @@ async function refreshShips() {
   const nights = $('#nights').value;
   if (region || embarks.length || months.length || nights) {
     try {
-      allowed = shipsForSelection(await Promise.all(ids.map((id) => getJson(id))), { region, embarks, months, nights });
+      allowed = shipsForSelection(await Promise.all(sailingIds().map((id) => getJson(id))), { region, embarks, months, nights });
     } catch { /* 데이터를 못 받으면 선사 기준 전체 목록을 보여 준다 */ }
   }
   if (seq !== shipSeq) return; // 그 사이 조건이 또 바뀌었으면 최신 요청만 반영한다
@@ -171,21 +174,24 @@ function refreshRegions() {
   const select = $('#region');
   const prev = select.value;
   select.replaceChildren(select.options[0]);
-  fillSelect(select, withKorea(regionsForBrands(options.regions, options.brands, checked('brands')), options.brands, checked('brands')), 'key', 'ko');
+  fillSelect(select, withKorea(regionsForBrands(options.regions, menuBrands(), checked('brands')), menuBrands(), checked('brands')), 'key', 'ko');
   select.value = [...select.options].some((o) => o.value === prev) ? prev : '';
 }
 
 async function refreshEmbarks() {
   const seq = ++embarkSeq;
   const ids = checked('brands');
-  let ports = new Set(options.brands.filter((b) => ids.includes(b.id)).flatMap((b) => b.embarks ?? []));
+  let ports = new Set(menuBrands().filter((b) => ids.includes(b.id)).flatMap((b) => b.embarks ?? []));
   const region = $('#region').value;
   if (region) {
     try {
-      const lists = await Promise.all(ids.map((id) => getJson(id)));
+      const lists = await Promise.all(sailingIds().map((id) => getJson(id)));
       ports = new Set(embarkCitiesInRegion(lists, region));
     } catch { /* 데이터를 못 받으면 지역 제한 없이 전체 목록을 보여 준다 */ }
   }
+  // 쇼핑몰 상품의 출발지(인천 등)도 고를 수 있게 한다
+  const shop = matchPackages(await loadPackages(), { regions: region ? [region] : [], brands: ids.length < menuBrands().length ? ids : [] }, koreaToday(), curationCore);
+  if (ids.length) for (const p of shop.flatMap(packagePorts)) ports.add(p);
   if (seq !== embarkSeq) return; // 그 사이 조건이 또 바뀌었으면 최신 요청만 반영한다
   const keep = new Set(checked('embark')); // 아직 목록에 있는 선택은 유지, 없어진 도시는 해제
   const box = $('#embarks');
@@ -266,7 +272,7 @@ async function init() {
   if (stamp && manifest.generatedAt) stamp.textContent = `일정 데이터 갱신: ${formatStamp(manifest.generatedAt)} (UTC) · 매일 자동 갱신`;
   fillSelect($('#nights'), options.nights, 'key', 'ko');
   enhanceSelect($('#region')); enhanceSelect($('#nights')); enhanceSelect($('#ship')); // 모양 있는 드롭다운으로 교체(값은 원래 select 가 가진다)
-  for (const g of groupBrandsByTier(options.brands)) $('#brands').appendChild(tierRow(g, g.brands.map((b) => chip('brands', b.id, b.label, true))));
+  for (const g of groupBrandsByTier(menuBrands())) $('#brands').appendChild(tierRow(g, g.brands.map((b) => chip('brands', b.id, b.label, true))));
   $('#packages').appendChild(tierRow(PACKAGE_GROUP, PACKAGE_GROUP.items.map((p) => chip('package', p.id, p.label, false))));
   $('#brands').addEventListener('change', () => {
     refreshRegions();
@@ -437,7 +443,7 @@ export async function startSearch(formData) {
 
   // 조건에 맞는 쇼핑몰 상품을 맨 앞에 보여 준다. 모든 선사를 고른 것은 선사를 가리지 않는 것과 같다.
   const packs = matchPackages(await loadPackages(), {
-    months, regions: query.region ? [query.region] : [], brands: brands.length < options.brands.length ? brands : [], nights: query.nights, embarks: query.embark, unknown: Boolean(query.ship),
+    months, regions: query.region ? [query.region] : [], brands: brands.length < menuBrands().length ? brands : [], nights: query.nights, embarks: query.embark, unknown: Boolean(query.ship),
   }, koreaToday(), curationCore);
   if (myRun !== runId) return;
   if (packs.length) {
@@ -482,7 +488,7 @@ function queryTerms(q) {
   const picked = (id) => ($(id).value ? $(id).selectedOptions[0].textContent : '');
   return [
     q.months.length ? monthSummary(q.months) : '', picked('#region'), q.embark.length ? `${selectionSummary(q.embark)} 출발` : '', picked('#nights'), picked('#ship'),
-    q.brands.length < options.brands.length ? options.brands.filter((b) => q.brands.includes(b.id)).map((b) => b.label).join(', ') : '',
+    q.brands.length < menuBrands().length ? menuBrands().filter((b) => q.brands.includes(b.id)).map((b) => b.label).join(', ') : '',
   ];
 }
 

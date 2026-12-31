@@ -289,9 +289,8 @@ test('카테고리마다 설명, 요약표, 포함 선사, 선택하기가 한 �
   assert.equal(s.root.querySelector('.cur-card'), null, '요약표를 따로 두지 않는다');
   assert.ok(![...s.root.querySelectorAll('button')].some((b) => b.textContent === '선사 선택하기'));
   const [contemporary, premium, , ultra] = tiers;
-  assert.equal(contemporary.querySelector('.cur-pick'), null, '컨템포러리는 비교용이라 고를 수 없다');
-  assert.match(contemporary.querySelector('.cur-guide').textContent, /비교를 위한 안내/);
-  assert.doesNotMatch(contemporary.textContent, /선택하신 조건에는/);
+  assert.equal(contemporary.querySelector('.cur-pick'), null, '맞는 MSC 상품이 없으면 고를 수 없다');
+  assert.match(contemporary.querySelector('.cur-guide').textContent, /비교를 위한 안내.*선택하신 조건에는 상품이 없습니다/);
   assert.equal(premium.querySelector('.cur-pick').textContent, '선택하기');
   assert.equal(premium.querySelector('.cur-pick').getAttribute('aria-label'), '프리미엄 선택하기');
   assert.match(premium.querySelector('.cur-lines').textContent, /홀랜드.*1인 \$1,000부터/);
@@ -299,4 +298,23 @@ test('카테고리마다 설명, 요약표, 포함 선사, 선택하기가 한 �
   assert.match(ultra.textContent, /선택하신 조건에는 상품이 없습니다/);
   await s.pick('프리미엄');
   assert.ok(s.root.querySelectorAll('article.card').length);
+});
+
+test('컨템포러리: 조건에 맞는 MSC 패키지가 있으면 고를 수 있고, 다른 카테고리에는 MSC 가 섞이지 않는다', async () => {
+  const pack = (id, line, date) => ({ id, group: 'alaska', line, date, title: `상품${id} 7박9일`, price: 1, url: 'https://cruisetravel.imweb.me/shop_view/?idx=1' });
+  const packages = { items: [pack(1, 'MSC', '2027-07-02'), pack(2, '홀랜드 아메리카', '2027-07-09'), pack(3, 'MSC', '2027-08-09')] };
+  const go = async (name) => {
+    const s = await setup(undefined, { packages });
+    await s.click('예'); await s.month('7월'); await s.click('알래스카'); await s.click('다음'); await s.click('1~7박');
+    await s.click('큐레이션 계속하기');
+    if (name === '컨템포러리') assert.match(s.root.querySelector('.cur-tier .cur-lines').textContent, /MSC크루즈.*추천 패키지 1개/);
+    await s.pick(name);
+    return s;
+  };
+  const titles = (s) => [...s.root.querySelectorAll('.pack .card-title')].map((x) => x.textContent);
+  const msc = await go('컨템포러리');
+  assert.deepEqual(titles(msc), ['상품1 7박9일']);
+  assert.deepEqual([...msc.root.querySelectorAll('section.brand h2')].map((x) => x.textContent), ['2027 추천 패키지']);
+  assert.match(msc.root.querySelector('.cur-trail').textContent, /MSC크루즈/);
+  assert.deepEqual(titles(await go('프리미엄')), ['상품2 7박9일']);
 });

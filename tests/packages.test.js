@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { JSDOM } from 'jsdom';
-import { PACKAGE_GROUP, matchPackages, packageChoice, packagesFor, packageSection, renderPackage } from '../public/packages.js';
+import { PACKAGE_GROUP, matchPackages, packageChoice, packagePorts, packagesFor, packageSection, renderPackage } from '../public/packages.js';
 import { parsePackages, parseRoute } from '../src/packages.js';
 import * as core from '../src/curation.js';
 
@@ -143,4 +143,47 @@ test('2027 추천 패키지: 등급들과 다른 색·아이콘을 쓰고 흰 �
   for (const k of ['premium', 'luxury', 'ultra']) { assert.ok(!rule(k).includes(base)); assert.ok(!rule(k).includes(emblem)); }
   const c = [1, 3, 5].map((i) => parseInt(base.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
   assert.ok(1.05 / (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] + 0.05) >= 4.5);
+});
+
+test('기간: 크루즈 일정과 패키지 전체 일정 어느 쪽으로 찾아도 나온다', () => {
+  const sale = (id, group, line, date, title) => ({ id, group, line, date, title, route: null });
+  const data = { items: [
+    sale(1, 'alaska', '홀랜드 아메리카', '2027-06-10', '알래스카 크루즈 8박10일'), // 크루즈는 7박8일
+    sale(2, 'korea', 'MSC', '2027-06-20', '[6월 20일 MSC] 갓성비 크루즈 3박4일 (크루즈 ONLY)'),
+    sale(3, 'korea', '포낭', '2027-05-17', '[5월 17일 포낭] 럭셔리 크루즈 3박4일 + (B) 대만여행 1박2일'), // 모두 4박5일
+  ] };
+  const ids = (q) => matchPackages(data, q, '2026-12-31', core).map((i) => i.id);
+  const alaska = { regions: ['alaska'], brands: ['hal', 'disney'] };
+  assert.deepEqual(ids({ ...alaska, nights: 'N1_7' }), [1]);
+  assert.deepEqual(ids({ ...alaska, nights: 'N8_10' }), [1]);
+  assert.deepEqual(ids({ regions: ['korea'], nights: 'N1_7' }), [2, 3]);
+  assert.deepEqual(ids({ regions: ['korea'], nights: 'N8_10' }), []);
+});
+
+test('출발지: 항공이 든 상품은 인천과 현지 승선 도시 어느 쪽으로 찾아도 나오고, 인천에서 배가 떠나는 상품이 먼저다', () => {
+  const sale = (id, group, line, title, route) => ({ id, group, line, date: '2027-06-10', title, route });
+  const data = { items: [
+    sale(1, 'alaska', '홀랜드 아메리카', '2027 캐나다 밴쿠버 직항 8박10일 프리미엄 알래스카크루즈 패키지', '알래스카'),
+    sale(2, 'korea', 'MSC', '갓성비 크루즈 3박4일', '인천 출발 · 대만'), sale(3, 'korea', '포낭', '럭셔리 크루즈 3박4일', '부산 출발 · 대만'),
+  ] };
+  const ids = (q) => matchPackages(data, q, '2026-12-31', core).map((i) => i.id);
+  assert.deepEqual(ids({ embarks: ['밴쿠버'] }), [1]);
+  assert.deepEqual(ids({ embarks: ['인천'] }), [2, 1]);
+  assert.deepEqual(ids({ embarks: ['인천'], regions: ['korea'] }), [2]);
+  assert.deepEqual(ids({ embarks: ['인천'], regions: ['alaska'] }), [1]);
+  assert.deepEqual(ids({ embarks: ['부산'] }), [3]);
+  assert.deepEqual(data.items.map(packagePorts), [['밴쿠버', '인천'], ['인천'], ['부산']]);
+});
+
+test('북유럽(MSC)과 타히티 상품도 크루즈·패키지 기간과 인천·현지 출발지로 모두 찾는다', () => {
+  const data = { items: [
+    { id: 1, group: 'northern-europe', line: 'MSC', date: '2027-07-09', title: '2027 덴마크 코펜하겐 직항 8박11일 북유럽크루즈 패키지', route: '북유럽' },
+    { id: 2, group: 'tahiti', line: '폴 고갱', date: '2027-12-03', title: '2027 럭셔리 타히티 9박 11일 크루즈 패키지', route: '프렌치 폴리네시아 타히티' },
+  ] };
+  const ids = (q) => matchPackages(data, q, '2026-12-31', core).map((i) => i.id);
+  for (const nights of ['N1_7', 'N8_10']) assert.deepEqual(ids({ nights }), [1, 2], nights);
+  assert.deepEqual(ids({ embarks: ['코펜하겐'] }), [1]);
+  assert.deepEqual(ids({ embarks: ['파페에테'] }), [2]);
+  assert.deepEqual(ids({ embarks: ['인천'] }), [1, 2]);
+  assert.deepEqual(ids({ brands: ['msc'] }), [1]);
 });

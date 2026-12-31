@@ -52,7 +52,7 @@ const REGION_WORDS = [
   ['중남미', ['latin-america']], ['남미', ['latin-america']], ['중미', ['latin-america']],
   ['탐험', ['expedition']], ['빙하', ['alaska', 'antarctica']], ['휴양지', ['caribbean', 'south-pacific']], ['따뜻한', ['caribbean', 'south-pacific']],
 ];
-const PLACE_ALIASES = { 한국: '대한민국', 국내: '대한민국', 우리나라: '대한민국', 터키: '튀르키예', 베니스: '베네치아', 타이완: '대만', 산토리나: '산토리니', 플로렌스: '피렌체' };
+const PLACE_ALIASES = { 한국: '대한민국', 국내: '대한민국', 우리나라: '대한민국', 터키: '튀르키예', 베니스: '베네치아', 타이완: '대만', 산토리나: '산토리니', 플로렌스: '피렌체', 부산: '부산', 인천: '인천' };
 const BRAND_WORDS = [
   ['홀랜드', 'hal'], ['hollandamerica', 'hal'], ['씨번', 'sbn'], ['시번', 'sbn'], ['시본', 'sbn'], ['seabourn', 'sbn'],
   ['포낭', 'ponant'], ['포난', 'ponant'], ['ponant', 'ponant'], ['폴 고갱', 'pg'], ['폴고갱', 'pg'], ['gauguin', 'pg'], ['디즈니', 'disney'], ['disney', 'disney'], ['미키마우스', 'disney'],
@@ -232,7 +232,9 @@ function readEmbark(q, take, ctx) {
   for (const w of words) {
     if (take(new RegExp(`(?<![가-힣])${w.replace(/\s+/g, '\\s*')}\\s*(?:항)?\\s*(?:에서|서)?\\s*(?:출발|출항|승선|타는|탑승|발(?=\\s))`))) q.embark.push(PLACE_ALIASES[w] ?? w);
   }
-  if (q.embark.length) q.labels.embark = `${q.embark.join(', ')} 출발`;
+  // "국내 크루즈"는 한국에서 떠나는 상품을 찾는 말이다
+  if (!q.embark.length && take(/(?<![가-힣])국내\s*(?=크루즈|여행(?!사)|상품|패키지|일정)/)) q.embark.push('대한민국');
+  if (q.embark.length) q.labels.embark = `${q.embark.map((x) => (x === '대한민국' ? '국내' : x)).join(', ')} 출발`;
 }
 
 function readPlaces(q, take, ctx) {
