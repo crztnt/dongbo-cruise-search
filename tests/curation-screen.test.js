@@ -284,11 +284,14 @@ test('카테고리마다 설명, 요약표, 포함 선사, 선택하기가 한 �
   await s.click('예'); await s.month('7월'); await s.click('알래스카'); await s.click('다음'); await s.click('1~7박');
   await s.click('큐레이션 계속하기');
   const tiers = [...s.root.querySelectorAll('.cur-tier')];
-  assert.deepEqual(tiers.map((t) => t.querySelector('h3').textContent), ['프리미엄', '럭셔리', '울트라 럭셔리']);
+  assert.deepEqual(tiers.map((t) => t.querySelector('h3').textContent), ['컨템포러리', '프리미엄', '럭셔리', '울트라 럭셔리']);
   for (const t of tiers) assert.deepEqual([...t.querySelectorAll('dl dt')].map((x) => x.textContent), ['서비스', '선박', '다이닝·음료', '일정', '추천']);
   assert.equal(s.root.querySelector('.cur-card'), null, '요약표를 따로 두지 않는다');
   assert.ok(![...s.root.querySelectorAll('button')].some((b) => b.textContent === '선사 선택하기'));
-  const [premium, , ultra] = tiers;
+  const [contemporary, premium, , ultra] = tiers;
+  assert.equal(contemporary.querySelector('.cur-pick'), null, '컨템포러리는 비교용이라 고를 수 없다');
+  assert.match(contemporary.querySelector('.cur-guide').textContent, /비교를 위한 안내/);
+  assert.doesNotMatch(contemporary.textContent, /선택하신 조건에는/);
   assert.equal(premium.querySelector('.cur-pick').textContent, '선택하기');
   assert.equal(premium.querySelector('.cur-pick').getAttribute('aria-label'), '프리미엄 선택하기');
   assert.match(premium.querySelector('.cur-lines').textContent, /홀랜드.*1인 \$1,000부터/);

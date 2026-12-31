@@ -1,7 +1,7 @@
 // 질문에 답하면서 조건을 좁혀 가는 큐레이션 화면. 조건 계산(core)은 app.js 가 넣어 준다.
 import { matchText } from './summary.js';
 import { nextQuestion } from './question-flow.js';
-import { TIPS_TITLE, TIERS, THEMES, SEASONS, CALENDAR_YEARS } from './curation-content.js';
+import { TIPS_TITLE, CONTEMPORARY, TIERS, THEMES, SEASONS, CALENDAR_YEARS } from './curation-content.js';
 import { renderCard, formatPrice } from './render.js';
 import { appendPaged } from './paging.js';
 import { mountReveal } from './curation-reveal.js';
@@ -368,7 +368,7 @@ export function mountCuration(root, { core, options, months: available, loadBran
     const open = core.brandSummaries(results, state);
     const maxDays = core.maxNights(results, 'sbn') + 1;
     const fill = (t) => t.replaceAll('{maxDays}', String(maxDays));
-    const texts = TIERS.map((t) => {
+    const texts = [CONTEMPORARY, ...TIERS].map((t) => {
       const sec = el('section', 'cur-tier');
       sec.dataset.tier = t.key;
       sec.dataset.reveal = '';
@@ -400,6 +400,7 @@ export function mountCuration(root, { core, options, months: available, loadBran
 
   /** 카테고리 카드의 맨 아래: 조건에 맞는 선사와 시작 요금, 선택하기 버튼. 누르면 그 선사들의 일정을 바로 보여 준다. */
   function choice(tier, brands, found) {
+    if (tier.note) return el('p', 'cur-guide', tier.note);
     if (!brands.length) return el('p', 'cur-error', '선택하신 조건에는 상품이 없습니다.');
     const box = el('div', 'cur-choice');
     const lines = el('ul', 'cur-lines');

@@ -158,6 +158,7 @@ body:has(.layout.curating) main { padding-top:16px; }
 .cur .cur-note { word-break:keep-all; }
 
 /* ── 카테고리 소개: 짙은 유리판에 카테고리마다 다른 금속빛(청옥 · 샴페인 · 백금) ── */
+.cur [data-tier="contemporary"] { --tier:#4a5a60; --tier-soft:#e9edee; --metal:#b4c6cc; --metal-2:#eef5f7; }
 .cur [data-tier="premium"] { --metal:#9fd8cb; --metal-2:#e6fbf5; }
 .cur [data-tier="luxury"] { --metal:#d9bd82; --metal-2:#fbefd2; }
 .cur [data-tier="ultra"] { --metal:#c3bbe0; --metal-2:#f6f3ff; }
@@ -268,6 +269,7 @@ body:has(.layout.curating) main { padding-top:16px; }
 .cur-fact dt { font-size:.88rem; line-height:1.6; color:var(--metal); }
 .cur-fact dd { margin:0; font-size:.97rem; line-height:1.55; word-break:keep-all; }
 .cur-choice { display:flex; align-items:center; justify-content:space-between; gap:20px; margin-top:24px; }
+.cur .cur-tier[data-reveal] .cur-guide { margin-top:20px; font-size:.95rem; color:rgba(234,244,246,.8); }
 .cur-lines { display:grid; gap:6px; min-width:0; margin:0; padding:0; list-style:none; }
 .cur-lines li { display:flex; flex-wrap:wrap; gap:2px 12px; line-height:1.5; }
 .cur-lines span { color:rgba(234,244,246,.8); }
