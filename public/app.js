@@ -7,7 +7,7 @@ import { monthWindow, groupByYear, monthSummary } from './months.js';
 import { groupEmbarks } from './src/embark-regions.js';
 import { embarkCity, embarkCitiesInRegion, shipsForSelection } from './src/snapshot.js';
 import { groupBrandsByTier } from './brand-tiers.js';
-import { PACKAGE_GROUP, packagesFor, renderPackage } from './packages.js';
+import { PACKAGE_GROUP, packageChoice, packagesFor, renderPackage } from './packages.js';
 import { selectionSummary, matchText } from './summary.js';
 import { enhanceSelect } from './dropdown.js';
 import { regionsForBrands } from './brand-options.js';
@@ -26,6 +26,7 @@ let manifest = null;
 let searched = false;
 let runId = 0;
 let curation = null;
+const packages = packageChoice($('#search-form'));
 
 // 질문 화면은 검색 전의 빈 결과 자리에만 보인다.
 function showCuration(on) {
@@ -227,7 +228,7 @@ function tierRow({ key, label }, buttons) {
 
 /** 추천 패키지를 고르면 항차 대신 쇼핑몰에 올라 있는 그 지역의 상품을 보여 준다. 한 번에 하나만 고를 수 있다. */
 async function showPackages(input) {
-  clearPackages(input);
+  packages.enter(input);
   const { id, label } = PACKAGE_GROUP.items.find((p) => p.id === input.value);
   const myRun = ++runId;
   searched = true; // 이제부터 다른 조건을 바꾸면 바로 항차 검색으로 돌아간다
@@ -260,8 +261,9 @@ async function showPackages(input) {
   if ($('.content').getBoundingClientRect().top >= $('.sidebar').getBoundingClientRect().bottom) scrollToResults();
 }
 
-function clearPackages(except) {
-  for (const i of document.querySelectorAll('input[name="package"]')) if (i !== except) i.checked = false;
+/** 패키지를 보다가 다른 조건을 건드리면 항차 검색으로 돌아간다. */
+function leavePackages(options) {
+  if (packages.leave(options)) { refreshRegions(); embarkReady = refreshEmbarks(); }
 }
 
 async function init() {
@@ -319,13 +321,17 @@ async function init() {
   }
   $('#direct-search').addEventListener('click', openSearch);
   const form = $('#search-form');
+  // 다른 칸들이 고른 선사를 읽기 전에 먼저 선사를 되살린다(capture)
+  form.addEventListener('change', (e) => {
+    if (e.target.name === 'package' && e.target.checked) return;
+    leavePackages({ keepBrands: e.target.name === 'brands' });
+  }, true);
   const run = () => startSearch(new FormData(form)).catch(() => showMessage('검색 중 문제가 생겼습니다. 새로고침 후 다시 시도해 주세요.'));
-  form.addEventListener('submit', () => clearPackages());
+  form.addEventListener('submit', () => leavePackages());
   form.addEventListener('submit', (e) => { e.preventDefault(); run().then(scrollToResults); });
   // 검색 결과가 한 번 표시된 뒤에는 조건을 바꾸는 즉시 결과를 다시 보여 준다(검색 버튼 불필요).
   form.addEventListener('change', (e) => {
     if (e.target.name === 'package' && e.target.checked) { showPackages(e.target); return; }
-    clearPackages();
     if (searched) embarkReady.then(run);
   }); // 출발지 목록이 갱신된 뒤에 검색한다
   $('#reset')?.addEventListener('click', resetAll);
@@ -393,6 +399,7 @@ async function scrollToResults() {
 function resetAll() {
   runId += 1; // 진행 중이던 검색 결과가 뒤늦게 붙지 않게 한다
   searched = false;
+  packages.leave();
   $('#search-form').reset();
   for (const c of document.querySelectorAll('input[name="months"]')) c.checked = false;
   for (const c of document.querySelectorAll('input[name="brands"]')) c.checked = true;

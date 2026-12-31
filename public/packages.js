@@ -11,6 +11,29 @@ export const PACKAGE_GROUP = {
   ],
 };
 
+/**
+ * 패키지와 선사 버튼은 둘 중 한쪽만 눌린다. 패키지를 고르면 선사를 모두 끄고, 떠나면 그 전에 고른 선사를 되살린다.
+ * leave({ keepBrands: true }) 는 고객이 선사를 직접 눌러 떠날 때 쓴다(지금 눌린 선사만 남긴다).
+ */
+export function packageChoice(form) {
+  const boxes = (name) => [...form.querySelectorAll(`input[name="${name}"]`)];
+  let before = null;
+  return {
+    enter(input) {
+      for (const i of boxes('package')) i.checked = i === input;
+      before ??= boxes('brands').filter((i) => i.checked).map((i) => i.value);
+      for (const i of boxes('brands')) i.checked = false;
+    },
+    leave({ keepBrands = false } = {}) {
+      if (!before) return false;
+      for (const i of boxes('package')) i.checked = false;
+      if (!keepBrands) for (const i of boxes('brands')) i.checked = before.includes(i.value);
+      before = null;
+      return true;
+    },
+  };
+}
+
 /** 보여 줄 상품: 그 지역의 2027년 상품 중 아직 출발하지 않은 것. 출발일을 읽지 못한 상품은 남긴다. */
 export function packagesFor(data, group, today) {
   return (data?.items ?? []).filter((i) => i.group === group && (!i.date || (i.date.startsWith(PACKAGE_GROUP.year) && i.date >= today)));

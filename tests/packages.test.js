@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { JSDOM } from 'jsdom';
-import { PACKAGE_GROUP, packagesFor, renderPackage } from '../public/packages.js';
+import { PACKAGE_GROUP, packageChoice, packagesFor, renderPackage } from '../public/packages.js';
 import { parsePackages, parseRoute } from '../src/packages.js';
 
 const css = fs.readFileSync(new URL('../public/styles.css', import.meta.url), 'utf8');
@@ -53,6 +53,28 @@ test('추천 패키지: 카드는 상품명·요금을 보여 주고 쇼핑몰 �
   assert.match(card.textContent, /포낭 · 부산 출발 · 대만/);
   assert.match(renderPackage({ ...p, price: null }, document).textContent, /요금 문의/);
   assert.match(renderPackage({ ...p, soldOut: true }, document).textContent, /판매 마감/);
+});
+
+test('추천 패키지: 패키지와 선사 버튼은 함께 눌려 있지 않는다', () => {
+  const box = (name, value, on) => `<input type="checkbox" name="${name}" value="${value}"${on ? ' checked' : ''}>`;
+  const { document } = new JSDOM(`<form>${box('brands', 'hal', true)}${box('brands', 'sbn', true)}${box('brands', 'pg', false)}${box('package', 'alaska')}${box('package', 'tahiti')}</form>`).window;
+  const form = document.querySelector('form');
+  const on = () => [...form.querySelectorAll('input:checked')].map((i) => i.value);
+  const get = (v) => form.querySelector(`[value="${v}"]`);
+  const choice = packageChoice(form);
+  const press = (v) => { get(v).checked = !get(v).checked; };
+
+  press('alaska'); choice.enter(get('alaska'));
+  assert.deepEqual(on(), ['alaska'], '선사는 모두 꺼진다');
+  press('tahiti'); choice.enter(get('tahiti'));
+  assert.deepEqual(on(), ['tahiti'], '패키지는 하나만');
+  assert.equal(choice.leave(), true);
+  assert.deepEqual(on(), ['hal', 'sbn'], '다른 조건으로 돌아가면 고르기 전 선사가 되살아난다');
+  assert.equal(choice.leave(), false, '패키지를 보고 있지 않으면 아무것도 바꾸지 않는다');
+
+  press('alaska'); choice.enter(get('alaska'));
+  press('pg'); choice.leave({ keepBrands: true });
+  assert.deepEqual(on(), ['pg'], '선사를 누르면 그 선사만 켜진다');
 });
 
 test('추천 패키지: 저장된 자료의 상품은 모두 아는 지역이고 쇼핑몰 주소를 가진다', () => {
