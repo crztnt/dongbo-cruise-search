@@ -41,7 +41,13 @@ async function setup(extra = {}) {
   const filled = (t) => { const was = skipped; skipped = labels('#c .cur-trail span').some((x) => x.includes(t)); return skipped || (t === '다음' && was); };
   const click = async (t) => { const b = [...doc.querySelectorAll('button')].find((x) => x.textContent.startsWith(t)); if (!b && filled(t)) return; assert.ok(b, `버튼 없음: ${t}`); b.click(); await tick(); };
   const labels = (s) => [...doc.querySelectorAll(s)].map((x) => x.textContent);
-  return { curation, homes: () => homes, $, ask, click, labels, title: () => $('#c .cur-title').textContent, answer: () => $('#a').textContent };
+  // 카테고리 설명 안의 선택하기를 누른다
+  const pick = async (name) => {
+    const tier = [...doc.querySelectorAll('.cur-tier')].find((x) => x.querySelector('h3').textContent === name);
+    assert.ok(tier?.querySelector('.cur-pick'), `선택하기 없음: ${name}`);
+    tier.querySelector('.cur-pick').click(); await tick();
+  };
+  return { curation, homes: () => homes, $, ask, click, pick, labels, title: () => $('#c .cur-title').textContent, answer: () => $('#a').textContent };
 }
 
 test('"6월에 크루즈 여행을 가려고해": 추천 일정 없이 지역 질문으로 바로 간다', async () => {
@@ -70,7 +76,7 @@ test('"여름에 가면 좋은 지역은 어디야?": 지역을 답하고 여름
   await s.click('북극'); await s.click('다음'); await s.click('8~10박');
   assert.equal(s.labels('article.card').length, 0, '아직 고르지 않은 선사를 마저 묻는다');
   await s.click('조건 수정하기'); await s.click('수정 완료');
-  await s.click('큐레이션 계속하기'); await s.click('선사 선택하기'); await s.click('씨번'); await s.click('결과 보기');
+  await s.click('큐레이션 계속하기'); await s.pick('울트라 럭셔리');
   assert.deepEqual(s.labels('#c article.card h3'), ['c']);
   assert.doesNotMatch(s.$('#c').textContent, /추천 선사에는/, '테마를 고르지 않았으면 추천 선사를 말하지 않는다');
 });
@@ -224,7 +230,7 @@ test('검색창은 모든 페이지 위에 있다', () => {
 });
 
 test('AI 검색에서 말한 기준은 다시 묻지 않고, 남은 기준(시기, 지역, 기간, 선사)만 묻는다', async () => {
-  const STEPS = [['시기', /여행 일정이 정해져|예상 여행 시기|출발일에 해당하는 월/], ['지역', /지역은 어디일까요|지역의 상품이 선택 가능/], ['기간', /기간은 얼마나|어느 정도를 선호/], ['선사', /원하시는 선사를/]];
+  const STEPS = [['시기', /여행 일정이 정해져|예상 여행 시기|출발일에 해당하는 월/], ['지역', /지역은 어디일까요|지역의 상품이 선택 가능/], ['기간', /기간은 얼마나|어느 정도를 선호/], ['선사', /선사 선택 가이드 라인/]];
   const cases = {
     '여름': ['지역', '기간', '선사'], '6월': ['지역', '기간', '선사'], '7월 알래스카': ['기간', '선사'], '여름 알래스카 7박': ['선사'], '여름 홀랜드': ['지역', '기간'],
     '알래스카': ['시기', '기간', '선사'], '알래스카 7박 홀랜드': ['시기'], '어린이와 여름': ['지역', '기간'], '어린이와 카리브해': ['시기', '기간'], '6월 알래스카 홀랜드 7박': [],
@@ -240,7 +246,7 @@ test('AI 검색에서 말한 기준은 다시 묻지 않고, 남은 기준(시�
       if (/정해져/.test(s.title())) await s.click('예');
       else if (press('.cur-season')) { /* 고르면 바로 넘어간다 */ }
       else if (step === '기간') press('.cur-chip');
-      else if (step) { press(step === '선사' ? '.cur-brand' : step === '시기' ? '.cur-month' : '.cur-chip'); press('.cur-primary'); }
+      else if (step) { press(step === '선사' ? '.cur-pick' : step === '시기' ? '.cur-month' : '.cur-chip'); if (step !== '선사') press('.cur-primary'); }
       else press('.cur-primary');
       await new Promise((r) => setTimeout(r, 5));
     }

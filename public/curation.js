@@ -379,54 +379,41 @@ export function mountCuration(root, { core, options, months: available, loadBran
       const en = el('span', 'cur-tier-en', t.en);
       en.lang = 'en';
       head.append(en, el('h3', '', t.name));
-      const body = el('div', 'cur-tier-body');
-      body.append(words('cur-tier-lead', t.lead), more);
-      sec.append(head, body);
-      if (!t.brands.some((id) => open[id])) body.append(el('p', 'cur-error', '선택하신 조건에는 상품이 없습니다.'));
-      return sec;
-    });
-    const cards = el('div', 'cur-cards');
-    for (const t of TIERS) {
-      const card = el('div', 'cur-card');
-      card.dataset.tier = t.key;
-      card.dataset.reveal = '';
       const { headline, ...facts } = t.card;
-      const dl = el('dl');
+      head.append(el('p', 'cur-tier-head', headline));
+      const dl = el('dl', 'cur-facts');
       Object.entries(facts).forEach(([k, v], i) => {
         const fact = el('div', 'cur-fact');
         fact.style.setProperty('--i', String(i));
         fact.append(el('dt', '', k), el('dd', '', fill(v)));
         dl.append(fact);
       });
-      card.append(el('p', 'cur-card-name', t.name), el('p', 'cur-card-head', headline), dl);
-      cards.append(card);
-    }
-    show(TIPS_TITLE, ...texts, cards,
-      row(button('선사 선택하기', askBrands, 'cur-btn cur-primary'), button('조건 수정하기', edit)));
+      const body = el('div', 'cur-tier-body');
+      body.append(words('cur-tier-lead', t.lead), more, dl, choice(t, t.brands.filter((id) => open[id]), open));
+      sec.append(head, body);
+      return sec;
+    });
+    show(TIPS_TITLE, el('p', 'cur-note', '마음에 드는 카테고리의 선택하기를 누르시면 해당 선사의 일정을 바로 보여 드립니다. 요금은 2인 1실 기준 1인 요금입니다.'),
+      ...texts, row(button('조건 수정하기', edit)));
     mountReveal(root, doc.defaultView);
   }
 
-  function askBrands() {
-    const found = core.brandSummaries(results, state);
-    const next = button('결과 보기', showResults, 'cur-btn cur-primary');
-    next.disabled = !state.brands.length;
-    const groups = TIERS.map((t) => {
-      const chips = t.brands.filter((id) => found[id]).map((id) => {
-        const s = found[id];
-        const b = button('', () => { toggle(state.brands, id, b); next.disabled = !state.brands.length; }, 'cur-brand');
-        b.setAttribute('aria-pressed', String(state.brands.includes(id)));
-        b.append(el('strong', '', options.brands.find((x) => x.id === id)?.label ?? id),
-          el('span', '', s.minPrice === null ? '요금 확인 필요' : `1인 ${formatPrice(s.minPrice, s.currency)}부터`));
-        return b;
-      });
-      if (!chips.length) return null;
-      const sec = el('section', 'cur-tier');
-      sec.dataset.tier = t.key;
-      sec.append(el('h3', '', t.name), row(...chips));
-      return sec;
-    }).filter(Boolean);
-    show('원하시는 선사를 골라 주세요', el('p', 'cur-note', '여러 곳을 고를 수 있습니다. 요금은 2인 1실 기준 1인 요금이며, 선사마다 통화가 달라 숫자만으로 비교할 수 없습니다.'),
-      ...groups, row(next, button('이전', tips)));
+  /** 카테고리 카드의 맨 아래: 조건에 맞는 선사와 시작 요금, 선택하기 버튼. 누르면 그 선사들의 일정을 바로 보여 준다. */
+  function choice(tier, brands, found) {
+    if (!brands.length) return el('p', 'cur-error', '선택하신 조건에는 상품이 없습니다.');
+    const box = el('div', 'cur-choice');
+    const lines = el('ul', 'cur-lines');
+    for (const id of brands) {
+      const { minPrice, currency } = found[id];
+      const li = el('li');
+      li.append(el('strong', '', options.brands.find((x) => x.id === id)?.label ?? id),
+        el('span', '', minPrice === null ? '요금 확인 필요' : `1인 ${formatPrice(minPrice, currency)}부터`));
+      lines.append(li);
+    }
+    const pick = button('선택하기', () => { state.brands = [...brands]; showResults(); }, 'cur-btn cur-pick');
+    pick.setAttribute('aria-label', `${tier.name} 선택하기`);
+    box.append(lines, pick);
+    return box;
   }
 
   function showResults() {

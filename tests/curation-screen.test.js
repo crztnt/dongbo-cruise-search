@@ -42,16 +42,22 @@ async function setup(months = ['2027-07', '2027-08'], extra = {}) {
     assert.ok(b, `버튼 없음: ${text}`);
     b.click(); await tick();
   };
+  // 카테고리 설명 안의 선택하기를 누른다
+  const pick = async (name) => {
+    const tier = [...root.querySelectorAll('.cur-tier')].find((x) => x.querySelector('h3').textContent === name);
+    assert.ok(tier?.querySelector('.cur-pick'), `선택하기 없음: ${name}`);
+    tier.querySelector('.cur-pick').click(); await tick();
+  };
   // 달력에서 달을 누르고 다음으로 넘어간다
   const month = async (...names) => {
     for (const b of root.querySelectorAll('.cur-month[aria-pressed="true"]')) b.click();
     for (const n of names) await click(n);
     await click('다음');
   };
-  return { scrolled, root, click, month, text: () => root.textContent, searches: () => searches };
+  return { scrolled, root, click, pick, month, text: () => root.textContent, searches: () => searches };
 }
 
-test('예 → 월 → 지역 → 기간 → 정리 → 꿀팁 → 선사 → 결과', async () => {
+test('예 → 월 → 지역 → 기간 → 정리 → 선사 가이드 → 결과', async () => {
   const s = await setup();
   assert.match(s.text(), /여행 일정이 정해져 있나요/);
   await s.click('예');
@@ -69,13 +75,9 @@ test('예 → 월 → 지역 → 기간 → 정리 → 꿀팁 → 선사 → 결
   await s.click('1~7박');
   assert.match(s.text(), /2027년 7월에 출발하는 알래스카 지역의 1~7박 여행/);
   await s.click('큐레이션 계속하기');
-  assert.match(s.text(), /동보항공 크루즈 TMI가 드리는 크루즈 여행 선택 꿀팁/);
+  assert.match(s.text(), /선사 선택 가이드 라인/);
   assert.match(s.text(), /최장 139일/);
-  assert.equal(s.root.querySelectorAll('.cur-card').length, 3);
-  await s.click('선사 선택하기');
-  assert.ok(![...s.root.querySelectorAll('button')].some((b) => b.textContent.startsWith('씨번')), '조건에 상품이 없는 선사는 숨긴다');
-  await s.click('홀랜드');
-  await s.click('결과 보기');
+  await s.pick('프리미엄');
   assert.equal(s.root.querySelectorAll('article.card').length, 1);
 });
 
@@ -221,7 +223,7 @@ test('미성년 자녀 동반 테마는 디즈니를 추천하고 시기·지역
 test('결과 맨 위의 두 버튼과 아니오 화면에서 조건 검색 화면으로 넘어간다', async () => {
   const s = await setup();
   await s.click('예'); await s.month('7월'); await s.click('알래스카'); await s.click('다음'); await s.click('1~7박');
-  await s.click('큐레이션 계속하기'); await s.click('선사 선택하기'); await s.click('홀랜드'); await s.click('결과 보기');
+  await s.click('큐레이션 계속하기'); await s.pick('프리미엄');
   const first = s.root.querySelector('.cur > .cur-title + .cur-match + .cur-row');
   assert.deepEqual([...first.querySelectorAll('button')].map((b) => b.textContent), ['다른 선사로 찾아볼까요?', '다른 조건으로 찾아볼까요?']);
   await s.click('다른 선사로');
@@ -240,8 +242,7 @@ test('글로 적는 칸 없이 모두 눌러서 답한다', async () => {
   await s.click('1~7박'); noInput();
   assert.deepEqual([...s.root.querySelectorAll('.cur-trail span')].map((x) => x.textContent), ['2027년 7월', '알래스카', '1~7박']);
   await s.click('큐레이션 계속하기'); noInput();
-  await s.click('선사 선택하기'); noInput();
-  await s.click('홀랜드'); await s.click('결과 보기'); noInput();
+  await s.pick('프리미엄'); noInput();
 });
 
 test('달력은 2027년부터 2029년까지만 해마다 나란히 보여 준다', async () => {
@@ -271,11 +272,28 @@ test('결과: 조건에 맞는 추천 패키지를 맨 앞에 함께 보여 준�
   await s.click('다음');
   await s.click('1~7박');
   await s.click('큐레이션 계속하기');
-  await s.click('선사 선택하기');
-  await s.click('홀랜드');
-  await s.click('결과 보기');
+  await s.pick('프리미엄');
   const sections = [...s.root.querySelectorAll('section.brand')];
   assert.equal(sections[0].querySelector('h2').textContent, '2027 추천 패키지');
   assert.deepEqual([...sections[0].querySelectorAll('.card-title')].map((x) => x.textContent), ['상품1 8박10일']);
   assert.ok(sections.length > 1);
+});
+
+test('카테고리마다 설명, 요약표, 포함 선사, 선택하기가 한 카드에 있고 누르면 바로 일정이 나온다', async () => {
+  const s = await setup();
+  await s.click('예'); await s.month('7월'); await s.click('알래스카'); await s.click('다음'); await s.click('1~7박');
+  await s.click('큐레이션 계속하기');
+  const tiers = [...s.root.querySelectorAll('.cur-tier')];
+  assert.deepEqual(tiers.map((t) => t.querySelector('h3').textContent), ['프리미엄', '럭셔리', '울트라 럭셔리']);
+  for (const t of tiers) assert.deepEqual([...t.querySelectorAll('dl dt')].map((x) => x.textContent), ['서비스', '선박', '다이닝·음료', '일정', '추천']);
+  assert.equal(s.root.querySelector('.cur-card'), null, '요약표를 따로 두지 않는다');
+  assert.ok(![...s.root.querySelectorAll('button')].some((b) => b.textContent === '선사 선택하기'));
+  const [premium, , ultra] = tiers;
+  assert.equal(premium.querySelector('.cur-pick').textContent, '선택하기');
+  assert.equal(premium.querySelector('.cur-pick').getAttribute('aria-label'), '프리미엄 선택하기');
+  assert.match(premium.querySelector('.cur-lines').textContent, /홀랜드.*1인 \$1,000부터/);
+  assert.equal(ultra.querySelector('.cur-pick'), null, '상품이 없는 카테고리는 고를 수 없다');
+  assert.match(ultra.textContent, /선택하신 조건에는 상품이 없습니다/);
+  await s.pick('프리미엄');
+  assert.ok(s.root.querySelectorAll('article.card').length);
 });
