@@ -35,7 +35,7 @@ export function packageChoice(form) {
 }
 
 // 다른 검색 조건과 견줄 때 쓰는 지역과 선사. 이 표에 없는 선사(MSC)는 선사를 고르지 않은 검색에만 나온다.
-const REGION = { alaska: 'alaska', 'northern-europe': 'northern-europe', tahiti: 'south-pacific', korea: 'asia' };
+const REGION = { alaska: 'alaska', 'northern-europe': 'northern-europe', tahiti: 'south-pacific', korea: ['asia', 'korea'] };
 const BRAND = [['hal', /홀랜드/], ['disney', /디즈니/], ['ponant', /포낭/], ['pg', /폴\s*고갱/], ['sbn', /씨번|시본/]];
 
 /** 오늘(한국 날짜, YYYY-MM-DD) */
@@ -68,7 +68,7 @@ export function matchPackages(data, { months = [], ranges = [], regions = [], br
   const visits = (i) => places[anyPlace ? 'some' : 'every']((p) => `${i.title} ${i.route ?? ''}`.includes(p));
   return onSale(data, today).filter((i) => (!months.length || months.some((m) => i.date?.startsWith(m)))
     && (!ranges.length || (i.date && ranges.some((r) => core.inRange(i.date, r))))
-    && (!regions.length || regions.includes(REGION[i.group]))
+    && (!regions.length || [REGION[i.group]].flat().some((k) => regions.includes(k)))
     && (!brands.length || brands.includes(BRAND.find(([, name]) => name.test(i.line ?? ''))?.[0]))
     && (!nights || nightsFit(i.title, nights, core.bucketHolds))
     && (!places.length || visits(i))

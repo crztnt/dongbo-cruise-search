@@ -11,6 +11,7 @@ import { PACKAGE_GROUP, koreaToday, matchPackages, packageChoice, packagesFor, p
 import { selectionSummary, matchText } from './summary.js';
 import { enhanceSelect } from './dropdown.js';
 import { regionsForBrands } from './brand-options.js';
+import { KOREA, koreaEmbarks, tagKorea, withKorea } from './korea.js';
 import { mountCuration } from './curation.js';
 import { mountScenery } from './curation-scenery.js';
 import { mountMotion } from './curation-motion.js';
@@ -35,7 +36,7 @@ function showCuration(on) {
 }
 
 const getJson = async (name) => {
-  if (!cache.has(name)) cache.set(name, fetch(`data/${name}.json`).then((r) => { if (!r.ok) throw new Error(name); return r.json(); }));
+  if (!cache.has(name)) cache.set(name, fetch(`data/${name}.json`).then((r) => { if (!r.ok) throw new Error(name); return r.json(); }).then(tagKorea));
   return cache.get(name);
 };
 
@@ -170,7 +171,7 @@ function refreshRegions() {
   const select = $('#region');
   const prev = select.value;
   select.replaceChildren(select.options[0]);
-  fillSelect(select, regionsForBrands(options.regions, options.brands, checked('brands')), 'key', 'ko');
+  fillSelect(select, withKorea(regionsForBrands(options.regions, options.brands, checked('brands')), options.brands, checked('brands')), 'key', 'ko');
   select.value = [...select.options].some((o) => o.value === prev) ? prev : '';
 }
 
@@ -189,7 +190,7 @@ async function refreshEmbarks() {
   const keep = new Set(checked('embark')); // 아직 목록에 있는 선택은 유지, 없어진 도시는 해제
   const box = $('#embarks');
   box.replaceChildren();
-  for (const g of groupEmbarks([...ports])) {
+  for (const g of region === KOREA.key ? koreaEmbarks(ports) : groupEmbarks([...ports])) {
     const title = document.createElement('div');
     title.className = 'embark-group-title';
     title.textContent = g.label;

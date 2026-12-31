@@ -120,6 +120,14 @@ test('맨 위에 "크루즈 패키지" 구역이 따로 있고, 그 아래에 �
   assert.ok(second.querySelector('#brands'));
 });
 
+test('지역·박수·선박의 제목은 숨은 기본 드롭다운을 누르지 않는다(label 로 감싸지 않는다)', () => {
+  for (const id of ['region', 'nights', 'ship']) {
+    const select = doc.querySelector('#' + id);
+    assert.equal(select.closest('label'), null, id);
+    assert.ok(doc.querySelector('#' + select.getAttribute('aria-labelledby')).textContent.trim());
+  }
+});
+
 test('선사 카테고리가 조회 조건의 위쪽(출발 월보다 앞)에 있다', () => {
   const html = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
   const iBrand = html.indexOf('id="brands"');

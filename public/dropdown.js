@@ -24,6 +24,10 @@ export function enhanceSelect(select) {
   trigger.setAttribute('aria-controls', id);
   const label = doc.createElement('span');
   label.className = 'dd-label';
+  label.id = `${id}-value`;
+  // 제목은 label 태그가 아니라 aria-labelledby 로 잇는다. label 로 감싸면 항목을 누를 때 숨은 기본 드롭다운까지 눌린다.
+  const title = select.getAttribute('aria-labelledby');
+  if (title) trigger.setAttribute('aria-labelledby', `${title} ${label.id}`);
   const caret = doc.createElement('span');
   caret.className = 'dd-caret';
   caret.innerHTML = CHEVRON;
@@ -31,9 +35,17 @@ export function enhanceSelect(select) {
 
   const menu = doc.createElement('div');
   menu.className = 'dd-menu';
-  menu.id = id;
-  menu.setAttribute('role', 'listbox');
   menu.hidden = true;
+  const list = doc.createElement('div');
+  list.className = 'dd-list';
+  list.id = id;
+  list.setAttribute('role', 'listbox');
+  // 출발 월처럼 고른 뒤에도 열어 두고 완료를 눌러 닫는다
+  const done = doc.createElement('button');
+  done.type = 'button';
+  done.className = 'dd-done';
+  done.textContent = '완료';
+  menu.append(list, done);
   wrap.append(trigger, menu);
 
   let active = -1;
@@ -43,7 +55,8 @@ export function enhanceSelect(select) {
     const sel = select.options[select.selectedIndex];
     label.textContent = sel ? sel.textContent : '';
     label.classList.toggle('dd-placeholder', !select.value);
-    menu.replaceChildren();
+    const scrolled = list.scrollTop;
+    list.replaceChildren();
     const add = (o, parent) => {
       const li = doc.createElement('div');
       li.className = 'dd-opt';
@@ -64,19 +77,20 @@ export function enhanceSelect(select) {
         g.className = 'dd-group';
         g.textContent = node.label;
         g.setAttribute('role', 'presentation');
-        menu.appendChild(g);
-        for (const o of node.children) add(o, menu);
-      } else if (node.tagName === 'OPTION') add(node, menu);
+        list.appendChild(g);
+        for (const o of node.children) add(o, list);
+      } else if (node.tagName === 'OPTION') add(node, list);
     }
+    list.scrollTop = scrolled; // 열어 둔 채 고르면 보던 자리를 지킨다
     active = items().findIndex((e) => e.getAttribute('aria-selected') === 'true');
   }
 
   function highlight(i) {
-    const list = items();
-    if (!list.length) return;
-    active = (i + list.length) % list.length;
-    list.forEach((e, k) => e.classList.toggle('dd-active', k === active));
-    list[active].scrollIntoView?.({ block: 'nearest' });
+    const all = items();
+    if (!all.length) return;
+    active = (i + all.length) % all.length;
+    all.forEach((e, k) => e.classList.toggle('dd-active', k === active));
+    all[active].scrollIntoView?.({ block: 'nearest' });
   }
 
   function open() {
@@ -86,7 +100,7 @@ export function enhanceSelect(select) {
     // 아래 공간이 모자라면(검색 막대·화면 끝) 위로 펼친다
     const r = trigger.getBoundingClientRect();
     const room = (win.innerHeight || 0) - r.bottom - 90;
-    wrap.classList.toggle('dd-up', room < Math.min(menu.scrollHeight, 280) && r.top > room);
+    wrap.classList.toggle('dd-up', room < Math.min(menu.scrollHeight, 340) && r.top > room);
     highlight(Math.max(active, 0));
   }
   function close() {
@@ -97,7 +111,6 @@ export function enhanceSelect(select) {
   function choose(i) {
     const li = items()[i];
     if (!li) return;
-    close();
     if (select.value !== li.dataset.value) {
       select.value = li.dataset.value;
       select.dispatchEvent(new win.Event('change', { bubbles: true }));
@@ -108,6 +121,8 @@ export function enhanceSelect(select) {
 
   trigger.addEventListener('click', () => (menu.hidden ? open() : close()));
   menu.addEventListener('click', (e) => {
+    e.preventDefault(); // label 안에 넣어 쓰더라도 숨은 기본 드롭다운이 눌리지 않게 한다
+    if (e.target === done) { close(); trigger.focus?.(); return; }
     const li = e.target.closest?.('[role=option]');
     if (li) choose(items().indexOf(li));
   });
@@ -117,10 +132,11 @@ export function enhanceSelect(select) {
       e.preventDefault();
       if (menu.hidden) open(); else highlight(active + (e.key === 'ArrowDown' ? 1 : -1));
     } else if (e.key === 'Enter' || e.key === ' ') {
-      if (!menu.hidden) { e.preventDefault(); choose(active); }
+      if (!menu.hidden) { e.preventDefault(); choose(active); close(); }
     } else if (e.key === 'Tab') close();
   });
-  doc.addEventListener('click', (e) => { if (!wrap.contains(e.target)) close(); });
+  // 고르면 목록을 다시 그려 누른 항목이 이미 화면에 없을 수 있으므로, 누를 때의 경로로 안팎을 가린다
+  doc.addEventListener('click', (e) => { if (!e.composedPath().includes(wrap)) close(); });
 
   new win.MutationObserver(sync).observe(select, { childList: true, subtree: true, characterData: true });
   select.addEventListener('change', sync);

@@ -97,6 +97,9 @@ test('추천 패키지: 출발 월·선사·지역이 맞는 상품만 다른 �
   assert.deepEqual(match({ regions: ['alaska'] }), [64]);
   assert.deepEqual(match({ regions: ['south-pacific'] }), [62]);
   assert.deepEqual(match({ regions: ['asia'] }), [121, 125], '국내출발 상품은 아시아');
+  assert.deepEqual(match({ regions: ['korea'] }), [121, 125]);
+  assert.deepEqual(match({ regions: ['korea'], embarks: ['인천'] }), [125]);
+  assert.deepEqual(match({ regions: ['korea'], embarks: ['부산'] }), [121]);
   assert.deepEqual(match({ regions: ['alaska'], months: ['2027-06'] }), []);
 });
 

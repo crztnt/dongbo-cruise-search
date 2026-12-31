@@ -196,8 +196,10 @@ body.embed .brand-body { grid-template-columns:repeat(auto-fill,minmax(300px,1fr
 .dd-label.dd-placeholder { color:var(--muted); font-weight:400; }
 .dd-caret { display:flex; color:var(--muted); transition:transform .18s; }
 .dd-trigger[aria-expanded="true"] .dd-caret { transform:rotate(180deg); color:var(--accent); }
-.dd-menu { position:absolute; z-index:30; left:0; right:0; top:calc(100% + 6px); max-height:280px; overflow-y:auto; padding:6px; border:1px solid var(--edge); border-radius:14px; background:#fff; box-shadow:0 14px 32px rgba(20,24,29,.16), 0 2px 6px rgba(20,24,29,.06); }
+.dd-menu { position:absolute; z-index:30; left:0; right:0; top:calc(100% + 6px); overflow:hidden; border:1px solid var(--edge); border-radius:14px; background:#fff; box-shadow:0 14px 32px rgba(20,24,29,.16), 0 2px 6px rgba(20,24,29,.06); }
 .dd-menu[hidden] { display:none; }
+.dd-list { max-height:280px; overflow-y:auto; padding:6px; }
+.dd-done { display:block; width:calc(100% - 20px); margin:8px 10px 10px; padding:10px; font-size:.95rem; }
 .dd-group { position:sticky; top:-6px; margin:0 -6px; padding:10px 14px 5px; background:#fff; font-size:.7rem; font-weight:800; letter-spacing:.1em; color:var(--muted); }
 .dd-group:not(:first-child) { margin-top:4px; border-top:1px solid var(--line); }
 .dd-opt { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 12px; border-radius:9px; font-size:.93rem; cursor:pointer; color:var(--ink); }

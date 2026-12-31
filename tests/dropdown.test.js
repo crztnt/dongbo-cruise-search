@@ -38,7 +38,7 @@ test('드롭다운: 그룹 제목과 항목을 디자인된 목록으로 보여 
   void dom;
 });
 
-test('드롭다운: 항목을 누르면 select 값이 바뀌고 change 가 form 까지 올라가며 목록이 닫힌다', () => {
+test('드롭다운: 항목을 누르면 select 값이 바뀌고 change 가 form 까지 올라간다. 목록은 완료를 눌러야 닫힌다', () => {
   const { doc, select, form } = setup();
   let changes = 0;
   form.addEventListener('change', () => { changes += 1; });
@@ -47,6 +47,23 @@ test('드롭다운: 항목을 누르면 select 값이 바뀌고 change 가 form 
   assert.equal(select.value, 'B');
   assert.equal(changes, 1);
   assert.equal(doc.querySelector('.dd-trigger').textContent.trim(), '잔담');
+  assert.equal(doc.querySelector('[aria-selected=true]').textContent.trim(), '잔담');
+  assert.equal(doc.querySelector('.dd-menu').hidden, false);
+  const done = doc.querySelector('.dd-menu .dd-done');
+  assert.equal(done.textContent, '완료');
+  assert.equal(done.type, 'button');
+  done.click();
+  assert.ok(doc.querySelector('.dd-menu').hidden);
+});
+
+test('드롭다운: 목록을 누른 것이 제목(label)을 누른 것으로 이어져 다시 열리지 않는다', () => {
+  const { doc, dom } = setup();
+  doc.querySelector('.dd-trigger').click();
+  for (const sel of ['[role=option]', '.dd-group', '.dd-done']) {
+    const click = new dom.window.MouseEvent('click', { bubbles: true, cancelable: true });
+    doc.querySelector(sel).dispatchEvent(click);
+    assert.ok(click.defaultPrevented, sel);
+  }
   assert.ok(doc.querySelector('.dd-menu').hidden);
 });
 

@@ -49,9 +49,10 @@
       </fieldset>
 
       <div class="row">
-        <label>지역
-          <select id="region" name="region"><option value="">전체</option></select>
-        </label>
+        <div class="field">
+          <span class="field-label" id="region-label">지역</span>
+          <select id="region" name="region" aria-labelledby="region-label"><option value="">전체</option></select>
+        </div>
         <div class="field">
           <span class="field-label">출발지 <small>(여러 곳 선택 가능)</small></span>
           <button type="button" id="embark-trigger" class="select-trigger" aria-expanded="false" aria-controls="embark-panel">
@@ -61,16 +62,18 @@
             <div id="embarks"></div>
             <div class="embark-actions">
               <button type="button" id="embark-clear" class="ghost">선택 해제</button>
-              <button type="button" id="embark-done" class="ghost">닫기</button>
+              <button type="button" id="embark-done" class="ghost">완료</button>
             </div>
           </div>
         </div>
-        <label>박수
-          <select id="nights" name="nights"><option value="">전체</option></select>
-        </label>
-        <label>선박
-          <select id="ship" name="ship"><option value="">전체</option></select>
-        </label>
+        <div class="field">
+          <span class="field-label" id="nights-label">박수</span>
+          <select id="nights" name="nights" aria-labelledby="nights-label"><option value="">전체</option></select>
+        </div>
+        <div class="field">
+          <span class="field-label" id="ship-label">선박</span>
+          <select id="ship" name="ship" aria-labelledby="ship-label"><option value="">전체</option></select>
+        </div>
       </div>
 
       <div class="submit-bar">
