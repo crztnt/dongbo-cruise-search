@@ -7,6 +7,7 @@ import { monthWindow, groupByYear, monthSummary } from './months.js';
 import { groupEmbarks } from './src/embark-regions.js';
 import { embarkCity, embarkCitiesInRegion, shipsForSelection } from './src/snapshot.js';
 import { groupBrandsByTier } from './brand-tiers.js';
+import { PACKAGE_GROUP, packageConditions, stillFits } from './packages.js';
 import { selectionSummary, matchText } from './summary.js';
 import { enhanceSelect } from './dropdown.js';
 import { regionsForBrands } from './brand-options.js';
@@ -209,6 +210,41 @@ function setEmbarkPanel(open) {
   $('#embark-trigger').setAttribute('aria-expanded', String(open));
 }
 
+/** 선사 카테고리의 한 줄: 왼쪽은 이름, 오른쪽은 고르는 버튼들. */
+function tierRow({ key, label }, buttons) {
+  const row = document.createElement('div');
+  row.className = 'tier';
+  row.dataset.tier = key;
+  const title = document.createElement('div');
+  title.className = 'tier-title';
+  title.textContent = label;
+  const chips = document.createElement('div');
+  chips.className = 'chips';
+  chips.append(...buttons);
+  row.append(title, chips);
+  return row;
+}
+
+/** 추천 패키지를 고르면 조건 칸을 그 패키지에 맞게 채우고, 풀면 비운다. 한 번에 하나만 고를 수 있다. */
+async function applyPackage(input) {
+  for (const i of document.querySelectorAll('input[name="package"]')) if (i !== input) i.checked = false;
+  const p = input.checked ? PACKAGE_GROUP.items.find((x) => x.id === input.value) : null;
+  const c = packageConditions(p, [...document.querySelectorAll('input[name="months"]')].map((i) => i.value));
+  $('#region').value = '';
+  $('#ship').value = '';
+  for (const i of document.querySelectorAll('input[name="embark"]')) i.checked = false;
+  await fillForm({ brands: options.brands.map((b) => b.id), regions: c.region ? [c.region] : [], months: c.months, nights: '', embarks: c.embarks, ships: [] });
+  if (c.months.length) showYear(years.findIndex((y) => String(y.year) === PACKAGE_GROUP.year));
+}
+
+/** 고객이 조건을 바꿔 고른 패키지와 달라지면 패키지 표시를 푼다. */
+function syncPackage() {
+  const input = $('input[name="package"]:checked');
+  if (!input) return;
+  const p = PACKAGE_GROUP.items.find((x) => x.id === input.value);
+  if (!stillFits(p, { region: $('#region').value, months: checked('months'), embarks: checked('embark') })) input.checked = false;
+}
+
 async function init() {
   [options, manifest] = await Promise.all([getJson('options'), getJson('manifest')]);
   buildMonths();
@@ -216,20 +252,13 @@ async function init() {
   if (stamp && manifest.generatedAt) stamp.textContent = `일정 데이터 갱신: ${formatStamp(manifest.generatedAt)} (UTC) · 매일 자동 갱신`;
   fillSelect($('#nights'), options.nights, 'key', 'ko');
   enhanceSelect($('#region')); enhanceSelect($('#nights')); enhanceSelect($('#ship')); // 모양 있는 드롭다운으로 교체(값은 원래 select 가 가진다)
-  for (const g of groupBrandsByTier(options.brands)) {
-    const row = document.createElement('div');
-    row.className = 'tier';
-    row.dataset.tier = g.key;
-    const title = document.createElement('div');
-    title.className = 'tier-title';
-    title.textContent = g.label;
-    const chips = document.createElement('div');
-    chips.className = 'chips';
-    for (const b of g.brands) chips.appendChild(chip('brands', b.id, b.label, true));
-    row.append(title, chips);
-    $('#brands').appendChild(row);
-  }
-  $('#brands').addEventListener('change', () => { refreshRegions(); embarkReady = refreshEmbarks(); });
+  for (const g of groupBrandsByTier(options.brands)) $('#brands').appendChild(tierRow(g, g.brands.map((b) => chip('brands', b.id, b.label, true))));
+  $('#brands').appendChild(tierRow(PACKAGE_GROUP, PACKAGE_GROUP.items.map((p) => chip('package', p.id, p.label, false))));
+  $('#brands').addEventListener('change', (e) => {
+    if (e.target.name === 'package') { embarkReady = applyPackage(e.target); return; }
+    refreshRegions();
+    embarkReady = refreshEmbarks();
+  });
   $('#region').addEventListener('change', () => { embarkReady = refreshEmbarks(); });
   $('#nights').addEventListener('change', () => { embarkReady = refreshShips(); });
   $('#embarks').addEventListener('change', () => { refreshEmbarkSummary(); embarkReady = refreshShips(); });
@@ -274,7 +303,7 @@ async function init() {
   const run = () => startSearch(new FormData(form)).catch(() => showMessage('검색 중 문제가 생겼습니다. 새로고침 후 다시 시도해 주세요.'));
   form.addEventListener('submit', (e) => { e.preventDefault(); run().then(scrollToResults); });
   // 검색 결과가 한 번 표시된 뒤에는 조건을 바꾸는 즉시 결과를 다시 보여 준다(검색 버튼 불필요).
-  form.addEventListener('change', () => { if (searched) embarkReady.then(run); }); // 출발지 목록이 갱신된 뒤에 검색한다
+  form.addEventListener('change', () => embarkReady.then(() => { syncPackage(); if (searched) run(); })); // 출발지 목록이 갱신된 뒤에 검색한다
   $('#reset')?.addEventListener('click', resetAll);
 }
 
