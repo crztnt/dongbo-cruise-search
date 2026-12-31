@@ -5,15 +5,17 @@ import { TIPS_TITLE, TIERS, THEMES, SEASONS, CALENDAR_YEARS } from './curation-c
 import { renderCard, formatPrice } from './render.js';
 import { appendPaged } from './paging.js';
 import { mountReveal } from './curation-reveal.js';
+import { koreaToday, matchPackages, packageSection } from './packages.js';
 
 const monthLabel = (m) => `${m.slice(0, 4)}년 ${Number(m.slice(5))}월`;
 
-export function mountCuration(root, { core, options, months: available, loadBrand, loadItinerary, onSearch, onStep, onHome, now = new Date() }) {
+export function mountCuration(root, { core, options, months: available, loadBrand, loadItinerary, loadPackages = async () => null, onSearch, onStep, onHome, now = new Date() }) {
   const doc = root.ownerDocument;
   let state;
   let all = null; // 모든 일정
   let results = null; // 질문에 쓰는 일정(AI 검색에서 말한 선사·기항지 등으로 좁힌다)
   let narrow = null;
+  let shop = null; // 쇼핑몰의 추천 패키지 상품
   let shown = false;
 
   const el = (tag, className, text) => {
@@ -68,7 +70,8 @@ export function mountCuration(root, { core, options, months: available, loadBran
 
   async function loadAll() {
     if (all) return all;
-    const files = await Promise.all(options.brands.map((b) => loadBrand(b.id)));
+    const [files, packages] = await Promise.all([Promise.all(options.brands.map((b) => loadBrand(b.id))), loadPackages()]);
+    shop = packages;
     all = files.flatMap((f) => core.mergeResults(Object.values(f.months).flatMap((m) => m.results)));
     results ??= all;
     return all;
@@ -242,7 +245,7 @@ export function mountCuration(root, { core, options, months: available, loadBran
     show('고객님께 맞는 크루즈 일정입니다', matchNote(),
       ...(pool.length || !state.theme ? [] : [el('p', 'cur-note', '추천 선사에는 이 지역 상품이 없어 다른 선사의 상품을 보여 드립니다.')]),
       row(directSearch(), button('조건 수정하기', edit)),
-      ...brandSections());
+      ...resultSections(pool));
   }
 
   // AI 검색에서 조건을 모두 말해 물을 것이 없을 때: 일정을 바로 펼치지 않고 조건부터 확인한다
@@ -427,8 +430,24 @@ export function mountCuration(root, { core, options, months: available, loadBran
   }
 
   function showResults() {
+    // 고를 수 있는 선사를 모두 골랐으면 선사를 가리지 않는 것과 같다
+    const everyBrand = !state.fixedBrands && Object.keys(core.brandSummaries(results, state)).every((id) => state.brands.includes(id));
     show('고객님께 맞는 크루즈 일정입니다', matchNote(),
-      row(button('다른 선사로 찾아볼까요?', () => onSearch({ without: ['brands'] })), button('다른 조건으로 찾아볼까요?', onSearch)), ...brandSections());
+      row(button('다른 선사로 찾아볼까요?', () => onSearch({ without: ['brands'] })), button('다른 조건으로 찾아볼까요?', onSearch)), ...resultSections(everyBrand ? [] : state.brands));
+  }
+
+  /** 결과 구역들. 조건에 맞는 쇼핑몰 상품을 맨 앞에 둔다. brands: 상품을 거를 선사(가리지 않으면 빈 배열) */
+  function resultSections(brands) {
+    const { asked, months, ranges, regions, nights } = state;
+    const l = asked?.labels ?? {};
+    const packs = matchPackages(shop, {
+      months, ranges, regions, brands, nights, embarks: asked?.embark?.length ? conditions().embarks.map((e) => e.split(/[,(]/)[0].trim()) : [],
+      places: asked?.places ?? [], anyPlace: asked?.anyPlace, unknown: Boolean(l.ships || l.price || l.discount),
+    }, koreaToday(now), core);
+    if (!packs.length) return brandSections();
+    const { section, fit } = packageSection(packs, doc);
+    queueMicrotask(fit); // 화면에 붙은 뒤에 칸 수를 잰다
+    return [section, ...brandSections()];
   }
 
   function brandSections() {

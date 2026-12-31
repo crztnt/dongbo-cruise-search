@@ -112,7 +112,15 @@ test('조회 컬럼은 미색 배경으로 결과 영역과 구분되고, 결과
   assert.ok(mainW && Number(mainW[1]) >= 1800, '전체 폭 1800px 이상');
 });
 
-test('선사 카테고리가 조회 조건의 맨 위(출발 월보다 앞)에 있다', () => {
+test('맨 위에 "크루즈 패키지" 구역이 따로 있고, 그 아래에 선사 카테고리가 온다', () => {
+  const [first, second] = doc.querySelectorAll('#search-form > fieldset');
+  assert.equal(first.querySelector('legend').textContent, '크루즈 패키지');
+  assert.ok(first.querySelector('#packages'));
+  assert.equal(second.querySelector('legend').textContent, '선사 카테고리');
+  assert.ok(second.querySelector('#brands'));
+});
+
+test('선사 카테고리가 조회 조건의 위쪽(출발 월보다 앞)에 있다', () => {
   const html = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
   const iBrand = html.indexOf('id="brands"');
   assert.ok(iBrand > 0 && iBrand < html.indexOf('id="month-trigger"'), '선사 → 월 순서');

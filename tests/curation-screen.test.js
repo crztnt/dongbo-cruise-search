@@ -29,6 +29,7 @@ async function setup(months = ['2027-07', '2027-08'], extra = {}) {
   dom.window.Element.prototype.scrollIntoView = function into(opts) { scrolled.push([this.className, this.parentElement.textContent, opts.block]); };
   mountCuration(root, {
     core, onSearch: () => { searches += 1; }, options, months, now: new Date('2026-12-24'),
+    loadPackages: async () => extra.packages ?? null,
     loadBrand: async (id) => ({ months: { m: { results: [...DATA[id], ...(extra[id] ?? [])] } } }),
   });
   const tick = () => new Promise((r) => setTimeout(r, 0));
@@ -260,3 +261,21 @@ test('다음 질문으로 넘어가면 질문 제목이 보이도록 올려 주�
   assert.equal(s.scrolled.length, 1, '같은 질문 안에서 고를 때는 움직이지 않는다');
 });
 
+test('결과: 조건에 맞는 추천 패키지를 맨 앞에 함께 보여 준다', async () => {
+  const pack = (id, group, line, date) => ({ id, group, line, date, title: `상품${id} 8박10일`, price: 1, url: 'https://cruisetravel.imweb.me/shop_view/?idx=1' });
+  const packages = { items: [pack(1, 'alaska', '홀랜드 아메리카', '2027-07-02'), pack(2, 'northern-europe', 'MSC', '2027-07-09'), pack(3, 'alaska', '홀랜드 아메리카', '2027-08-27')] };
+  const s = await setup(undefined, { packages });
+  await s.click('예');
+  await s.month('7월');
+  await s.click('알래스카');
+  await s.click('다음');
+  await s.click('1~7박');
+  await s.click('큐레이션 계속하기');
+  await s.click('선사 선택하기');
+  await s.click('홀랜드');
+  await s.click('결과 보기');
+  const sections = [...s.root.querySelectorAll('section.brand')];
+  assert.equal(sections[0].querySelector('h2').textContent, '2027 추천 패키지');
+  assert.deepEqual([...sections[0].querySelectorAll('.card-title')].map((x) => x.textContent), ['상품1 8박10일']);
+  assert.ok(sections.length > 1);
+});

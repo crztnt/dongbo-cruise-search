@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { JSDOM } from 'jsdom';
-import { PACKAGE_GROUP, packageChoice, packagesFor, renderPackage } from '../public/packages.js';
+import { PACKAGE_GROUP, matchPackages, packageChoice, packagesFor, packageSection, renderPackage } from '../public/packages.js';
 import { parsePackages, parseRoute } from '../src/packages.js';
+import * as core from '../src/curation.js';
 
 const css = fs.readFileSync(new URL('../public/styles.css', import.meta.url), 'utf8');
 const item = (idx, title, price = 1000, extra = '') => `<div class="shop-item" data-product-properties='{&quot;idx&quot;:${idx},&quot;name&quot;:&quot;PON&quot;,&quot;price&quot;:${price},&quot;image_url&quot;:&quot;https:\\/\\/cdn.example\\/${idx}.png&quot;}'><a href="/shop_view/?idx=${idx}"><h2 style="x">${title}</h2><p>${price}</p>${extra}</a><h2>${title}</h2></div>`;
@@ -75,6 +76,55 @@ test('추천 패키지: 패키지와 선사 버튼은 함께 눌려 있지 않�
   press('alaska'); choice.enter(get('alaska'));
   press('pg'); choice.leave({ keepBrands: true });
   assert.deepEqual(on(), ['pg'], '선사를 누르면 그 선사만 켜진다');
+});
+
+const SHOP_DATA = { items: [
+  { id: 64, group: 'alaska', title: '[5월 7일 출발] 2027 밴쿠버 직항 8박10일', line: '홀랜드 아메리카', date: '2027-05-07', route: '알래스카' },
+  { id: 121, group: 'korea', title: '[5월 17일 포낭] 크루즈 3박4일', line: '포낭', date: '2027-05-17', route: '부산 출발 · 대만' },
+  { id: 125, group: 'korea', title: '[6월 20일 MSC] 크루즈 3박4일', line: 'MSC', date: '2027-06-20', route: '인천 출발 · 대만' },
+  { id: 62, group: 'tahiti', title: '[12월 3일 출발] 2027 타히티 9박 11일', line: '폴 고갱 크루즈', date: '2027-12-03', route: '타히티' },
+] };
+const match = (q) => matchPackages(SHOP_DATA, q, '2026-12-31', core).map((i) => i.id);
+
+test('추천 패키지: 출발 월·선사·지역이 맞는 상품만 다른 검색 결과에 함께 나온다', () => {
+  assert.deepEqual(match({}), [64, 121, 125, 62], '조건이 없으면 모두');
+  assert.deepEqual(match({ months: ['2027-05'] }), [64, 121]);
+  assert.deepEqual(match({ months: ['2028-05'] }), []);
+  assert.deepEqual(match({ ranges: [['12-01', '02-28']] }), [62], '계절');
+  assert.deepEqual(match({ brands: ['hal', 'pg'] }), [64, 62]);
+  assert.deepEqual(match({ brands: ['ponant'] }), [121], '선사를 고르면 목록에 없는 선사(MSC)는 빠진다');
+  assert.deepEqual(match({ brands: ['disney'] }), []);
+  assert.deepEqual(match({ regions: ['alaska'] }), [64]);
+  assert.deepEqual(match({ regions: ['south-pacific'] }), [62]);
+  assert.deepEqual(match({ regions: ['asia'] }), [121, 125], '국내출발 상품은 아시아');
+  assert.deepEqual(match({ regions: ['alaska'], months: ['2027-06'] }), []);
+});
+
+test('추천 패키지: 기간이 맞지 않거나, 상품에서 확인할 수 없는 조건이 있으면 넣지 않는다', () => {
+  assert.deepEqual(match({ nights: 'N1_7' }), [64, 121, 125, 62], '항공이 든 8박 10일·9박 11일은 7박 크루즈이기도 하다');
+  assert.deepEqual(match({ nights: 'N8_10' }), [64, 62]);
+  assert.deepEqual(match({ embarks: ['부산'] }), [121]);
+  assert.deepEqual(match({ embarks: ['시애틀'] }), []);
+  assert.deepEqual(match({ unknown: true }), []);
+  assert.deepEqual(match({ places: ['타히티'] }), [62], '들르는 곳이 상품에 적혀 있으면 맞는 상품이다');
+  assert.deepEqual(match({ places: ['케치칸'] }), []);
+  assert.deepEqual(match({ places: ['대만', '케치칸'] }), []);
+  assert.deepEqual(match({ places: ['대만', '케치칸'], anyPlace: true }), [121, 125]);
+});
+
+test('추천 패키지: 결과 맨 앞 구역은 첫 줄만 보이고 나머지는 눌러서 편다', () => {
+  const { document } = new JSDOM('').window;
+  const { section, fit } = packageSection(SHOP_DATA.items, document);
+  document.body.append(section);
+  fit();
+  const visible = () => [...section.querySelectorAll('.pack')].filter((c) => !c.hidden).length;
+  assert.equal(section.querySelector('h2').textContent, '2027 추천 패키지');
+  assert.equal(visible(), 2);
+  const more = section.querySelector('.load-more');
+  assert.equal(more.textContent, '추천 패키지 2개 더 보기');
+  more.click();
+  assert.equal(visible(), 4);
+  assert.equal(section.querySelector('.load-more'), null);
 });
 
 test('추천 패키지: 저장된 자료의 상품은 모두 아는 지역이고 쇼핑몰 주소를 가진다', () => {
