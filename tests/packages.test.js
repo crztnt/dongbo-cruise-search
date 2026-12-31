@@ -1,36 +1,63 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { PACKAGE_GROUP, packageConditions, stillFits } from '../public/packages.js';
-import { REGIONS } from '../src/conditions.js';
+import { JSDOM } from 'jsdom';
+import { PACKAGE_GROUP, packagesFor, renderPackage } from '../public/packages.js';
+import { parsePackages, parseRoute } from '../src/packages.js';
 
 const css = fs.readFileSync(new URL('../public/styles.css', import.meta.url), 'utf8');
-const months = ['2026-12', '2027-01', '2027-06', '2028-01'];
-const pick = (label) => PACKAGE_GROUP.items.find((p) => p.label === label);
+const item = (idx, title, price = 1000, extra = '') => `<div class="shop-item" data-product-properties='{&quot;idx&quot;:${idx},&quot;name&quot;:&quot;PON&quot;,&quot;price&quot;:${price},&quot;image_url&quot;:&quot;https:\\/\\/cdn.example\\/${idx}.png&quot;}'><a href="/shop_view/?idx=${idx}"><h2 style="x">${title}</h2><p>${price}</p>${extra}</a><h2>${title}</h2></div>`;
+const page = `<nav>북유럽 피오르 크루즈</nav><h3>KOREA <b>DEPARTURE</b> CRUISES</h3><p>2027년 부산 승선</p>${item(121, '[5월 17일 포낭] 크루즈 + (C) 대만여행 &amp; 트래킹')}
+<h3>ALASKA CRUISES</h3><p>2028년 대한항공</p>${item(65, '[5월 14일 출발] 2027 밴쿠버 알래스카크루즈')}${item(64, '[5월 7일 출발] 2027 밴쿠버 알래스카크루즈', 0, '<div class="prod_icon">SOLD OUT</div>')}
+<h3>NORTHERN EUROPE CRUISES</h3>${item(72, '[5월 28일 출발] 2027 북유럽크루즈')}${item(62, '[12월 3일 출발] 2027 럭셔리 타히티')}${item(62, '[12월 3일 출발] 2027 럭셔리 타히티')}`;
 
-test('2027 추천 패키지: 알래스카·북유럽·타히티·국내출발 순서로 보여 준다', () => {
+test('추천 패키지: 알래스카·북유럽·타히티·국내출발 순서로 보여 준다', () => {
   assert.equal(PACKAGE_GROUP.label, '2027 추천 패키지');
   assert.deepEqual(PACKAGE_GROUP.items.map((p) => p.label), ['알래스카', '북유럽', '타히티', '국내출발']);
-  for (const p of PACKAGE_GROUP.items) if (p.region) assert.ok(REGIONS.some((r) => r.key === p.region), p.region);
 });
 
-test('2027 추천 패키지: 고르면 2027년 출발과 그 지역(국내출발은 한국 출발지)을 조건으로 채운다', () => {
-  assert.deepEqual(packageConditions(pick('알래스카'), months), { region: 'alaska', months: ['2027-01', '2027-06'], embarks: [] });
-  const korea = packageConditions(pick('국내출발'), months);
-  assert.equal(korea.region, '');
-  assert.ok(korea.embarks.includes('부산'));
-  assert.deepEqual(packageConditions(null, months), { region: '', months: [], embarks: [] });
+test('추천 패키지: 쇼핑몰 목록을 지역별로 나누고 출발일 순서로 읽는다', () => {
+  const list = parsePackages(page);
+  assert.deepEqual(list.map((i) => [i.id, i.group, i.date]), [
+    [64, 'alaska', '2027-05-07'], [65, 'alaska', '2027-05-14'], [121, 'korea', '2027-05-17'], [72, 'northern-europe', '2027-05-28'], [62, 'tahiti', '2027-12-03'],
+  ]);
+  const korea = list.find((i) => i.id === 121);
+  assert.equal(korea.title, '[5월 17일 포낭] 크루즈 + (C) 대만여행 & 트래킹');
+  assert.equal(korea.price, 1000);
+  assert.equal(korea.url, 'https://cruisetravel.imweb.me/shop_view/?idx=121');
+  assert.equal(korea.soldOut, false);
+  assert.equal(list[0].price, null, '요금이 0이면 짐작하지 않는다');
+  assert.equal(list[0].soldOut, true);
+  assert.deepEqual(parsePackages('<p>점검 중</p>'), []);
 });
 
-test('2027 추천 패키지: 2027년 안에서 달을 줄이면 선택이 남고, 지역이나 해를 바꾸면 풀린다', () => {
-  const now = { region: 'alaska', months: ['2027-06'], embarks: [] };
-  assert.ok(stillFits(pick('알래스카'), now));
-  assert.ok(!stillFits(pick('알래스카'), { ...now, region: 'asia' }));
-  assert.ok(!stillFits(pick('알래스카'), { ...now, months: [] }));
-  assert.ok(!stillFits(pick('알래스카'), { ...now, months: ['2027-06', '2028-01'] }));
-  assert.ok(stillFits(pick('국내출발'), { region: '', months: ['2027-06'], embarks: ['부산'] }));
-  assert.ok(!stillFits(pick('국내출발'), { region: '', months: ['2027-06'], embarks: [] }));
-  assert.ok(!stillFits(pick('국내출발'), { region: '', months: ['2027-06'], embarks: ['부산', '도쿄'] }));
+test('추천 패키지: 상세 페이지에서 운항 지역을 읽는다', () => {
+  assert.equal(parseRoute('<b>상품 운항 지역</b> <span>부산출발_대만</span><b>상품기획/운영</b>'), '부산 출발 · 대만');
+  assert.equal(parseRoute('<p>없음</p>'), null);
+});
+
+test('추천 패키지: 이미 출발한 상품과 2027년이 아닌 상품은 숨긴다', () => {
+  const data = { items: [{ id: 1, group: 'alaska', date: '2027-05-07' }, { id: 2, group: 'alaska', date: '2027-06-04' }, { id: 3, group: 'alaska', date: '2028-06-04' }, { id: 4, group: 'korea', date: '2027-06-20' }, { id: 5, group: 'alaska', date: null }] };
+  assert.deepEqual(packagesFor(data, 'alaska', '2027-05-08').map((i) => i.id), [2, 5]);
+  assert.deepEqual(packagesFor(null, 'alaska', '2027-05-08'), []);
+});
+
+test('추천 패키지: 카드는 상품명·요금을 보여 주고 쇼핑몰 상품 페이지로 간다', () => {
+  const { document } = new JSDOM('').window;
+  const p = { ...parsePackages(page)[2], route: '부산 출발 · 대만', price: 2690000 };
+  const card = renderPackage(p, document);
+  const a = card.querySelector('a');
+  assert.equal(a.href, p.url);
+  assert.equal(a.target, '_blank');
+  assert.match(card.textContent, /2,690,000원/);
+  assert.match(card.textContent, /포낭 · 부산 출발 · 대만/);
+  assert.match(renderPackage({ ...p, price: null }, document).textContent, /요금 문의/);
+  assert.match(renderPackage({ ...p, soldOut: true }, document).textContent, /판매 마감/);
+});
+
+test('추천 패키지: 저장된 자료의 상품은 모두 아는 지역이고 쇼핑몰 주소를 가진다', () => {
+  const data = JSON.parse(fs.readFileSync(new URL('../public/data/packages.json', import.meta.url), 'utf8'));
+  for (const i of data.items) assert.ok(PACKAGE_GROUP.items.some((g) => g.id === i.group) && i.title && i.url.startsWith('https://cruisetravel.imweb.me/shop_view/'));
 });
 
 test('2027 추천 패키지: 등급들과 다른 색·아이콘을 쓰고 흰 글자가 읽힌다', () => {

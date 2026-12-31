@@ -7,7 +7,7 @@ import { monthWindow, groupByYear, monthSummary } from './months.js';
 import { groupEmbarks } from './src/embark-regions.js';
 import { embarkCity, embarkCitiesInRegion, shipsForSelection } from './src/snapshot.js';
 import { groupBrandsByTier } from './brand-tiers.js';
-import { PACKAGE_GROUP, packageConditions, stillFits } from './packages.js';
+import { PACKAGE_GROUP, packagesFor, renderPackage } from './packages.js';
 import { selectionSummary, matchText } from './summary.js';
 import { enhanceSelect } from './dropdown.js';
 import { regionsForBrands } from './brand-options.js';
@@ -225,24 +225,43 @@ function tierRow({ key, label }, buttons) {
   return row;
 }
 
-/** 추천 패키지를 고르면 조건 칸을 그 패키지에 맞게 채우고, 풀면 비운다. 한 번에 하나만 고를 수 있다. */
-async function applyPackage(input) {
-  for (const i of document.querySelectorAll('input[name="package"]')) if (i !== input) i.checked = false;
-  const p = input.checked ? PACKAGE_GROUP.items.find((x) => x.id === input.value) : null;
-  const c = packageConditions(p, [...document.querySelectorAll('input[name="months"]')].map((i) => i.value));
-  $('#region').value = '';
-  $('#ship').value = '';
-  for (const i of document.querySelectorAll('input[name="embark"]')) i.checked = false;
-  await fillForm({ brands: options.brands.map((b) => b.id), regions: c.region ? [c.region] : [], months: c.months, nights: '', embarks: c.embarks, ships: [] });
-  if (c.months.length) showYear(years.findIndex((y) => String(y.year) === PACKAGE_GROUP.year));
+/** 추천 패키지를 고르면 항차 대신 쇼핑몰에 올라 있는 그 지역의 상품을 보여 준다. 한 번에 하나만 고를 수 있다. */
+async function showPackages(input) {
+  clearPackages(input);
+  const { id, label } = PACKAGE_GROUP.items.find((p) => p.id === input.value);
+  const myRun = ++runId;
+  searched = true; // 이제부터 다른 조건을 바꾸면 바로 항차 검색으로 돌아간다
+  showCuration(false);
+  showMessage('');
+  $('#submit').disabled = false;
+  $('#result-bar').hidden = false;
+  $('#results').replaceChildren();
+  $('#result-count').textContent = '상품을 찾고 있습니다.';
+  $('#result-terms').textContent = '';
+  const data = await getJson('packages').catch(() => { cache.delete('packages'); return null; });
+  if (myRun !== runId) return;
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
+  const list = packagesFor(data, id, today);
+  $('#result-count').textContent = data ? `${label} 추천 패키지 ${list.length}개` : '상품을 불러오지 못했습니다. 잠시 후 다시 눌러 주세요.';
+  $('#result-terms').textContent = list.length ? '상품을 누르면 동보항공 크루즈 상품 페이지가 새 창으로 열립니다. 요금과 포함 내역은 상품 페이지에서 확인해 주세요.'
+    : data ? '지금 판매 중인 상품이 없습니다. 02-3788-0290 으로 문의해 주세요.' : '';
+  if (list.length) {
+    const section = document.createElement('section');
+    section.className = 'brand';
+    const h = document.createElement('h2');
+    h.textContent = `${PACKAGE_GROUP.label} · ${label}`;
+    const body = document.createElement('div');
+    body.className = 'brand-body';
+    body.append(...list.map((p) => renderPackage(p)));
+    section.append(h, body);
+    $('#results').append(section);
+  }
+  // 좁은 화면에서는 결과가 조건 메뉴 아래에 있어 그 자리로 내려간다
+  if ($('.content').getBoundingClientRect().top >= $('.sidebar').getBoundingClientRect().bottom) scrollToResults();
 }
 
-/** 고객이 조건을 바꿔 고른 패키지와 달라지면 패키지 표시를 푼다. */
-function syncPackage() {
-  const input = $('input[name="package"]:checked');
-  if (!input) return;
-  const p = PACKAGE_GROUP.items.find((x) => x.id === input.value);
-  if (!stillFits(p, { region: $('#region').value, months: checked('months'), embarks: checked('embark') })) input.checked = false;
+function clearPackages(except) {
+  for (const i of document.querySelectorAll('input[name="package"]')) if (i !== except) i.checked = false;
 }
 
 async function init() {
@@ -255,7 +274,7 @@ async function init() {
   for (const g of groupBrandsByTier(options.brands)) $('#brands').appendChild(tierRow(g, g.brands.map((b) => chip('brands', b.id, b.label, true))));
   $('#brands').appendChild(tierRow(PACKAGE_GROUP, PACKAGE_GROUP.items.map((p) => chip('package', p.id, p.label, false))));
   $('#brands').addEventListener('change', (e) => {
-    if (e.target.name === 'package') { embarkReady = applyPackage(e.target); return; }
+    if (e.target.name === 'package') return;
     refreshRegions();
     embarkReady = refreshEmbarks();
   });
@@ -301,9 +320,14 @@ async function init() {
   $('#direct-search').addEventListener('click', openSearch);
   const form = $('#search-form');
   const run = () => startSearch(new FormData(form)).catch(() => showMessage('검색 중 문제가 생겼습니다. 새로고침 후 다시 시도해 주세요.'));
+  form.addEventListener('submit', () => clearPackages());
   form.addEventListener('submit', (e) => { e.preventDefault(); run().then(scrollToResults); });
   // 검색 결과가 한 번 표시된 뒤에는 조건을 바꾸는 즉시 결과를 다시 보여 준다(검색 버튼 불필요).
-  form.addEventListener('change', () => embarkReady.then(() => { syncPackage(); if (searched) run(); })); // 출발지 목록이 갱신된 뒤에 검색한다
+  form.addEventListener('change', (e) => {
+    if (e.target.name === 'package' && e.target.checked) { showPackages(e.target); return; }
+    clearPackages();
+    if (searched) embarkReady.then(run);
+  }); // 출발지 목록이 갱신된 뒤에 검색한다
   $('#reset')?.addEventListener('click', resetAll);
 }
 
