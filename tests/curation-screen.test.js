@@ -18,7 +18,10 @@ const options = {
   brands: [{ id: 'hal', label: '홀랜드' }, { id: 'sbn', label: '씨번' }, { id: 'disney', label: '디즈니크루즈라인' }],
 };
 
-async function setup(months = ['2027-07', '2027-08']) {
+// 디즈니 상품을 늘려 시기·지역·기간을 모두 고를 수 있게 한다
+const FAMILY = { disney: [item('disney', 'p', 4, ['caribbean'], '2027-05-10'), item('disney', 'q', 9, ['caribbean'], '2027-08-22'), item('disney', 'r', 7, ['alaska'], '2027-08-24')] };
+
+async function setup(months = ['2027-07', '2027-08'], extra = {}) {
   const dom = new JSDOM('<!doctype html><div id="c"></div>');
   const root = dom.window.document.querySelector('#c');
   let searches = 0;
@@ -26,11 +29,15 @@ async function setup(months = ['2027-07', '2027-08']) {
   dom.window.Element.prototype.scrollIntoView = function into(opts) { scrolled.push([this.className, this.parentElement.textContent, opts.block]); };
   mountCuration(root, {
     core, onSearch: () => { searches += 1; }, options, months, now: new Date('2026-12-24'),
-    loadBrand: async (id) => ({ months: { m: { results: DATA[id] } } }),
+    loadBrand: async (id) => ({ months: { m: { results: [...DATA[id], ...(extra[id] ?? [])] } } }),
   });
   const tick = () => new Promise((r) => setTimeout(r, 0));
+  // 고를 답이 하나뿐이면 묻지 않고 채운다. 이미 채워진 답과 그 뒤의 '다음'은 누를 것이 없다.
+  let skipped = false;
+  const filled = (t) => { const was = skipped; skipped = [...root.querySelectorAll('.cur-trail span')].some((x) => x.textContent.includes(t)); return skipped || (t === '다음' && was); };
   const click = async (text) => {
     const b = [...root.querySelectorAll('button')].find((x) => x.textContent.startsWith(text));
+    if (!b && filled(text)) return;
     assert.ok(b, `버튼 없음: ${text}`);
     b.click(); await tick();
   };
@@ -53,8 +60,8 @@ test('예 → 월 → 지역 → 기간 → 정리 → 꿀팁 → 선사 → 결
   assert.match(s.text(), /2027년/);
   assert.equal([...s.root.querySelectorAll('button')].find((b) => b.textContent === '다음').disabled, true);
   await s.month('7월');
-  assert.match(s.text(), /2027년 7월에는 이런 지역의 상품이 선택 가능합니다/);
-  assert.doesNotMatch(s.text(), /북유럽/, '그 달에 없는 지역은 보이지 않는다');
+  assert.match(s.text(), /크루즈 여행 기간은 얼마나/);
+  assert.deepEqual([...s.root.querySelectorAll('.cur-trail span')].map((x) => x.textContent), ['2027년 7월', '알래스카'], '그 달의 지역이 하나뿐이면 묻지 않고 채운다');
   await s.click('알래스카');
   await s.click('다음');
   assert.equal([...s.root.querySelectorAll('button')].find((b) => b.textContent.startsWith('8~10박')).disabled, true);
@@ -86,14 +93,14 @@ test('조건 수정에서 달을 바꾸면 맞지 않는 지역을 다시 묻는
 const labels = (s, sel) => [...s.root.querySelectorAll(sel)].map((b) => b.textContent);
 
 test('아니오 → 테마 → 계절과 그 계절의 운항 지역 → 박수 → 결과', async () => {
-  const s = await setup();
+  const s = await setup(['2027-05', '2027-07', '2027-08'], { hal: [item('hal', 'spring', 7, ['alaska'], '2027-05-05'), item('hal', 'spring2', 7, ['alaska'], '2027-05-15'), item('hal', 'long', 9, ['alaska'], '2027-07-20')] });
   await s.click('아니오');
   assert.match(s.text(), /이번 여행의 테마는 어떻게 되나요\?/);
   assert.deepEqual(labels(s, '.cur-theme strong'), ['부모님 동반 3대 가족 여행', '크루즈 허니문', '미성년 자녀 동반 가족 여행', '은퇴 기념 여행', '친구들의 즐거운 여행']);
   await s.click('부모님 동반 3대 가족 여행');
   assert.match(s.text(), /예상 여행 시기는 언제인가요\?/);
   assert.deepEqual(labels(s, '.cur-season strong'), ['봄', '여름', '가을', '겨울']);
-  assert.deepEqual(labels(s, '.cur-season:not(:disabled) strong'), ['여름'], '항차가 있는 계절만');
+  assert.deepEqual(labels(s, '.cur-season:not(:disabled) strong'), ['봄', '여름'], '항차가 있는 계절만');
   assert.match(s.root.querySelector('[data-season="summer"]').textContent, /7월 첫째 주~9월 둘째 주/);
   assert.deepEqual(labels(s, '.cur-chip'), [], '계절 화면에는 지역이 없다');
   await s.click('여름');
@@ -179,26 +186,35 @@ test('지역 질문: 추천 지역, 그 밖의 지역, 이동 버튼을 다른 �
 });
 
 test('추천 기간이 없는 테마는 추천 표시 없이 기간을 묻고, 처음으로 돌아가면 테마가 지워진다', async () => {
-  const s = await setup();
+  const s = await setup(undefined, { hal: [item('hal', 'n', 7, ['northern-europe'], '2027-08-09')] });
   await s.click('아니오'); await s.click('은퇴 기념 여행'); await s.click('여름');
-  assert.deepEqual(labels(s, '.cur-chip'), ['알래스카', '북유럽', '북극']);
+  assert.deepEqual(labels(s, '.cur-chip'), ['북유럽', '알래스카', '북극']);
   await s.click('북유럽'); await s.click('다음');
   assert.match(s.text(), /크루즈 일정은 어느 정도를 선호하시나요/);
   await s.click('처음으로'); await s.click('예');
   assert.equal(s.root.querySelector('.cur-trail'), null);
 });
 
-test('미성년 자녀 동반 테마는 시기·지역을 묻지 않고 디즈니 일정을 바로 보여 준다', async () => {
-  const s = await setup();
+test('미성년 자녀 동반 테마는 디즈니를 추천하고 시기·지역·기간을 물은 뒤 일정을 보여 준다', async () => {
+  const s = await setup(['2027-05', '2027-07', '2027-08'], FAMILY);
   await s.click('아니오'); await s.click('미성년 자녀 동반 가족 여행');
-  assert.match(s.root.querySelector('.cur-title').textContent, /디즈니크루즈라인을 추천해 드립니다/);
-  assert.equal(s.root.querySelector('.cur-season, .cur-chip'), null);
+  assert.match(s.root.querySelector('.cur-title').textContent, /예상 여행 시기는/);
+  assert.match(s.text(), /디즈니크루즈라인을 추천해 드립니다/);
+  assert.equal(s.root.querySelector('article.card'), null);
+  await s.click('여름');
+  assert.match(s.root.querySelector('.cur-title').textContent, /여행하기 원하시는 지역은/);
+  assert.deepEqual(labels(s, '.cur-chip'), ['카리브해', '알래스카'], '디즈니가 가는 지역만 묻는다');
+  await s.click('카리브해'); await s.click('다음');
+  assert.match(s.root.querySelector('.cur-title').textContent, /어느 정도를 선호하시나요/);
+  [...s.root.querySelectorAll('.cur-chip')].find((b) => !b.disabled).click();
   assert.deepEqual([...s.root.querySelectorAll('article.card h3')].map((h) => h.textContent), ['d']);
   assert.match(s.text(), /2026\.12\.28 기준/, '달마다 나뉜 자료를 합쳐도 요금 기준일이 남는다');
   await s.click('검색 조건 직접 설정하기');
   assert.equal(s.searches(), 1);
-  await s.click('테마 다시 고르기');
+  await s.click('조건 수정하기'); await s.click('여행 시기 수정'); await s.click('테마 다시 고르기');
   assert.match(s.text(), /이번 여행의 테마는/);
+  await s.click('은퇴 기념 여행');
+  assert.doesNotMatch(s.text(), /디즈니/, '다른 테마로 바꾸면 디즈니 추천이 풀린다');
 });
 
 test('결과 맨 위의 두 버튼과 아니오 화면에서 조건 검색 화면으로 넘어간다', async () => {

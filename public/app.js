@@ -260,7 +260,7 @@ async function init() {
   showCuration(true);
   ai = mountAiSearch({
     form: $('#ai-form'), input: $('#ai-input'), answer: $('#ai-answer'), core: aiCore, regionOptions: curationCore.regionOptions,
-    options, months: manifest.months, curation, loadItinerary, loadIndex: () => getJson('search-index'),
+    options, months: manifest.months, curation, loadIndex: () => getJson('search-index'),
     onOpen: () => { runId += 1; resetAll(); showCuration(true); showHome(false); },
   });
   // 예약 화면에서 적은 질문을 이어받는다

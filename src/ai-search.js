@@ -63,7 +63,7 @@ const TIER_WORDS = [
 const THEME_WORDS = [
   ['honeymoon', /허니문|신혼|결혼\s*여행/],
   ['three-generations', /부모님|효도|3대(?!\s*명)|삼대|칠순|팔순|환갑|시부모|장인|장모/],
-  ['with-children', /아이(?!슬)|자녀|아기|아들|딸|초등|중학생|유치원|어린이|손주|키즈/],
+  ['with-children', /아이(?!슬)|자녀|아기|아들|딸|초등|중학생|유치원|어린이|어링이|손주|키즈/],
   ['three-generations', /어머니|아버지|엄마|아빠/],
   ['retirement', /은퇴|퇴직|정년/],
   ['friends', /친구|동창|모임|동호회/],

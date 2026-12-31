@@ -20,7 +20,10 @@ const options = {
   brands: [{ id: 'hal', label: '홀랜드', ships: [] }, { id: 'sbn', label: '씨번', ships: [] }, { id: 'disney', label: '디즈니크루즈라인', ships: [] }],
 };
 
-async function setup() {
+// 디즈니 상품을 늘려 시기·지역·기간을 모두 고를 수 있게 한다
+const FAMILY = { disney: [item('disney', 'p', 4, ['caribbean'], '2027-05-10'), item('disney', 'q', 9, ['caribbean'], '2027-08-22'), item('disney', 'r', 7, ['alaska'], '2027-08-24')] };
+
+async function setup(extra = {}) {
   const dom = new JSDOM('<!doctype html><form id="f"><input id="i"><button>검색</button></form><div id="a" hidden></div><div id="c"></div>');
   const doc = dom.window.document;
   const $ = (s) => doc.querySelector(s);
@@ -28,27 +31,31 @@ async function setup() {
   const now = new Date('2026-12-30T00:00:00Z');
   let panel = null;
   let homes = 0;
-  const curation = mountCuration($('#c'), { core, onSearch() {}, onStep: () => panel?.stepped(), onHome: () => { homes += 1; }, options, months, now, loadBrand: async (id) => ({ months: { m: { results: DATA[id] } } }) });
+  const curation = mountCuration($('#c'), { core, onSearch() {}, onStep: () => panel?.stepped(), onHome: () => { homes += 1; }, options, months, now, loadBrand: async (id) => ({ months: { m: { results: [...DATA[id], ...(extra[id] ?? [])] } } }) });
   const index = ai.buildSearchIndex({ hal: { a: { stops: [{ portKo: '주노, 알래스카(미국)' }] } } });
   panel = mountAiSearch({ form: $('#f'), input: $('#i'), answer: $('#a'), core: ai, regionOptions: core.regionOptions, options, months, now, curation, loadIndex: async () => index, onOpen() {} });
   const tick = () => new Promise((r) => setTimeout(r, 5));
   const ask = async (t) => { $('#i').value = t; $('#f').dispatchEvent(new dom.window.Event('submit', { cancelable: true, bubbles: true })); await tick(); };
-  const click = async (t) => { const b = [...doc.querySelectorAll('button')].find((x) => x.textContent.startsWith(t)); assert.ok(b, `버튼 없음: ${t}`); b.click(); await tick(); };
+  // 고를 답이 하나뿐이면 묻지 않고 채운다. 이미 채워진 답과 그 뒤의 '다음'은 누를 것이 없다.
+  let skipped = false;
+  const filled = (t) => { const was = skipped; skipped = labels('#c .cur-trail span').some((x) => x.includes(t)); return skipped || (t === '다음' && was); };
+  const click = async (t) => { const b = [...doc.querySelectorAll('button')].find((x) => x.textContent.startsWith(t)); if (!b && filled(t)) return; assert.ok(b, `버튼 없음: ${t}`); b.click(); await tick(); };
   const labels = (s) => [...doc.querySelectorAll(s)].map((x) => x.textContent);
   return { curation, homes: () => homes, $, ask, click, labels, title: () => $('#c .cur-title').textContent, answer: () => $('#a').textContent };
 }
 
-test('"6월에 크루즈 여행을 가려고해": 6월 추천 결과를 보여 주고 지역 질문으로 바로 간다', async () => {
+test('"6월에 크루즈 여행을 가려고해": 추천 일정 없이 지역 질문으로 바로 간다', async () => {
   const s = await setup();
   await s.ask('6월에 크루즈 여행을 가려고해');
-  assert.equal(s.$('#a h2').textContent, '추천 결과');
+  assert.equal(s.$('#a h2').textContent, '말씀하신 조건');
   assert.deepEqual(s.labels('#a .ai-points span'), ['6월']);
-  assert.deepEqual(s.labels('#a .ai-row strong'), ['june', 'x']);
+  assert.match(s.answer(), /조건에 맞는 상품 2건.*아래 질문에 답하시면/);
+  assert.doesNotMatch(s.answer(), /june/, '추천 일정은 질문이 끝난 뒤에 보여 준다');
   assert.match(s.title(), /^6월에는 이런 지역의 상품이 선택 가능합니다/);
   await s.click('알래스카');
   await s.click('다음');
-  assert.match(s.title(), /여행 기간은 얼마나/);
-  assert.equal(s.$('#a').hidden, true, '다음 단계로 가면 추천 결과를 접는다');
+  assert.deepEqual(s.labels('#c .cur-trail span'), ['6월', '알래스카', '1~7박'], '기간이 하나뿐이면 묻지 않고 채운다');
+  assert.equal(s.$('#a').hidden, true, '다음 단계로 가면 말한 조건을 접는다');
   await s.click('1~7박');
   assert.match(s.$('#c').textContent, /6월에 출발하는 알래스카 지역의 1~7박 여행/);
 });
@@ -61,19 +68,55 @@ test('"여름에 가면 좋은 지역은 어디야?": 지역을 답하고 여름
   assert.match(s.title(), /여행하기 원하시는 지역은 어디일까요/);
   assert.deepEqual(s.labels('#c .cur-trail span'), ['여름']);
   await s.click('북극'); await s.click('다음'); await s.click('8~10박');
+  assert.equal(s.labels('article.card').length, 0, '아직 고르지 않은 선사를 마저 묻는다');
+  await s.click('조건 수정하기'); await s.click('수정 완료');
+  await s.click('큐레이션 계속하기'); await s.click('선사 선택하기'); await s.click('씨번'); await s.click('결과 보기');
   assert.deepEqual(s.labels('#c article.card h3'), ['c']);
   assert.doesNotMatch(s.$('#c').textContent, /추천 선사에는/, '테마를 고르지 않았으면 추천 선사를 말하지 않는다');
 });
 
-test('아이들과 가족여행: 가까운 테마로 보고 디즈니의 선사와 지역을 함께 답한다', async () => {
+test('아이들과 가족여행: 디즈니의 선사와 지역을 답하고 시기 질문으로 간다', async () => {
   const s = await setup();
   await s.ask('아이들 데리고 가족끼리 크루즈 여행을 하려고해 어떤 선사가 좋아 또는 어느지역이 좋아?');
   assert.deepEqual(s.labels('#a .ai-points span'), ['미성년 자녀 동반 가족 여행']);
   assert.match(s.answer(), /추천 선사.*디즈니크루즈라인/);
   assert.match(s.answer(), /추천 지역.*카리브해(?! ?\d)/);
-  assert.match(s.title(), /디즈니크루즈라인을 추천해 드립니다/);
-  assert.equal(s.labels('#a .ai-row').length, 0, '아래에 전체 결과가 나오면 같은 목록을 두 번 보이지 않는다');
-  assert.equal(s.labels('#c article.card').length, 2);
+  assert.match(s.title(), /예상 여행 시기는 언제인가요/);
+});
+
+test('"어린이와 함께하는 크루즈 여행": 시기, 지역, 기간을 차례로 묻고 디즈니 일정만 보여 준다', async () => {
+  for (const text of ['어린이와 함께하는 크루즈 여행', '어링이와 함께하는 크루즈 여행']) {
+    const s = await setup(FAMILY);
+    await s.ask(text);
+    assert.equal(s.labels('article.card').length, 0, '질문 전에는 일정이 없다');
+    assert.match(s.title(), /예상 여행 시기는 언제인가요/);
+    assert.match(s.$('#c').textContent, /디즈니크루즈라인을 추천해 드립니다/);
+    await s.click('여름');
+    assert.match(s.title(), /여행하기 원하시는 지역은/);
+    assert.deepEqual(s.labels('#c .cur-chip'), ['카리브해', '알래스카'], '디즈니가 가는 지역만 묻는다');
+    await s.click('카리브해'); await s.click('다음');
+    assert.match(s.title(), /어느 정도를 선호하시나요/);
+    await s.click('1~7박');
+    assert.deepEqual(s.labels('#c article.card h3'), ['d']);
+    assert.deepEqual(s.curation.conditions().brands, ['disney']);
+  }
+});
+
+test('질문 중에 미성년 자녀 테마를 골라도 이미 말한 시기 다음의 질문으로 간다', async () => {
+  const s = await setup(FAMILY);
+  await s.ask('부부가 여름에 갈만한 크루즈');
+  await s.click('미성년 자녀 동반 가족 여행');
+  assert.match(s.title(), /여행하기 원하시는 지역은/);
+  assert.deepEqual(s.labels('#c .cur-chip'), ['카리브해', '알래스카']);
+});
+
+test('말한 지역에 디즈니가 가지 않으면 다른 선사로 질문을 이어 간다', async () => {
+  const s = await setup();
+  await s.ask('아이와 여름에 북극');
+  assert.equal(s.labels('article.card').length, 0);
+  assert.match(s.$('#c').textContent, /여름에 출발하는 북극 지역의 8~10박 여행/);
+  await s.click('결과 보기');
+  assert.deepEqual(s.labels('#c article.card h3'), ['c']);
 });
 
 test('테마만 말하면 계절 질문으로, 지역만 말하면 첫 질문에서 답을 기억한 채 이어 간다', async () => {
@@ -87,7 +130,7 @@ test('테마만 말하면 계절 질문으로, 지역만 말하면 첫 질문에
   assert.deepEqual(s.labels('#c article.card h3'), ['a']);
 });
 
-test('부부: 추천 결과와 함께 테마 질문으로 가고 허니문과 은퇴 여행을 앞에 추천한다', async () => {
+test('부부: 말한 조건과 함께 테마 질문으로 가고 허니문과 은퇴 여행을 앞에 추천한다', async () => {
   const s = await setup();
   await s.ask('부부가 여름에 갈만한 크루즈');
   assert.equal(s.$('#a').hidden, false);
@@ -104,12 +147,19 @@ test('언제 가는 게 좋은지 물으면 계절별 일정을 답하고 계절
   assert.match(s.answer(), /추천 시기.*봄, 여름(?! ?\d)/);
   assert.match(s.title(), /예상 여행 시기는 언제인가요/);
   await s.click('여름');
-  assert.match(s.title(), /어느 정도를 선호하시나요/);
+  assert.match(s.$('#c').textContent, /여름에 출발하는 알래스카 지역의 1~7박 여행/, '남은 기간이 하나뿐이면 묻지 않는다');
 });
 
-test('모두 말하면 결과로 바로 가고, 없는 조건은 풀었다고 알린다', async () => {
+test('모두 말하면 조건을 확인한 뒤 결과를 보여 주고, 없는 조건은 풀었다고 알린다', async () => {
   const s = await setup();
   await s.ask('6월 알래스카 홀랜드 7박');
+  assert.equal(s.labels('article.card').length, 0);
+  assert.match(s.$('#c').textContent, /6월에 출발하는 알래스카 지역의 1~7박 여행/);
+  assert.doesNotMatch(s.answer(), /아래 질문에 답하시면/, '남은 질문이 없다');
+  await s.click('조건 수정하기'); await s.click('수정 완료');
+  assert.deepEqual(s.labels('#c article.card h3'), ['june']);
+  await s.ask('6월 알래스카 홀랜드 7박');
+  await s.click('결과 보기');
   assert.deepEqual(s.labels('#c article.card h3'), ['june']);
   await s.ask('7박 북극');
   assert.match(s.answer(), /7박 조건에 맞는 일정이 없어/);
@@ -170,5 +220,34 @@ test('검색창은 모든 페이지 위에 있다', () => {
     const doc = new JSDOM(fs.readFileSync(new URL(`../public/${f}.html`, import.meta.url), 'utf8')).window.document;
     assert.ok(doc.querySelector('#ai-form #ai-input'), f);
     assert.match(doc.querySelector('#ai-form').textContent, /AI 검색/);
+  }
+});
+
+test('AI 검색에서 말한 기준은 다시 묻지 않고, 남은 기준(시기, 지역, 기간, 선사)만 묻는다', async () => {
+  const STEPS = [['시기', /여행 일정이 정해져|예상 여행 시기|출발일에 해당하는 월/], ['지역', /지역은 어디일까요|지역의 상품이 선택 가능/], ['기간', /기간은 얼마나|어느 정도를 선호/], ['선사', /원하시는 선사를/]];
+  const cases = {
+    '여름': ['지역', '기간', '선사'], '6월': ['지역', '기간', '선사'], '7월 알래스카': ['기간', '선사'], '여름 알래스카 7박': ['선사'], '여름 홀랜드': ['지역', '기간'],
+    '알래스카': ['시기', '기간', '선사'], '알래스카 7박 홀랜드': ['시기'], '어린이와 여름': ['지역', '기간'], '어린이와 카리브해': ['시기', '기간'], '6월 알래스카 홀랜드 7박': [],
+  };
+  for (const [text, want] of Object.entries(cases)) {
+    const s = await setup();
+    const asked = new Set();
+    const press = (sel) => { const b = [...s.$('#c').querySelectorAll(sel)].find((x) => !x.disabled); b?.click(); return b; };
+    await s.ask(text);
+    for (let i = 0; i < 15 && !s.labels('article.card').length; i += 1) {
+      const step = STEPS.find(([, re]) => re.test(s.title()))?.[0];
+      if (step) asked.add(step);
+      if (/정해져/.test(s.title())) await s.click('예');
+      else if (press('.cur-season')) { /* 고르면 바로 넘어간다 */ }
+      else if (step === '기간') press('.cur-chip');
+      else if (step) { press(step === '선사' ? '.cur-brand' : step === '시기' ? '.cur-month' : '.cur-chip'); press('.cur-primary'); }
+      else press('.cur-primary');
+      await new Promise((r) => setTimeout(r, 5));
+    }
+    assert.ok(s.labels('article.card').length, `${text}: 끝에는 일정이 나온다`);
+    assert.deepEqual([...asked].filter((x) => !want.includes(x)), [], `${text}: 말한 기준을 다시 묻지 않는다`);
+    assert.equal(asked.has('선사'), want.includes('선사'), `${text}: 선사`);
+    const c = s.curation.conditions();
+    assert.ok(c.regions.length && c.nights && c.brands.length, `${text}: 묻지 않은 기준도 채워져 있다`);
   }
 });
