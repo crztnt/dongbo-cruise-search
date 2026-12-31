@@ -83,11 +83,14 @@ body:has(.layout.curating) main { padding-top:16px; }
   .cur .cur-btn:active, .cur .cur-chip:active, .cur .cur-send:active, .cur .cur-brand:active { scale:.96; }
   .cur .cur-btn:disabled, .cur .cur-chip:disabled { translate:none; }
   /* 카드: 커서 쪽으로 기울고, 그 자리에 빛이 비친다 */
-  .cur-card, .cur .cur-brand, .cur .brand .card { position:relative; transform:perspective(900px) rotateX(calc(var(--dy,0) * -5deg)) rotateY(calc(var(--dx,0) * 5deg)); transition:transform .18s ease-out, box-shadow .25s, translate .18s ease-out; }
-  .cur-card:hover, .cur .brand .card:hover { box-shadow:0 18px 44px rgba(111,227,210,.28); }
-  .cur-card::after, .cur-tier::after, .cur .brand .card::after { content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:0; background:radial-gradient(240px circle at calc((var(--dx,0) + .5) * 100%) calc((var(--dy,0) + .5) * 100%), rgba(111,227,210,.2), transparent 70%); transition:opacity .25s; }
+  .cur-card, .cur .cur-brand { position:relative; transform:perspective(900px) rotateX(calc(var(--dy,0) * -5deg)) rotateY(calc(var(--dx,0) * 5deg)); transition:transform .18s ease-out, box-shadow .25s, translate .18s ease-out; }
+  .cur-card:hover { box-shadow:0 18px 44px rgba(111,227,210,.28); }
+  /* 검색 결과 카드: 기울지 않고 아주 조금 커지며, 둘레에 흐린 빛만 번진다 */
+  .cur .brand .card { transition:transform .3s ease-out, box-shadow .3s ease-out; }
+  .cur .brand .card:hover { transform:scale(1.006); box-shadow:0 6px 28px rgba(111,227,210,.22); }
+  .cur-card::after, .cur-tier::after { content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:0; background:radial-gradient(240px circle at calc((var(--dx,0) + .5) * 100%) calc((var(--dy,0) + .5) * 100%), rgba(111,227,210,.2), transparent 70%); transition:opacity .25s; }
   .cur-tier { position:relative; }
-  .cur-card:hover::after, .cur-tier:hover::after, .cur .brand .card:hover::after { opacity:1; }
+  .cur-card:hover::after, .cur-tier:hover::after { opacity:1; }
 }
 
 /* 여백: 질문 · 선택지 · 입력창이 서로 떨어져 한눈에 구분되게 한다 */
